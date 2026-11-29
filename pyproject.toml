@@ -1,6 +1,6 @@
 [project]
 name = "tyxonq"
-version = "1.5.0"
+version = "1.6.0"
 description = "Quantum computing framework with multi-backend support"
 readme = "README.md"
 requires-python = ">=3.10,<3.13"
@@ -112,7 +112,7 @@ tyxonq = ["*.txt", "*.md", "*.rst"]
 "tyxonq.numerics.sbd.metal" = ["*.metal"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests_core_module","tests_examples","tests_applications_chem","tests_mol_valid","tests_applications_spin"]
+testpaths = ["tests"]
 python_files = ["test_*.py"]
 addopts = "-v -ra"
 markers = [

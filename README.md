@@ -629,5 +629,22 @@ For SBD architecture and benchmarks, see
 [`docs/SQD_GPU_BACKENDS.md`](docs/SQD_GPU_BACKENDS.md) and
 [`docs/SBD_METAL_OPTIMIZATION.md`](docs/SBD_METAL_OPTIMIZATION.md).
 
+## Tests
+
+Tests use domain entry points: `tests/core`, `tests/platform`, `tests/pulse`,
+and `tests/applications`. The platform directory contains both offline vendor
+tests and explicitly enabled `test_*_real.py` hardware integration. QCOS has
+dedicated offline fake-SDK coverage; Guodun compiler, driver, and pulse suites
+remain separate.
+
+`examples/` and `tests_examples/` are intentionally unchanged and are not part
+of this test run or default pytest discovery; they will be redesigned together
+in a later example-system task.
+
+```bash
+pytest tests/core tests/platform tests/pulse
+pytest tests/applications/chem tests/applications/spin
+```
+
 ## License
 TyxonQ is open source, released under the Apache License, Version 2.0.

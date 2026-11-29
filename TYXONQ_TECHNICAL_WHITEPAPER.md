@@ -771,7 +771,7 @@ scan.set_mm_charges(new_mm_coords)   # per-step environment update (MD loop)
 
 **Algorithm and hardware flexibility.** The QM backend is selected by `method=` (`uccsd`/`rouccsd`/`hea`/`sqd`). HEA additionally forwards execution options (`shots`/`provider`/`device`) through `as_pyscf_solver(device_opts=...)` down to `devices.base.run`, so the same QM/MM workflow targets simulators or real quantum hardware (TyxonQ/QCOS/Quafu providers) without code changes.
 
-**Validation.** Twelve use cases (`tests_applications_chem/`, 39 tests) plus nine runnable tutorials (`examples/qmmm/`, E1–E9) were executed end-to-end with UCCSD as the target algorithm; three-process LAMMPS topologies reproduce the reference decomposition to ~1e-5 Ha at step 0.
+**Validation.** Twelve use cases (now grouped under `tests/applications/chem/`, 39 tests at the time of validation) plus nine runnable tutorials (`examples/qmmm/`, E1–E9) were executed end-to-end with UCCSD as the target algorithm; three-process LAMMPS topologies reproduce the reference decomposition to ~1e-5 Ha at step 0.
 
 ### 4.6 Native SBD Selected-CI GPU Acceleration
 
@@ -2240,18 +2240,18 @@ Comprehensive pulse programming documentation:
 - `examples/pulse_optimization_advanced.py` - PyTorch autograd optimization
 - `examples/pure_pulse_programming.py` - Direct Hamiltonian mode
 
-**Tests** (43 test files, 8 pulse-related):
-- `tests_core_module/test_pulse_compiler.py` - Gate→pulse compiler (16 tests)
-- `tests_core_module/test_pulse_simulation.py` - Physics simulation (18 tests)
-- `tests_core_module/test_pulse_ir.py` - IR structure validation
-- `tests_core_module/test_pulse_autograd.py` - PyTorch gradient tests
-- `tests_core_module/test_pulse_complete_chain.py` - End-to-end workflow
-- `tests_core_module/test_pulse_e2e_bell_state.py` - Bell state validation
-- `tests_core_module/test_pulse_inline_three_level.py` - 3-level leakage tests (7 tests)
-- `tests_core_module/test_pulse_inline_tqasm_three_level.py` - TQASM export tests
+**Tests** (69 test files in `tests/`; 8 pulse-domain files):
+- `tests/pulse/test_pulse_compiler.py` - Gate→pulse compiler and smart mode inference
+- `tests/pulse/test_simulation.py` - Physics simulation and PyTorch autograd
+- `tests/pulse/test_waveforms.py` - Waveform IR, public imports and serialization
+- `tests/pulse/test_complete_chain.py` - End-to-end workflow
+- `tests/pulse/test_pulse_e2e_bell_state.py` - Bell state validation
+- `tests/pulse/test_three_level.py` - Three-level leakage and inline TQASM integration
+- `tests/pulse/test_tqasm.py` - TQASM export and defcal validation
+- `tests/pulse/test_lqwave.py` - Offline LQCloud waveform adaptation
 
 **API References**:
-- `src/tyxonq/waveforms.py` - Waveform library (10+ types)
+- `src/tyxonq/core/ir/waveforms.py` - Waveform IR library (10+ types)
 - `src/tyxonq/core/ir/pulse.py` - Pulse IR definition
 - `src/tyxonq/compiler/pulse_compile_engine/` - Pulse compiler implementation
 - `src/tyxonq/libs/quantum_library/pulse_simulation.py` - Physics simulation engine
@@ -2863,18 +2863,18 @@ Comprehensive pulse programming documentation:
 - `examples/pulse_optimization_advanced.py` - PyTorch autograd optimization
 - `examples/pure_pulse_programming.py` - Direct Hamiltonian mode
 
-**Tests** (43 test files, 8 pulse-related):
-- `tests_core_module/test_pulse_compiler.py` - Gate→pulse compiler (16 tests)
-- `tests_core_module/test_pulse_simulation.py` - Physics simulation (18 tests)
-- `tests_core_module/test_pulse_ir.py` - IR structure validation
-- `tests_core_module/test_pulse_autograd.py` - PyTorch gradient tests
-- `tests_core_module/test_pulse_complete_chain.py` - End-to-end workflow
-- `tests_core_module/test_pulse_e2e_bell_state.py` - Bell state validation
-- `tests_core_module/test_pulse_inline_three_level.py` - 3-level leakage tests (7 tests)
-- `tests_core_module/test_pulse_inline_tqasm_three_level.py` - TQASM export tests
+**Tests** (69 test files in `tests/`; 8 pulse-domain files):
+- `tests/pulse/test_pulse_compiler.py` - Gate→pulse compiler and smart mode inference
+- `tests/pulse/test_simulation.py` - Physics simulation and PyTorch autograd
+- `tests/pulse/test_waveforms.py` - Waveform IR, public imports and serialization
+- `tests/pulse/test_complete_chain.py` - End-to-end workflow
+- `tests/pulse/test_pulse_e2e_bell_state.py` - Bell state validation
+- `tests/pulse/test_three_level.py` - Three-level leakage and inline TQASM integration
+- `tests/pulse/test_tqasm.py` - TQASM export and defcal validation
+- `tests/pulse/test_lqwave.py` - Offline LQCloud waveform adaptation
 
 **API References**:
-- `src/tyxonq/waveforms.py` - Waveform library (10+ types)
+- `src/tyxonq/core/ir/waveforms.py` - Waveform IR library (10+ types)
 - `src/tyxonq/core/ir/pulse.py` - Pulse IR definition
 - `src/tyxonq/compiler/pulse_compile_engine/` - Pulse compiler implementation
 - `src/tyxonq/libs/quantum_library/pulse_simulation.py` - Physics simulation engine

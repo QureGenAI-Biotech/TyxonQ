@@ -5,7 +5,7 @@ The format is based on Keep a Changelog (https://keepachangelog.com/en/1.1.0/),
 and this project adheres to Semantic Versioning (https://semver.org/spec/v2.0.0.html).
 
 
-### [Unreleased]
+### [1.6.0] - 2026-11-30
 
 ### Added
 - **SpinQ provider**: direct TyxonQ IR → core compile/topology routing → SpinQit native Circuit/executable lowering, with independent credentials, platform availability, counts-first results, offline/mock tests and opt-in live smoke tests. Qiskit/QASM are not used as SpinQ circuit intermediates.
@@ -18,6 +18,7 @@ and this project adheres to Semantic Versioning (https://semver.org/spec/v2.0.0.
 - `Circuit.run()` uses the same two-layer compiler and unified execution for every hardware provider; public `CompileResult`, task lists and counts-first results remain unchanged.
 - Waveform definitions moved to `core/ir/waveforms.py`; established package-root imports remain aliases to that module.
 - Topology disk caches moved to `devices/hardware/cache/<provider>/`; TTL, cache keys and environment redirection are unchanged.
+- Core, platform, pulse, chemistry, molecular-validation and spin tests consolidated under `tests/`. All provider contracts, offline compiler/driver tests and opt-in `test_*_real.py` hardware integration share `tests/platform/`. Added dedicated offline QCOS/WuYue coverage and kept Guodun compiler/driver/pulse suites separate. `examples/` and `tests_examples/` remain unchanged and are excluded from this run and default pytest discovery.
 
 ### Removed
 - The old `compiler/platforms/` tree, provider implementation directories under `devices/hardware/`, and the unused `plugins/` placeholder package. Internal imports must use `tyxonq.platforms.<provider>`.
