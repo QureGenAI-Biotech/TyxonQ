@@ -138,7 +138,6 @@ Hardware Efficient Ansatz (HEA) is ideal for near-term quantum devices:
    hea = HEA(
        molecule=h2_molecule,
        layers=2,                      # Number of ansatz layers
-       runtime="numeric",             # Use numeric backend
        mapping="jordan_wigner"        # Mapping method
    )
    
@@ -199,8 +198,7 @@ Here's a complete H2 molecule VQE calculation example:
        hea = HEA(
            molecule=h2,
            layers=2,
-           runtime="numeric"
-       )
+           )
        
        print(f"HEA configuration:")
        print(f"  Layers: {hea.layers}")
@@ -237,7 +235,6 @@ Unitary Coupled Cluster with Singles and Doubles (UCCSD) provides more chemicall
    # Create UCCSD algorithm instance
    uccsd = UCCSD(
        molecule=h2_molecule,
-       runtime="numeric"
    )
    
    # Run UCCSD-VQE
@@ -329,7 +326,7 @@ A: Computation time mainly depends on:
 
 **Q: Can I run calculations on real quantum hardware?**
 
-A: Yes, TyxonQ supports multiple quantum hardware providers. Set ``runtime="device"`` and configure the provider accordingly. Note that real hardware has limitations in qubit count and gate fidelity.
+A: Yes. Select the hardware provider/device and positive ``shots`` on ``energy`` or ``kernel``. Hardware with ``shots=0`` emits a warning, ignores the device options and uses the algorithm-level numeric engine without submission.
 
 Related Resources
 =================

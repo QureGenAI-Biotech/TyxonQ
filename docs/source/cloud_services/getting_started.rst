@@ -300,7 +300,7 @@ Retrieve detailed device specifications from the cloud:
 
 .. code-block:: python
 
-   from tyxonq.devices.hardware.tyxonq.driver import list_properties
+   from tyxonq.platforms.tyxonq.driver import list_properties
    
    # Get all device properties
    props = list_properties(device="homebrew_s2", token=YOUR_API_KEY)
@@ -441,7 +441,7 @@ Best Practices
 
 .. code-block:: python
 
-   from tyxonq.devices.hardware.tyxonq.driver import list_properties
+   from tyxonq.platforms.tyxonq.driver import list_properties
    
    # Check queue before submission
    props = list_properties(device="homebrew_s2", token=YOUR_API_KEY)
@@ -546,7 +546,7 @@ Common Issues
 
    # Error: Submit Task Failed
    # Solution: Check device properties and optimize circuit
-   from tyxonq.devices.hardware.tyxonq.driver import list_properties
+   from tyxonq.platforms.tyxonq.driver import list_properties
    
    props = list_properties(device="homebrew_s2", token=YOUR_API_KEY)
    print(f"Max qubits: {props[0]['qubits']}")

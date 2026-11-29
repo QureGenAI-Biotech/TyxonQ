@@ -330,11 +330,11 @@ Direct Usage with VQE
    )
    
    # Use with HEA
-   hea = HEA(molecule=h2, layers=2, runtime="numeric")
+   hea = HEA(molecule=h2, layers=2)
    e_hea = hea.kernel()
    
    # Use with UCCSD
-   uccsd = UCCSD(molecule=h2, init_method="mp2", runtime="numeric")
+   uccsd = UCCSD(molecule=h2, init_method="mp2")
    e_uccsd = uccsd.kernel()
    
    print(f"HF energy:    {h2.hf_energy:.6f} Hartree")
@@ -360,7 +360,7 @@ Potential Energy Surfaces
        )
        
        # Use VQE to compute energy
-       hea = HEA(molecule=h2, layers=2, runtime="numeric")
+       hea = HEA(molecule=h2, layers=2)
        energy = hea.kernel()
        energies.append(energy)
    
@@ -441,7 +441,7 @@ Quick Energy Calculation
    print(f"HF energy: {mol.hf_energy:.6f} Hartree")
    
    # Step 3: Run VQE-UCCSD
-   uccsd = UCCSD(molecule=mol, init_method="mp2", runtime="numeric")
+   uccsd = UCCSD(molecule=mol, init_method="mp2")
    vqe_energy = uccsd.kernel()
    
    # Step 4: Compare results

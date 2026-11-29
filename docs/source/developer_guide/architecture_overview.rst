@@ -53,7 +53,7 @@ Key Architectural Innovations
 
 1. **Stable IR as System Contract**
 2. **Compiler-Driven Measurement Optimization** 
-3. **Dual-Path Execution Model**
+3. **Explicit Numeric and Circuit Execution**
 4. **Counts-First Semantics**
 5. **Single ArrayBackend Protocol**
 
@@ -86,7 +86,7 @@ TyxonQ's signature chain API makes execution flow explicit:
     import tyxonq as tq
     
     # Set numeric backend
-    tq.set_backend("numpy")  # or "pytorch", "cupynumeric"
+    tq.set_backend("numpy")  # or "pytorch", "cupy"
     
     # Build circuit
     circuit = tq.Circuit(2).h(0).cx(0, 1)
@@ -217,96 +217,40 @@ ArrayBackend Protocol:
     # Supported backends
     tq.set_backend("numpy")        # Default, CPU
     tq.set_backend("pytorch")      # GPU + autodiff
-    tq.set_backend("cupynumeric")  # GPU accelerated
+    tq.set_backend("cupy")  # GPU accelerated
     
     # Get backend for operations
     backend = get_backend()
     array = backend.zeros((4, 4), dtype=backend.complex64)
 
-Dual-Path Execution Model
-========================
+Explicit Execution Paths
+=======================
 
-Device Path
-----------
-
-Optimized for hardware and shot-based simulation:
+Circuit execution uses the chain API; VQE algorithms additionally expose direct
+numerical evaluation without constructing a runtime object:
 
 .. code-block:: python
 
-    # Device path - counts-based results
-    result = (
-        circuit
-        .device(provider="simulator", device="statevector", shots=4096)
-        .run()
-    )
-    
-    # Process counts
-    counts = result[0]["result"] if isinstance(result, list) else result.get("result", {})
-    
-    # Postprocessing
-    from tyxonq.postprocessing import metrics
-    expectation = metrics.expectation(counts, z=[0, 1])
+    result = circuit.device(
+        provider="simulator", device="statevector", shots=4096
+    ).run()
 
-Numeric Path
------------
-
-Optimized for exact computation:
-
-.. code-block:: python
-
-    # Numeric path - exact computation
-    from tyxonq.applications.chem import UCCSD
-    from tyxonq.applications.chem import molecule
-    
+    from tyxonq.applications.chem import UCCSD, molecule
     uccsd = UCCSD(molecule.h2)
-    
-    # Exact energy
-    energy = uccsd.energy(params, runtime="numeric")
-    
-    # With gradients
-    tq.set_backend("pytorch")
-    energy, grad = uccsd.energy_and_grad(params, runtime="numeric")
+    energy = uccsd.energy(shots=0)
+    energy, grad = uccsd.energy_and_grad(shots=0)
+    sampled = uccsd.energy(shots=2048)
 
 Quantum Chemistry Stack
 ======================
 
 Location: `src/tyxonq/applications/chem/`
 
-.. code-block:: python
-
-    from tyxonq.applications.chem import HEA, UCC, UCCSD
-    from tyxonq.applications.chem.molecule import h2, h4
-    
-    # Hardware-Efficient Ansatz
-    hea = HEA(n_qubits=4, layers=2, hamiltonian=h2.hamiltonian)
-    
-    # Unitary Coupled Cluster
-    ucc = UCC(molecule=h2)
-    
-    # UCCSD Algorithm
-    uccsd = UCCSD(molecule=h2)
-    # Device execution  
-    energy_device = uccsd.kernel(shots=2048, provider="simulator", device="statevector")
-    # Numeric execution
-    energy_numeric = uccsd.energy(params, runtime="numeric")
-
-Runtimes
--------
-
-.. code-block:: python
-
-    # Located: src/tyxonq/applications/chem/algorithms/vqe/runtimes/
-    # - hea_device_runtime.py
-    # - hea_numeric_runtime.py  
-    # - ucc_device_runtime.py
-    
-    class HEADeviceRuntime:
-        # Device path for HEA
-        pass
-        
-    class HEANumericRuntime:
-        # Numeric path for HEA
-        pass
+HEA, UCCSD, ROUCCSD, KUPCCGSD and PUCCD provide the public execution methods.
+``UCC`` is their shared chemistry/model base class and stores no execution options.
+``vqe/execution.py`` contains shared validation, measurement and optimization helpers;
+HEA execution lives in ``hea.py``, while module-level UCC orchestration lives in
+``ucc_base.py``. ``vqe/wavefunction/ucc_numeric.py`` and ``libs/`` contain numerical implementations.
 
 Postprocessing
 =============
@@ -416,7 +360,7 @@ Actual source code organization:
     │   └── backends/
     │       ├── numpy_backend.py
     │       ├── pytorch_backend.py
-    │       └── cupynumeric_backend.py
+    │       └── cupy_backend.py
     ├── postprocessing/             # Unified postprocessing
     │   ├── metrics.py
     │   └── error_mitigation.py
@@ -450,7 +394,7 @@ Configuration
     import tyxonq as tq
     
     # Backend configuration
-    tq.set_backend("numpy")  # or "pytorch", "cupynumeric"
+    tq.set_backend("numpy")  # or "pytorch", "cupy"
     
     # Device defaults
     tq.device(provider="simulator", device="statevector", shots=2048)

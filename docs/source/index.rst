@@ -77,7 +77,7 @@ Key Features
    Optimized compilation pipeline with support for GPU acceleration and distributed computing
 
 🔧 **Flexible Backend System**
-   Multiple numerical backends (NumPy, PyTorch, CuPyNumeric) for different use cases
+   Multiple numerical backends (NumPy, PyTorch, CuPy) for different use cases
 
 🧪 **Quantum Chemistry Focus**
    Specialized tools for molecular simulations, VQE, UCCSD, and drug discovery applications
@@ -121,11 +121,11 @@ Here are simple examples showing both quantum circuit construction and quantum c
 
    # UCCSD calculation for H2 molecule
    uccsd = UCCSD(h2, run_fci=True)
-   uccsd_energy = uccsd.kernel(runtime="numeric")
-   
+   uccsd_energy = uccsd.kernel(shots=0)
+
    # Hardware Efficient Ansatz (HEA) calculation
-   hea = HEA.ry(uccsd.int1e, uccsd.int2e, uccsd.n_elec, uccsd.e_core, 
-                layers=3, runtime="device")
+   hea = HEA.ry(uccsd.int1e, uccsd.int2e, uccsd.n_elec, uccsd.e_core,
+                layers=3)
    hea_energy = hea.kernel(shots=0, provider="simulator", device="statevector")
    
    print(f"HF energy:    {h2.hf_energy:.6f} Hartree")

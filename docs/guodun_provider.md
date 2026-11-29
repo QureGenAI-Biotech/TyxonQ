@@ -134,8 +134,8 @@ python examples/run_circuit_on_guodun.py \
 执行语法和逐采样安全检查。
 
 ```python
-from tyxonq.compiler.compile_engine.guodun import compile_native_gate_pulse
-from tyxonq.devices.hardware.guodun.driver import open_pulse_context
+from tyxonq.platforms.guodun.pulse import compile_native_gate_pulse
+from tyxonq.platforms.guodun.driver import open_pulse_context
 
 context = open_pulse_context("gd_qc1")
 compiled = compile_native_gate_pulse(

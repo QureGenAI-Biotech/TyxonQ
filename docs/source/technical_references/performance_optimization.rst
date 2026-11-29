@@ -12,7 +12,7 @@ General Optimization Principles
 
 1. **Choose the Right Path**: Device path for hardware validation, numeric path for fast iteration
 2. **Leverage Measurement Grouping**: Reduce circuit executions through compiler-driven grouping
-3. **Select Appropriate Backend**: NumPy for development, PyTorch for gradients, CuPyNumeric for GPU
+3. **Select Appropriate Backend**: NumPy for development, PyTorch for gradients, CuPy for GPU
 4. **Minimize Circuit Depth**: Use compiler passes for gate reduction
 5. **Optimize Shot Allocation**: Variance-weighted scheduling for efficient sampling
 
@@ -111,7 +111,7 @@ Numeric Path Optimization
   - **Use for**: Gradient-based optimization, ML integration
   - **Performance**: Automatic differentiation, GPU support
   
-**CuPyNumeric Backend**
+**CuPy Backend**
   - **Use for**: Large systems requiring GPU acceleration
   - **Performance**: High throughput on CUDA GPUs
 
@@ -127,8 +127,8 @@ Numeric Path Optimization
    # Gradient optimization: PyTorch
    tq.set_backend("pytorch")
    
-   # Large-scale GPU: CuPyNumeric
-   tq.set_backend("cupynumeric")
+   # Large-scale GPU: CuPy
+   tq.set_backend("cupy")
 
 2. Statevector Simulation
 --------------------------
@@ -152,7 +152,7 @@ Numeric Path Optimization
 **Performance Guide**:
 
 - n ≤ 12: Statevector (< 1 GB memory)
-- 12 < n ≤ 20: Statevector with GPU (CuPyNumeric)
+- 12 < n ≤ 20: Statevector with GPU (CuPy)
 - n > 20: MPS for low-entanglement, or cluster simulation
 
 3. Tensor Contraction Optimization
@@ -244,11 +244,11 @@ Quantum Chemistry Optimization
    
    # Numeric path: autograd
    tq.set_backend("pytorch")
-   uccsd = UCCSD(mol, runtime="numeric")
+   uccsd = UCCSD(mol)
    energy, grad = uccsd.energy_and_grad(params)  # Fast autograd
    
    # Device path: parameter-shift
-   uccsd = UCCSD(mol, runtime="device")
+   uccsd = UCCSD(mol)
    energy, grad = uccsd.energy_and_grad(params, shots=1024)  # Hardware-realistic
 
 4. Cloud Offloading
@@ -268,7 +268,6 @@ Quantum Chemistry Optimization
    
    # Offload classical kernels to cloud GPU
    energy = uccsd.kernel(
-       runtime="device",
        classical_provider="cloud",
        classical_device="gpu_node",
        shots=4096
@@ -426,7 +425,7 @@ Benchmarking and Profiling
    
    # PyTorch profiler
    with torch.profiler.profile() as prof:
-       energy = uccsd.kernel(runtime="numeric")
+       energy = uccsd.kernel(shots=0)
    
    print(prof.key_averages().table(sort_by="cuda_time_total"))
 
@@ -446,7 +445,7 @@ Performance Best Practices
 
 1. **Start with numeric path**: Fast iteration for algorithm development
 2. **Validate with device path**: Ensure hardware-realistic behavior
-3. **Use appropriate backend**: NumPy → PyTorch → CuPyNumeric as needed
+3. **Use appropriate backend**: NumPy → PyTorch → CuPy as needed
 4. **Enable all compiler passes**: Measurement grouping, shot scheduling, simplification
 5. **Profile before optimizing**: Measure, don't guess
 6. **Leverage cloud offloading**: For heavy classical kernels
@@ -460,7 +459,7 @@ TyxonQ's architecture provides multiple optimization levers:
 
 - **Compiler-driven**: Measurement grouping, shot scheduling
 - **Execution flexibility**: Device vs. numeric paths
-- **Backend selection**: NumPy/PyTorch/CuPyNumeric
+- **Backend selection**: NumPy/PyTorch/CuPy
 - **Domain-specific**: Active space, ansatz selection, cloud offloading
 
 By understanding these mechanisms and applying them appropriately, users can achieve:

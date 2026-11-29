@@ -36,7 +36,7 @@ Retrieve detailed device specifications from the cloud:
 
 .. code-block:: python
 
-   from tyxonq.devices.hardware.tyxonq.driver import list_properties
+   from tyxonq.platforms.tyxonq.driver import list_properties
    
    # Get device details
    props = list_properties(device="homebrew_s2", token=YOUR_API_KEY)
@@ -219,7 +219,7 @@ Monitor device queue before submission:
 
 .. code-block:: python
 
-   from tyxonq.devices.hardware.tyxonq.driver import list_properties
+   from tyxonq.platforms.tyxonq.driver import list_properties
    import time
    
    def wait_for_low_queue(max_queue=5, check_interval=30, token=None):
@@ -249,7 +249,7 @@ Check device status before submission:
 
 .. code-block:: python
 
-   from tyxonq.devices.hardware.tyxonq.driver import list_properties
+   from tyxonq.platforms.tyxonq.driver import list_properties
    
    props = list_properties(device="homebrew_s2", token=YOUR_API_KEY)
    device_info = props[0]
@@ -277,7 +277,7 @@ Best Practices
 
 .. code-block:: python
 
-   from tyxonq.devices.hardware.tyxonq.driver import list_properties
+   from tyxonq.platforms.tyxonq.driver import list_properties
    from tyxonq.cloud import apis
    
    def safe_submit(circuit, shots=100, token=None):
@@ -333,7 +333,7 @@ Best Practices
 
 .. code-block:: python
 
-   from tyxonq.devices.hardware.tyxonq.driver import list_properties
+   from tyxonq.platforms.tyxonq.driver import list_properties
    import time
    
    def wait_for_device_online(timeout=600, token=None):
@@ -372,7 +372,7 @@ Troubleshooting
 
 .. code-block:: python
 
-   from tyxonq.devices.hardware.tyxonq.driver import list_properties
+   from tyxonq.platforms.tyxonq.driver import list_properties
    
    # Strategy 1: Wait for queue to clear
    wait_for_low_queue(max_queue=5)

@@ -154,7 +154,7 @@ msgstr ""
 
 #: 82d56d493268482dab7d3a330b4cde6a
 msgid ""
-"Multiple numerical backends (NumPy, PyTorch, CuPyNumeric) for different "
+"Multiple numerical backends (NumPy, PyTorch, CuPy) for different "
 "use cases"
 msgstr ""
 

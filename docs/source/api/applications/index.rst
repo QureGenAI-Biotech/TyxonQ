@@ -138,7 +138,6 @@ UCCSD
    uccsd = UCCSD(
        molecule=h2,
        init_method="mp2",
-       runtime="numeric"
    )
    
    # Optimize
@@ -207,7 +206,6 @@ HEA
    hea = HEA(
        molecule=h2o,
        layers=3,
-       runtime="numeric"
    )
    
    # Optimize with COBYLA (gradient-free)
@@ -342,7 +340,6 @@ Basic VQE Calculation
    uccsd = UCCSD(
        molecule=mol,
        init_method="mp2",
-       runtime="numeric"
    )
    
    # Step 3: Run optimization
@@ -370,7 +367,7 @@ Potential Energy Surface
            atoms=[["H", [0, 0, 0]], ["H", [0, 0, d]]],
            basis="sto-3g"
        )
-       hea = HEA(molecule=h2, layers=2, runtime="numeric")
+       hea = HEA(molecule=h2, layers=2)
        energies.append(hea.kernel())
    
    # Plot

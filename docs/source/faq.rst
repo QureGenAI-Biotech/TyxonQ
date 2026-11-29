@@ -40,7 +40,7 @@ What are the dependencies?
 
 - **Qiskit**: For Qiskit compiler backend and transpilation
 - **PyTorch**: For PyTorch numeric backend and GPU acceleration
-- **CuPy/CuPyNumeric**: For GPU-accelerated tensor operations
+- **CuPy/CuPy**: For GPU-accelerated tensor operations
 - **PySCF**: For quantum chemistry calculations
 - **Matplotlib**: For visualization
 
@@ -61,8 +61,8 @@ TyxonQ supports three numeric backends:
    # PyTorch backend (GPU support)
    tq.set_backend("pytorch")  # or "torch", "pt"
    
-   # CuPyNumeric backend (distributed GPU)
-   tq.set_backend("cupynumeric")  # or "gpu"
+   # CuPy backend (distributed GPU)
+   tq.set_backend("cupy")  # or "gpu"
 
 Backends are configured in ``src/tyxonq/config.py``.
 
@@ -246,7 +246,7 @@ How do I run VQE for molecules?
    uccsd = UCCSD(h2)
    
    # Run VQE
-   energy = uccsd.kernel(runtime="numeric")
+   energy = uccsd.kernel(shots=0)
    print(f"Ground state energy: {energy} Ha")
 
 See :doc:`quantum_chemistry/algorithms` for quantum chemistry algorithms.
@@ -402,7 +402,7 @@ How can I speed up simulations?
 
 **Strategies**:
 
-1. **Use GPU backend**: ``tq.set_backend("pytorch")`` or ``"cupynumeric"``
+1. **Use GPU backend**: ``tq.set_backend("pytorch")`` or ``"cupy"``
 2. **Reduce shot count**: Use fewer shots for testing
 3. **Optimize circuits**: Use ``optimization_level=3`` in compilation
 4. **MPS backend**: For low-entanglement circuits

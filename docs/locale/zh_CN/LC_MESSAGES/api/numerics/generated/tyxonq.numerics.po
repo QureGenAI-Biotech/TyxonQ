@@ -148,7 +148,7 @@ msgid "'pytorch' (requires torch)"
 msgstr ""
 
 #: 23788e7a6ad14f52b3caf918749fcab2
-msgid "'cupynumeric' (requires cunumeric)"
+msgid "'cupy' (requires cunumeric)"
 msgstr ""
 
 #: 406d7c3fe6cc43c3821980879418b5bc

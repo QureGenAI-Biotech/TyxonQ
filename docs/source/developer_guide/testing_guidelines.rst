@@ -3,6 +3,31 @@ Testing Guidelines
 
 Comprehensive testing is crucial for maintaining the quality and reliability of TyxonQ. This guide covers testing strategies and best practices based on TyxonQ's actual architecture.
 
+Test Suite Layout
+-----------------
+
+Tests are grouped by subsystem under ``tests/``:
+
+- ``tests/core/``: Circuit/IR, common compilation, numerics, simulators and postprocessing.
+- ``tests/platform/``: provider contracts, offline vendor compiler/driver tests and explicitly enabled ``test_*_real.py`` hardware integration. Includes dedicated QCOS and separate Guodun compiler/driver/pulse coverage.
+- ``tests/pulse/``: waveform IR, pulse compilation, simulation and TQASM.
+- ``tests/applications/``: chemistry, molecular validation and spin applications.
+
+Real hardware files require provider credentials and opt-in and must not submit
+jobs in the default offline run. ``examples/`` and ``tests_examples/`` remain
+unchanged, are not collected by default and are not run in this reorganization;
+they will be redesigned together later.
+
+.. code-block:: bash
+
+    pytest tests/core tests/platform tests/pulse
+    pytest tests/applications/chem tests/applications/spin
+    pytest tests/platform/test_spinq_real.py -m live  # explicit opt-in only
+
+PyTorch, CUDA, Metal, CuPy and similar optional dependencies stay in dedicated
+files so normal collection does not import them unintentionally. Test mergers
+must preserve parameterized node counts, markers, fixtures and skip conditions.
+
 .. contents:: Table of Contents
    :local:
    :depth: 3
@@ -192,7 +217,7 @@ Testing quantum chemistry algorithms:
                 
                 # Test energy calculation
                 params = [0.1, 0.2]  # Simple test parameters
-                energy = uccsd.energy(params, runtime="numeric")
+                energy = uccsd.energy(params, shots=0)
                 
                 self.assertIsInstance(energy, float)
                 
@@ -209,13 +234,12 @@ Testing quantum chemistry algorithms:
                 params = [0.1, 0.2]
                 
                 # Numeric path
-                energy_numeric = uccsd.energy(params, runtime="numeric")
-                
-                # Device path
+                energy_numeric = uccsd.energy(params, shots=0)
+
+                # Circuit sampling path
                 energy_device = uccsd.energy(
-                    params, 
-                    runtime="device", 
-                    provider="simulator", 
+                    params,
+                    provider="simulator",
                     device="statevector",
                     shots=1000
                 )

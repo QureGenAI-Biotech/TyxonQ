@@ -419,9 +419,9 @@ TyxonQ provides comprehensive test coverage:
 
 .. code-block:: python
 
-   # Tests in: tests_core_module/test_iswap_swap_pulse_decomposition.py
-   
-   pytest tests_core_module/test_iswap_swap_pulse_decomposition.py -v
+   # Tests in: tests/pulse/test_gate_decomposition.py
+
+   pytest tests/pulse/test_gate_decomposition.py -v
    
    # Test categories:
    # 1. test_iswap_decomposition_to_cx_chain
@@ -439,9 +439,9 @@ Test with three-level simulation:
 
 .. code-block:: python
 
-   # Tests in: tests_core_module/test_pulse_inline_tqasm_three_level.py
-   
-   pytest tests_core_module/test_pulse_inline_tqasm_three_level.py -v
+   # Tests in: tests/pulse/test_three_level.py
+
+   pytest tests/pulse/test_three_level.py -v
    
    # Verifies:
    # - TQASM export (no three_level in syntax)
