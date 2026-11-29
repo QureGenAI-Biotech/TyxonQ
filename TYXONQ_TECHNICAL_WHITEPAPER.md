@@ -4,7 +4,7 @@
 
 ## Abstract
 
-TyxonQ is a revolutionary modular quantum computing platform that addresses critical challenges in quantum software engineering by introducing novel architectural patterns for hardware-realistic quantum program execution. The framework centers on nine key innovations: (1) **Stable Intermediate Representation (IR)** as a system-wide contract, (2) **Compiler-driven measurement optimization** with explicit grouping and shot scheduling, (3) **Dual-path execution model** with semantic consistency between device and numeric paths, (4) **Counts-first semantics** with unified postprocessing, (5) **Single numeric backend abstraction** enabling seamless ML framework integration, (6) **Production-ready noise simulation** with Kraus operator support for NISQ-era algorithm development, (7) **Industry-leading automatic differentiation** with complete PyTorch autograd support, (8) **Advanced gradient optimization** including Quantum Natural Gradient (QNG) and Trotter-Suzuki time evolution, and (9) **Comprehensive pulse-level quantum control** — the most complete pathway from gate-level algorithms to real quantum hardware execution. In addition, TyxonQ integrates a **cloud-local hybrid classical acceleration path** for quantum chemistry workflows, offloading heavy PySCF kernels (HF/post-HF) to cloud resources while keeping VQE iteration locally controlled via artifact-based HF state transfer. A native selected-CI SBD layer now adds CUDA FP64 and Apple MLX/Metal mixed-precision execution behind a single SQD backend selector, while a profile-guided optimization pass improves complete MPS, EWF DMET and LUCJ workloads without weakening numerical contracts. These innovations collectively solve the fragmentation problem in quantum software ecosystems while delivering **performance leadership**: TyxonQ is **1.38x faster than PennyLane** and **5.61x faster than Qiskit** in gradient computation, maintaining high engineering usability and research productivity.
+TyxonQ is a revolutionary modular quantum computing platform that addresses critical challenges in quantum software engineering by introducing novel architectural patterns for hardware-realistic quantum program execution. The framework centers on nine key innovations: (1) **Stable Intermediate Representation (IR)** as a system-wide contract, (2) **Compiler-driven measurement optimization** with explicit grouping and shot scheduling, (3) **Dual-path execution model** with semantic consistency between device and numeric paths, (4) **Counts-first semantics** with unified postprocessing, (5) **Single numeric backend abstraction** enabling seamless ML framework integration, (6) **Production-ready noise simulation** with Kraus operator support for NISQ-era algorithm development, (7) **Industry-leading automatic differentiation** with complete PyTorch autograd support, (8) **Advanced gradient optimization** including Quantum Natural Gradient (QNG) and Trotter-Suzuki time evolution, and (9) **Comprehensive pulse-level quantum control** — the most complete pathway from gate-level algorithms to real quantum hardware execution. A native selected-CI SBD layer now adds CUDA FP64 and Apple MLX/Metal mixed-precision execution behind a single SQD backend selector, while a profile-guided optimization pass improves complete MPS, EWF DMET and LUCJ workloads without weakening numerical contracts. These innovations collectively solve the fragmentation problem in quantum software ecosystems while delivering **performance leadership**: TyxonQ is **1.38x faster than PennyLane** and **5.61x faster than Qiskit** in gradient computation, maintaining high engineering usability and research productivity.
 
 **Key Contributions:**
 - Novel dual-path execution model that unifies hardware-realistic device execution with exact numeric simulation under consistent semantics
@@ -20,7 +20,6 @@ TyxonQ is a revolutionary modular quantum computing platform that addresses crit
 - **Reproducible quantum-dynamics benchmarking** with device-independent Floquet models, common counts semantics, layered numerical validation, manifest-bound raw records and explicit scientific limits
 - **Industry-leading pulse-level quantum control**: Dual-mode architecture, physics-validated gate decompositions, 10+ waveform types, 3-level system support, complete TQASM+OpenPulse export
 - Production-ready noise simulation with 4 standard noise models (depolarizing, amplitude/phase damping, Pauli channel) and user-friendly API
-- Cloud-local hybrid classical acceleration for PySCF HF/post-HF with GPU-first routing and artifact-based SCF state transfer to local VQE
 - Domain-specialized quantum chemistry stack (Quantum AIDD) providing PySCF-level user experience with hardware readiness
 
 ## 1. Introduction and Research Context
@@ -51,11 +50,10 @@ TyxonQ addresses these challenges through six architectural innovations:
 - Deterministic shot scheduling based on grouping information
 - Unified basis transformation handling at compiler level
 
-**Innovation 3: Dual-Path Execution Model (with Hybrid Classical Offloading)**
+**Innovation 3: Dual-Path Execution Model**
 - Semantic consistency: device and numeric paths use identical Hamiltonian representations and measurement semantics
 - Performance specialization: device path optimizes for real hardware execution, numeric path supports fast iteration and gradient computation
 - Seamless switching via simple API parameter changes
-- Cloud-local hybrid for quantum chemistry: classical HF/post-HF kernels can be offloaded to cloud (GPU-first, CPU fallback) and restored locally via HF chkfile artifacts, preserving local control of VQE optimization.
 
 **Innovation 4: Counts-First Semantics with Unified Postprocessing**
 - Cross-vendor consistency: all device drivers return uniform counts format with expectations computed by postprocessing layer
@@ -2328,15 +2326,6 @@ Looking forward, TyxonQ's modular architecture and clear separation of concerns 
 
 The framework's emphasis on **reproducibility, portability, performance, and hardware realism** makes it particularly valuable for the quantum computing community as it transitions from experimental research to practical applications in drug discovery and pharmaceutical research. TyxonQ's contributions to measurement optimization, execution model design, automatic differentiation, noise simulation, and cross-platform compatibility establish new standards for quantum software engineering that will benefit the entire ecosystem.
 
-In addition, the cloud-local hybrid classical acceleration introduced for quantum chemistry strengthens these conclusions by providing practical, engineering-level advantages without disturbing the core programming model:
-
-- **Selective offloading, full local control**: Only heavy PySCF kernels (HF/post-HF) are offloaded; the VQE loop remains local for debuggability and research agility.
-- **Artifact-based reproducibility**: HF `chkfile` artifacts (base64) enable exact SCF-state restoration locally, avoiding redundant recomputation (integrals/RDM) and ensuring reproducible pipelines.
-- **GPU-first with graceful fallback**: A unified client and lightweight server route to GPU when available and fall back to CPU otherwise, delivering performance portability with a single API.
-- **Stable, language-agnostic interface**: Plain-JSON requests and responses, with numeric arrays serialized to lists and artifacts encoded as strings, simplify integration and long-term maintenance.
-- **Consistency and validation**: Unified total-energy conventions and golden tests ensure local/cloud equivalence, aligning with TyxonQ's dual-path semantic consistency.
-- **Minimal user friction**: Users only set `classical_provider`/`classical_device`, and can pass PySCF-style molecule parameters directly; default behavior remains local.
-
 **Impact Summary**:
 - ✅ **Complete autograd support** enabling hybrid quantum-classical training
 - ✅ **Production validation** on H₂, LiH, BeH₂ molecular benchmarks
@@ -2950,15 +2939,6 @@ The Quantum AIDD application stack demonstrates how domain-specific optimization
 Looking forward, TyxonQ's modular architecture and clear separation of concerns position it well for the evolving quantum computing landscape. As hardware capabilities expand and new algorithms emerge, the framework's pluggable design ensures that innovations can be rapidly integrated without disrupting existing workflows. The recent additions of comprehensive noise simulation, complete autograd support, and advanced gradient optimization exemplify this design philosophy — major feature additions that required zero changes to the core IR or compiler architecture.
 
 The framework's emphasis on **reproducibility, portability, performance, and hardware realism** makes it particularly valuable for the quantum computing community as it transitions from experimental research to practical applications in drug discovery and pharmaceutical research. TyxonQ's contributions to measurement optimization, execution model design, automatic differentiation, noise simulation, and cross-platform compatibility establish new standards for quantum software engineering that will benefit the entire ecosystem.
-
-In addition, the cloud-local hybrid classical acceleration introduced for quantum chemistry strengthens these conclusions by providing practical, engineering-level advantages without disturbing the core programming model:
-
-- **Selective offloading, full local control**: Only heavy PySCF kernels (HF/post-HF) are offloaded; the VQE loop remains local for debuggability and research agility.
-- **Artifact-based reproducibility**: HF `chkfile` artifacts (base64) enable exact SCF-state restoration locally, avoiding redundant recomputation (integrals/RDM) and ensuring reproducible pipelines.
-- **GPU-first with graceful fallback**: A unified client and lightweight server route to GPU when available and fall back to CPU otherwise, delivering performance portability with a single API.
-- **Stable, language-agnostic interface**: Plain-JSON requests and responses, with numeric arrays serialized to lists and artifacts encoded as strings, simplify integration and long-term maintenance.
-- **Consistency and validation**: Unified total-energy conventions and golden tests ensure local/cloud equivalence, aligning with TyxonQ's dual-path semantic consistency.
-- **Minimal user friction**: Users only set `classical_provider`/`classical_device`, and can pass PySCF-style molecule parameters directly; default behavior remains local.
 
 **Impact Summary**:
 - ✅ **Complete autograd support** enabling hybrid quantum-classical training

@@ -14,9 +14,9 @@ Tests are grouped by subsystem under ``tests/``:
 - ``tests/applications/``: chemistry, molecular validation and spin applications.
 
 Real hardware files require provider credentials and opt-in and must not submit
-jobs in the default offline run. ``examples/`` and ``tests_examples/`` remain
-unchanged, are not collected by default and are not run in this reorganization;
-they will be redesigned together later.
+jobs in the default offline run. ``examples/`` remains unchanged, is not
+collected by default and is not run in this reorganization; it will be redesigned
+in a later example-system task.
 
 .. code-block:: bash
 

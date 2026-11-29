@@ -251,30 +251,6 @@ Quantum Chemistry Optimization
    uccsd = UCCSD(mol)
    energy, grad = uccsd.energy_and_grad(params, shots=1024)  # Hardware-realistic
 
-4. Cloud Offloading
--------------------
-
-**Problem**: PySCF HF/MP2/CCSD computations are slow on local CPU
-
-**Solution**: Offload to cloud GPU nodes
-
-**Example**:
-
-.. code-block:: python
-
-   from tyxonq.applications.chem import UCCSD
-   
-   uccsd = UCCSD(mol)
-   
-   # Offload classical kernels to cloud GPU
-   energy = uccsd.kernel(
-       classical_provider="cloud",
-       classical_device="gpu_node",
-       shots=4096
-   )
-
-**Performance Gain**: 5-20x speedup for HF/integral computation on GPU
-
 Memory Management
 =================
 
@@ -448,9 +424,8 @@ Performance Best Practices
 3. **Use appropriate backend**: NumPy → PyTorch → CuPy as needed
 4. **Enable all compiler passes**: Measurement grouping, shot scheduling, simplification
 5. **Profile before optimizing**: Measure, don't guess
-6. **Leverage cloud offloading**: For heavy classical kernels
-7. **Batch circuit execution**: Amortize overhead
-8. **Monitor memory usage**: Avoid OOM with MPS or active space
+6. **Batch circuit execution**: Amortize overhead
+7. **Monitor memory usage**: Avoid OOM with MPS or active space
 
 Conclusion
 ==========

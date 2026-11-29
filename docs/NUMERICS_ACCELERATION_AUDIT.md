@@ -67,7 +67,6 @@
 | `dynamics/sqw.py:69-99,124-132,280-282`；`dynamics/spectroscopy.py:46-50,136-139` | 相位矩阵、显式 DFT GEMM、时空关联 `einsum` | CuPy/PyTorch GEMM；均匀网格另评估 FFT | 频率网格、归一化、窗和符号约定 | **P2** |
 | `dynamics/ehrenfest.py:49-84`；`dynamics/models/pes.py:67-68`；`dynamics/surface_hopping.py:79-111` | 单轨迹小矩阵逐步分解 | 保持 NumPy；批量轨迹再评估 | launch/同步成本超过收益 | P3 |
 | `algorithms/vqe/wavefunction/statevector_ops.py:21,70-83,217-224`；`ucc_base.py:53,1086-1088`；`civector_ops.py:182-195,280-281,318-323` | NumPy/NumericBackend 双栈，PySCF CI 点积仍在 host | statevector 复用统一后端；CI host 边界保留 | autograd 和 PySCF host 契约 | **P2** |
-| `classical_chem_cloud/server/gpu_chem.py:18-24,48-56,143-159` | gpu4pyscf 已承担 HF/MP2/DFT | 保持外部加速边界 | 外部对象生命周期 | P3 已覆盖 |
 
 ## postprocessing
 

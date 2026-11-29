@@ -100,7 +100,6 @@ Qiming Sun, Timothy C. Berkelbach, Nick S. Blunt, George H. Booth, Sheng Guo, Zh
 - **Hartree-Fock calculations**: Classical reference states for VQE initialization  
 - **Integral computation**: One- and two-electron integrals for Hamiltonian construction
 - **Validation**: PySCF FCI results as accuracy benchmarks
-- **Cloud offloading**: TyxonQ can offload heavy PySCF kernels to cloud resources
 
 OpenFermion: Electronic Structure for Quantum Computers
 --------------------------------------------------------
@@ -493,7 +492,6 @@ Qiming Sun, Timothy C. Berkelbach, Nick S. Blunt, George H. Booth, Sheng Guo, Zh
 - **Hartree-Fock calculations**: Classical reference states for VQE initialization  
 - **Integral computation**: One- and two-electron integrals for Hamiltonian construction
 - **Validation**: PySCF FCI results as accuracy benchmarks
-- **Cloud offloading**: TyxonQ can offload heavy PySCF kernels to cloud resources
 
 OpenFermion: Electronic Structure for Quantum Computers
 --------------------------------------------------------

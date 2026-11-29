@@ -25,7 +25,6 @@ from tyxonq.libs.circuits_library.qiskit_real_amplitudes import (
     real_amplitudes_circuit_template_converter,
 )
 
-from tyxonq.applications.chem.classical_chem_cloud.config import create_classical_client, CloudClassicalConfig
 from .ucc_base import UCC
 from pyscf import gto,scf
 Hamiltonian = List[Tuple[float, List[Tuple[str, int]]]]
@@ -98,8 +97,6 @@ class HEA:
         numeric_engine (str, optional): Numeric backend ("statevector", "pytorch", etc.).
         active_space (Tuple[int, int], optional): Active space (n_electrons, n_orbitals).
         mapping (str, optional): Fermion-to-qubit mapping ("parity", "jordan-wigner", "bravyi-kitaev").
-        classical_provider (str, optional): Provider for classical calculations. Default "local".
-        classical_device (str, optional): Device for classical calculations. Default "auto".
         atom (object, optional): Direct molecular specification for PySCF.
         basis (str, optional): Basis set for quantum chemistry. Default "sto-3g".
         unit (str, optional): Unit for molecular coordinates. Default "Angstrom".
@@ -171,8 +168,6 @@ class HEA:
     numeric_engine = 'statevector', 
     active_space=None, 
     mapping: str = "parity", 
-    classical_provider: str = "local", 
-    classical_device: str = "auto",
     #build from mole
     atom: object | None = None, 
     basis: str = "sto-3g", 
@@ -203,7 +198,7 @@ class HEA:
 
         # If atom is provided, construct PySCF Mole directly (PySCF style)
 
-        # Initialize from molecule if available (cloud/local HF handled inside)
+        # Initialize from molecule if available (local HF handled inside)
         if molecule is not None or atom is not None:
             inst = HEA.from_molecule(
                 mol = molecule,
@@ -211,8 +206,6 @@ class HEA:
                 n_layers=(int(layers) if layers is not None else 3),
                 mapping=mapping,
                 numeric_engine=numeric_engine,
-                classical_provider=classical_provider,
-                classical_device=classical_device,
                 atom=atom,
                 basis=basis,
                 unit=unit,
@@ -417,8 +410,6 @@ class HEA:
         active_space=None,
         n_layers: int = 3,
         mapping: str = "parity",
-        classical_provider: str = "local",
-        classical_device: str = "auto",
         atom = None,
         basis = "sto-3g",
         unit = "Angstrom",
@@ -451,10 +442,8 @@ class HEA:
             init_method = "zeros"
 
         # Expect a PySCF Mole. If you want to pass XYZ coordinates, use HEA(..., atom=..., basis=..., unit=..., charge=..., spin=...)
-        # will inherit the local and cloud engine
         ucc_object = UCC(
             mol=mol, init_method=init_method, active_space=active_space,
-            classical_provider=classical_provider, classical_device=classical_device,
             atom=atom, basis=basis, unit=unit, charge=charge, spin=spin, **kwargs
         )
         inst = cls.from_integral(

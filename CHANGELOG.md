@@ -18,9 +18,11 @@ and this project adheres to Semantic Versioning (https://semver.org/spec/v2.0.0.
 - `Circuit.run()` uses the same two-layer compiler and unified execution for every hardware provider; public `CompileResult`, task lists and counts-first results remain unchanged.
 - Waveform definitions moved to `core/ir/waveforms.py`; established package-root imports remain aliases to that module.
 - Topology disk caches moved to `devices/hardware/cache/<provider>/`; TTL, cache keys and environment redirection are unchanged.
-- Core, platform, pulse, chemistry, molecular-validation and spin tests consolidated under `tests/`. All provider contracts, offline compiler/driver tests and opt-in `test_*_real.py` hardware integration share `tests/platform/`. Added dedicated offline QCOS/WuYue coverage and kept Guodun compiler/driver/pulse suites separate. `examples/` and `tests_examples/` remain unchanged and are excluded from this run and default pytest discovery.
+- Core, platform, pulse, chemistry, molecular-validation and spin tests consolidated under `tests/`. All provider contracts, offline compiler/driver tests and opt-in `test_*_real.py` hardware integration share `tests/platform/`. Added dedicated offline QCOS/WuYue coverage and kept Guodun compiler/driver/pulse suites separate. `examples/` remains unchanged and is excluded from this run and default pytest discovery.
 
 ### Removed
+- `tests_examples/`: the legacy example-level pytest suite was removed because it is outside default discovery, largely consists of import smoke tests, and will be replaced by a unified example-system validation design.
+- `classical_chem_cloud` and the `classical_provider`/`classical_device` VQE/HEA parameters: removed together with the obsolete cloud chemistry server/client, validation suite and examples. Classical chemistry preprocessing now always runs locally through PySCF.
 - The old `compiler/platforms/` tree, provider implementation directories under `devices/hardware/`, and the unused `plugins/` placeholder package. Internal imports must use `tyxonq.platforms.<provider>`.
 
 ### [1.5.0] - 2026-11-22

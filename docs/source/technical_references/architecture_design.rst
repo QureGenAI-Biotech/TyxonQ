@@ -158,8 +158,6 @@ Quantum Chemistry Stack
 
 **Integration**: PySCF (molecular input, HF, integrals), OpenFermion (fermion-to-qubit)
 
-**Cloud Offloading**: Heavy PySCF kernels (HF/MP2/CCSD) to cloud, VQE local
-
 Source Code Organization
 ========================
 

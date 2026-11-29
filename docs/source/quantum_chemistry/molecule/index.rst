@@ -395,27 +395,11 @@ For advanced users, you can work directly with molecular integrals:
    e_core = h2o.e_core
    print(f"Core energy: {e_core:.6f} Hartree")
 
-Cloud Execution
+Local Execution
 ---------------
 
-For large molecules or expensive basis sets, use cloud HF/MP2 calculations:
-
-.. code-block:: python
-
-   # Local execution (default)
-   mol_local = Molecule(
-       atoms=[["H", [0, 0, 0]], ["H", [0, 0, 0.74]]],
-       basis="cc-pvdz",
-       classical_provider="local"
-   )
-   
-   # Cloud execution for heavy calculations
-   large_mol = Molecule(
-       atoms=large_molecular_structure,
-       basis="cc-pvtz",
-       classical_provider="cloud",  # Use cloud resources
-       classical_device="hf_server"
-   )
+Classical quantum chemistry preprocessing runs locally through PySCF. Circuit
+execution remains selected per call with the quantum provider/device arguments.
 
 Common Workflows
 ================

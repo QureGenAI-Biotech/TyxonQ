@@ -29,8 +29,7 @@ TyxonQ 目前可以读取 RiverONE 训练得到的单条 `TQVQC` 参数，将给
 | `src/tyxonq/applications/qml/riverone.py` | checkpoint 读取、输入校验、线路构造和 QASM2 生成 |
 | `src/tyxonq/applications/qml/__init__.py` | 导出公开 RiverONE QML 接口 |
 | `examples/riverone_qml.py` | 本地模拟与 TyxonQ 真机批量提交示例 |
-| `tests_core_module/test_riverone_qml_adapter.py` | checkpoint、re-upload、X/Y/Z 语义和 8 比特 QASM 测试 |
-| `tests_examples/test_riverone_qml_example.py` | 示例参数、本地执行和真机提交行为测试 |
+| `tests/applications/spin/test_riverone_qml_adapter.py` | checkpoint、re-upload、X/Y/Z 语义和 8 比特 QASM 测试 |
 
 公开接口只有以下三个：
 

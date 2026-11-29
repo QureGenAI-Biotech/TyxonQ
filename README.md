@@ -637,9 +637,8 @@ tests and explicitly enabled `test_*_real.py` hardware integration. QCOS has
 dedicated offline fake-SDK coverage; Guodun compiler, driver, and pulse suites
 remain separate.
 
-`examples/` and `tests_examples/` are intentionally unchanged and are not part
-of this test run or default pytest discovery; they will be redesigned together
-in a later example-system task.
+`examples/` is intentionally unchanged and is not part of this test run or
+default pytest discovery; it will be redesigned in a later example-system task.
 
 ```bash
 pytest tests/core tests/platform tests/pulse

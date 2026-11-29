@@ -460,17 +460,12 @@ TyxonQ Quantum AIDD
    # Numeric path - exact computation with autograd
    e_numeric = uccsd.kernel(shots=0)
    
-   # Cloud offloading for heavy classical kernels
-   e_cloud = uccsd.kernel(
-       classical_provider="cloud",
-       classical_device="gpu_node"
-   )
 
 **Advantages**:
 
 - ✅ **Native integration**: Not a separate package
 - ✅ **Dual-path consistency**: Device and numeric paths validated
-- ✅ **Production-ready**: Cloud offloading for scalability
+- ✅ **Production-ready**: Validated device and numeric execution paths
 - ✅ **Drug discovery focus**: AI-driven drug discovery workflows
 
 6. Compilation and Optimization
