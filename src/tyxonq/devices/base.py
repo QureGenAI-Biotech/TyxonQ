@@ -232,39 +232,9 @@ def resolve_driver(provider: str, device: str):
         from .simulators import driver as drv
 
         return drv
-    if provider == "tyxonq":
-        from .hardware.tyxonq import driver as drv
+    from ..platforms import get_driver
 
-        return drv
-    if provider == "ibm":
-        from .hardware.ibm import driver as drv
-
-        return drv
-    if provider == "qcos":
-        from .hardware.qcos import driver as drv
-
-        return drv
-    if provider == "quafu":
-        from .hardware.quafu import driver as drv
-
-        return drv
-    if provider == "lqcloud":
-        from .hardware.lqcloud import driver as drv
-
-        return drv
-    if provider == "guodun":
-        from .hardware.guodun import driver as drv
-
-        return drv
-    if provider == "spinq":
-        from .hardware.spinq import driver as drv
-
-        return drv
-    if provider == "spinqlab":
-        from .hardware.spinq import spinqlab_driver as drv
-
-        return drv
-    raise ValueError(f"Unsupported provider: {provider}")
+    return get_driver(provider)
 
 
 def init(*, provider: Optional[str] = None, device: Optional[str] = None, token: Optional[str] = None) -> None:

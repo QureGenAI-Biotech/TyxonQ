@@ -10,6 +10,17 @@ and this project adheres to Semantic Versioning (https://semver.org/spec/v2.0.0.
 ### Added
 - **SpinQ provider**: direct TyxonQ IR → core compile/topology routing → SpinQit native Circuit/executable lowering, with independent credentials, platform availability, counts-first results, offline/mock tests and opt-in live smoke tests. Qiskit/QASM are not used as SpinQ circuit intermediates.
 - **SpinQLab pulse feasibility**: JSON-friendly waveform/rectangular-pulse parameter adaptation and fake SDK lifecycle tests. Only native rectangular pulses are accepted by the driver; arbitrary sampled waveforms remain explicitly unsupported pending device validation.
+- **Provider platform layer**: provider-cohesive `tyxonq.platforms` packages, real capability manifests, lazy internal registration and a reusable offline provider template.
+- **CompiledProgram boundary**: strong-typed native programs with explicit layout, measurement and credential-free runtime metadata; unified validation, submission, query and cancellation in `platforms/execution.py`.
+
+### Changed
+- `compiler/api.py` remains the sole two-layer compilation orchestrator: optional common IR compilation followed by hardware-aware dialect compilation backed by `GateCompiler`.
+- `Circuit.run()` uses the same two-layer compiler and unified execution for every hardware provider; public `CompileResult`, task lists and counts-first results remain unchanged.
+- Waveform definitions moved to `core/ir/waveforms.py`; established package-root imports remain aliases to that module.
+- Topology disk caches moved to `devices/hardware/cache/<provider>/`; TTL, cache keys and environment redirection are unchanged.
+
+### Removed
+- The old `compiler/platforms/` tree, provider implementation directories under `devices/hardware/`, and the unused `plugins/` placeholder package. Internal imports must use `tyxonq.platforms.<provider>`.
 
 ### [1.5.0] - 2026-11-22
 ### Added

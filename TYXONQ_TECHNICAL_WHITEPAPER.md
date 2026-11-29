@@ -180,9 +180,17 @@ class Circuit:
 - **Genericity**: `ops` field has open type, allowing different backends to define their own interpretation methods
 - **Type Safety**: Combines compile-time static checking with runtime dynamic validation
 
+Parameterized waveform definitions are also IR: `core/ir/waveforms.py` sits beside
+`Circuit` and `PulseProgram`. Numerical sampling, autodiff and simulation libraries
+consume these definitions rather than owning them. The package root keeps only a
+module alias for the established public waveform imports.
+
 #### 2.2.2 Two-Layer Compiler Architecture
 
-TyxonQ separates **device-agnostic compilation** from **hardware-dialect translation**. A single `gate_compiler` core collects the state-of-the-art, device-independent passes (decomposition, routing, optimization, simplification); each `platforms/*` adapter (`tyxonq`/`lqcloud`/`guodun`) delegates to that core and then translates the compiled IR into its own native format. Compilation logic therefore lives in exactly one place instead of being reimplemented per vendor.
+`compiler/api.py` is the sole compilation orchestrator. It first applies optional,
+device-independent IR passes, then resolves the provider dialect compiler through
+a lazy internal Registry. The Registry selects implementations but never replaces
+the compilation API, and no `platforms.compile()` path bypasses the core.
 
 ```mermaid
 classDiagram
@@ -190,45 +198,49 @@ classDiagram
         <<protocol>>
         +apply(circuit, opts) Circuit
     }
-    
     class GateCompiler {
-        +name: str = "tyxonq"
         +compile(circuit, decompose, route, optimize, simplify) CompileResult
     }
-    
-    class Routing {
-        +apply(circuit, opts) Circuit
+    class Routing
+    class MatchgateDecompose
+    class LightconeSimplify
+    class CompiledProgram {
+        +native
+        +provider
+        +device
+        +LayoutSpec layout
+        +MeasurementSpec measurements
+        +validate()
     }
-    class MatchgateDecompose {
-        +apply(circuit, opts) Circuit
+    class PlatformExecution {
+        +validate()
+        +submit()
+        +query()
+        +wait_optional()
     }
-    
-    class LQCloudCompiler {
-        +name: str = "lqcloud"
-        +compile(circuit) CompileResult
-    }
-    
-    class GuodunCompiler {
-        +name: str = "guodun"
-        +compile(circuit) CompileResult
-    }
-    class LightconeSimplify {
-        +apply(circuit, opts) Circuit
-    }
-    
+    class LQCloudCompiler
+    class GuodunCompiler
+    class SpinQCompiler
+
     GateCompiler --> CompileStep : assembles typed pipeline
     CompileStep <|-- MatchgateDecompose
     CompileStep <|-- Routing
     CompileStep <|-- LightconeSimplify
-    LQCloudCompiler --> GateCompiler : delegates then translates
-    GuodunCompiler --> GateCompiler : delegates then translates
+    LQCloudCompiler --> GateCompiler : common and hardware-aware passes
+    GuodunCompiler --> GateCompiler : common and hardware-aware passes
+    SpinQCompiler --> GateCompiler : common and hardware-aware passes
+    LQCloudCompiler --> CompiledProgram
+    GuodunCompiler --> CompiledProgram
+    SpinQCompiler --> CompiledProgram
+    CompiledProgram --> PlatformExecution
 ```
 
 **Compiler Innovations:**
-1. **Two-Layer Design (core + dialects)**: A device-agnostic `gate_compiler` core performs decomposition, routing, optimization and simplification; hardware `platforms/*` adapters delegate to it and handle only dialect translation, eliminating per-vendor duplication.
+1. **Two-Layer Design (core + dialects)**: Optional common IR compilation and mandatory hardware-aware dialect compilation are both orchestrated by `compiler/api.py`. Algorithms live once in `GateCompiler`; providers supply topology, strategy parameters, native gate rules and lowering.
 2. **Typed Step Pipeline**: Capabilities are declared as typed specs (`DecomposeSpec`/`RoutingSpec`) that assemble an ordered `CompileStep` sequence (normalize → decompose → route → optimize → simplify), replacing the earlier string-based DSL and its no-op placeholder passes.
-3. **SABRE Routing as a First-Class Step**: Qubit layout and SWAP insertion are delegated to `qiskit.transpile` and executed in a local index space with a reproducible seed; measurement logical order is preserved and the source IR is never rewritten (the physical mapping flows to the device as a runtime `initial_layout`).
+3. **SABRE Routing as a First-Class Step**: Qubit layout and SWAP insertion are delegated to `qiskit.transpile` and executed in a local index space with a reproducible seed; measurement logical order is preserved and the source IR is never rewritten.
 4. **Exporter / Interop Separation**: QASM2/QASM3 are pure zero-dependency text exporters, while conversions to external framework objects (Qiskit `QuantumCircuit`) and formats (tensor-network MPO) live in a shared `interop/` layer — Qiskit is an interoperability target and routing engine, not a pseudo hardware platform.
+5. **Strong-Typed Execution Boundary**: Provider compilers return `CompiledProgram` with explicit embedded/runtime/none layout and measurement metadata. `core_steps` and `dialect_steps` are recorded separately. `platforms/execution.py` validates, submits, queries and optionally waits, but never performs compilation.
 
 #### 2.2.3 Unified Device Abstraction Layer
 

@@ -132,8 +132,9 @@ class Circuit:
         if "method" not in self._post_opts:
             self._post_opts["method"] = postprocessing_method
 
-        # Optional direct-execution source (e.g., QASM string or provider object)
+        # Optional direct-execution source and its strong-typed compilation metadata.
         self._compiled_source = source
+        self._compiled_program: Any = None
         # Draw defaults (e.g., "text", "mpl", "latex")
         self._draw_output: Optional[str] = str(draw_output) if draw_output is not None else None
 
@@ -873,7 +874,6 @@ class Circuit:
         注意：不在此处补测量或发出告警；该逻辑归属编译阶段。
         """
         from ...devices import base as device_base
-        from ...devices.hardware import config as hwcfg
 
         # Merge device options with call-time overrides and extract reserved keys.
         # Explicit parameters take precedence over _device_opts defaults.
@@ -886,153 +886,30 @@ class Circuit:
         dev_opts.pop("device", None)
         dev_opts.pop("shots", None)
 
-        # QCOS provider: convert directly to Qiskit QuantumCircuit
-        if dev_provider == "qcos":
-            from ...compiler.gate_compiler.interop.qiskit_interop import to_qiskit
-            qiskit_circuit = to_qiskit(self)
-            tasks = device_base.run(
-                provider=dev_provider,
-                device=dev_device,
-                source=qiskit_circuit,
-                shots=dev_shots,
-                **dev_opts,
-            )
-        # LQCloud provider 走一等平台（IR -> SDK QuantumCircuit 对象直译）。
-        # 与 guodun 的关键区别：physical_qubits 是运行期 backend 参数（映射 SDK initial_layout），
-        # 保留在 dev_opts 中流向驱动，而非像 guodun 那样烘焙进编译产物。
-        elif dev_provider == "lqcloud":
-            # 硬件感知编译：提交前发现设备拓扑（1 天 TTL 持久化缓存），据此让核心编译器
-            # 做布局 / SWAP 插入。拓扑拿不到时退回纯直译（与本能力引入前行为一致）。
-            compile_options = dict(self._compile_opts)
-            device_rule: Dict[str, Any] = dict(compile_options.pop("device_rule", None) or {})
-            route = bool(compile_options.pop("route", False))
-            if not device_rule.get("coupling_map"):
-                try:
-                    from ...devices.hardware.topology import get_device_rule
+        target_provider = dev_provider
+        if target_provider is None and dev_device and "::" in str(dev_device):
+            target_provider = str(dev_device).split("::", 1)[0]
+        is_local = target_provider in (None, "", "simulator")
 
-                    discovered = get_device_rule(
-                        "lqcloud", dev_device, token=dev_opts.get("token")
-                    )
-                except Exception as exc:  # 拓扑发现绝不能阻断提交
-                    warnings.warn(
-                        f"lqcloud::{dev_device} 拓扑发现失败（{exc}）；跳过路由，按直译提交。",
-                        RuntimeWarning,
-                    )
-                    discovered = {}
-                if discovered:
-                    device_rule.update(discovered)
-                    # 有耦合图才值得路由；设备未声明拓扑（空列表）时保持直译。
-                    route = bool(device_rule.get("coupling_map"))
-            # 用户显式给的 physical_qubits 即运行期 initial_layout，路由以它为初始布局。
-            user_layout = dev_opts.get("physical_qubits")
-            if user_layout is not None and not device_rule.get("initial_layout"):
-                device_rule["initial_layout"] = [int(q) for q in user_layout]
-            compiled = self.compile(
-                platform="lqcloud",
-                output="lqcloud",
-                route=route,
-                device_rule=device_rule or None,
-                options=compile_options,
-            )
-            # 路由选定的物理比特子集要作为运行期 initial_layout 下发（本地比特 j -> 物理 layout[j]）。
-            routed_layout = device_rule.get("initial_layout")
-            if route and routed_layout and user_layout is None:
-                dev_opts["physical_qubits"] = list(routed_layout)
-            source_to_submit = (
-                compiled.get("compiled_source")
-                if isinstance(compiled, dict)
-                else self._compiled_source
-            )
-            tasks = device_base.run(
-                provider=dev_provider,
-                device=dev_device,
-                source=source_to_submit,
-                shots=dev_shots,
-                **dev_opts,
-            )
-        # SpinQ provider：IR 核心编译 + 可选拓扑路由 + SpinQit 原生 lowering。
-        # physical_qubits 是编译期映射，在 lowering 中落入原生 qubit 下标，不下发到驱动。
-        elif dev_provider == "spinq":
-            compile_options = dict(self._compile_opts)
-            device_rule: Dict[str, Any] = dict(compile_options.pop("device_rule", None) or {})
-            route = bool(compile_options.pop("route", False))
-            if not device_rule.get("coupling_map"):
-                try:
-                    from ...devices.hardware.topology import get_device_rule
+        cached_program = self._compiled_program
+        cached_provider_matches = False
+        if not is_local and cached_program is not None:
+            from ...platforms import canonical_name
 
-                    topology_opts = {
-                        key: dev_opts[key]
-                        for key in ("username", "keyfile", "host")
-                        if dev_opts.get(key) is not None
-                    }
-                    discovered = get_device_rule(
-                        "spinq", dev_device, token=dev_opts.get("token"), **topology_opts
-                    )
-                except Exception as exc:
-                    warnings.warn(
-                        f"spinq::{dev_device} 拓扑发现失败（{exc}）；跳过路由，按原生直译提交。",
-                        RuntimeWarning,
-                    )
-                    discovered = {}
-                if discovered:
-                    device_rule.update(discovered)
-            # 无论是用户离线提供还是在线发现，只要有可靠耦合图就启用核心路由。
-            route = bool(device_rule.get("coupling_map"))
-            if "spinq_optimization_level" in dev_opts:
-                compile_options["spinq_optimization_level"] = dev_opts.pop(
-                    "spinq_optimization_level"
-                )
-            user_layout = dev_opts.pop("physical_qubits", None)
-            if user_layout is not None:
-                compile_options["physical_qubits"] = [int(q) for q in user_layout]
-                if not device_rule.get("initial_layout"):
-                    device_rule["initial_layout"] = [int(q) for q in user_layout]
-            from ...compiler.platforms.spinq.topology import supports_runtime_layout
+            cached_provider_matches = cached_program.provider == canonical_name(target_provider)
 
-            compile_options.setdefault(
-                "spinq_runtime_layout", supports_runtime_layout(dev_device)
-            )
-            compiled_result = compile_api(
-                self,
-                platform="spinq",
-                output="spinq",
-                route=route,
-                device_rule=device_rule or None,  # type: ignore[arg-type]
-                options=compile_options,
-            )
-            dev_opts["compile_metadata"] = compiled_result.get("metadata", {})
-            tasks = device_base.run(
-                provider=dev_provider,
+        if cached_provider_matches:
+            # compile() 生成的程序必须连同布局、测量和运行期元数据一起执行。
+            from ...platforms import execute
+
+            tasks = execute(
+                cached_program,
                 device=dev_device,
-                source=compiled_result.get("compiled_source"),
                 shots=dev_shots,
                 **dev_opts,
             )
-        # Guodun provider 固定使用本地 QCIS 编译链；不复用其他 provider 的旧产物。
-        elif dev_provider == "guodun":
-            physical_qubits = dev_opts.pop("physical_qubits", None)
-            compile_options = dict(self._compile_opts)
-            if physical_qubits is not None:
-                compile_options["physical_qubits"] = physical_qubits
-            compiled = self.compile(
-                platform="guodun",
-                output="qcis",
-                options=compile_options,
-            )
-            source_to_submit = (
-                compiled.get("compiled_source")
-                if isinstance(compiled, dict)
-                else self._compiled_source
-            )
-            tasks = device_base.run(
-                provider=dev_provider,
-                device=dev_device,
-                source=source_to_submit,
-                shots=dev_shots,
-                **dev_opts,
-            )
-        # If pre-compiled/native source exists, submit directly
         elif self._compiled_source is not None:
+            # 用户显式提供的原生 source 直接提交，不伪造 IR 或重复编译。
             tasks = device_base.run(
                 provider=dev_provider,
                 device=dev_device,
@@ -1040,15 +917,35 @@ class Circuit:
                 shots=dev_shots,
                 **dev_opts,
             )
+        elif not is_local:
+            # 所有硬件平台共用：compiler/api 两层编译 -> CompiledProgram -> 统一执行。
+            from ...compiler.api import compile_program
+            from ...platforms import execute
+
+            compile_options = dict(self._compile_opts)
+            compile_options["device"] = dev_device or ""
+            compile_options["runtime_options"] = dev_opts
+            program = compile_program(
+                self,
+                platform=target_provider,
+                output=self._compile_output,
+                target=self._compile_target,
+                options=compile_options,
+            )
+            tasks = execute(
+                program,
+                device=dev_device,
+                shots=dev_shots,
+                **dev_opts,
+            )
         else:
-            # Compile first using current defaults
+            # 模拟器/本地路径保持既有编译默认值与 IR 提交语义。
             compiled_circuit = self.compile(
                 compile_engine=self._compile_engine,
                 output=self._compile_output,
                 target=self._compile_target,
                 options=self._compile_opts,
             )
-
             source_to_submit = compiled_circuit._compiled_source
             if source_to_submit is not None:
                 tasks = device_base.run(
@@ -1059,7 +956,6 @@ class Circuit:
                     **dev_opts,
                 )
             else:
-                # No compiled source, submit IR directly (simulator/local only)
                 tasks = device_base.run(
                     provider=dev_provider,
                     device=dev_device,

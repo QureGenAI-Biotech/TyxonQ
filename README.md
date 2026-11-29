@@ -152,6 +152,8 @@ tq.set_token(API_KEY) # Get from https://www.tyxonq.com
 | **Quafu** | `Dongling`, `Baihua`, ... | BAQIS Quafu superconducting cloud. Token from https://quafu-sqc.baqis.ac.cn/. See [docs/quafu_provider.md](docs/quafu_provider.md). |
 | **LQCloud** | Account-visible devices | LogicalQubit cloud via the official `lqcloud` SDK. See [docs/lqcloud_provider.md](docs/lqcloud_provider.md). |
 | **Guodun** | `gd_*` series | QuantumCTek cloud via QCIS and `cqlib`. See [docs/guodun_provider.md](docs/guodun_provider.md). |
+| **SpinQ** | `gemini_vp`, `Triangulum-pro-1`, `SQC-25`, ... | Native IR lowering, topology routing and runtime layout via SpinQit; isolated SDK install required. See [docs/spinq_provider.md](docs/spinq_provider.md). |
+| **SpinQLab** | NMR experiment devices | Native rectangular-pulse feasibility via SpinQLab Link. See [docs/spinqlab_pulse_feasibility.md](docs/spinqlab_pulse_feasibility.md). |
 | **Simulators** | `statevector`, `density_matrix`, `mps` | Local execution |
 
 ## AI Agent & MCP Integration
@@ -196,9 +198,10 @@ This document provides:
 
 ### Key features
 - **Chain API**: `Circuit.compile().device(...).postprocessing(...).run()`.
-- **Two-layer compiler (refactored in v1.4)**: a device-agnostic `gate_compiler` core assembles a typed step pipeline — normalize → decompose (matchgate/rotations) → route → optimize → simplify (light‑cone) — while per-hardware `platforms/*` dialects (`tyxonq`/`lqcloud`/`guodun`) delegate to the core, then translate to their native format, so no compilation logic is duplicated per vendor.
+- **Two-layer compiler (refactored in v1.4)**: `compiler/api.py` orchestrates optional common IR passes and mandatory hardware-aware dialect compilation. The device-agnostic `gate_compiler` core assembles normalize → decompose → route → optimize → simplify, while provider packages under `tyxonq.platforms/` (`tyxonq`/`lqcloud`/`guodun`/`spinq`/drivers) supply target capabilities and native lowering without duplicating core algorithms.
   - **Routing**: SABRE layout + SWAP insertion delegated to `qiskit.transpile`, run in a local index space with a reproducible seed and measurement-order preservation; the source IR is never rewritten.
-  - **Clean layering**: `exporters/` = pure zero-dependency QASM2/QASM3 text; `interop/` = IR ↔ Qiskit `QuantumCircuit` and tensor-network MPO; `platforms/` = hardware dialects. Qiskit is now an interop target, not a pseudo hardware platform.
+  - **Clean layering**: `exporters/` = pure zero-dependency QASM2/QASM3 text; `interop/` = IR ↔ Qiskit `QuantumCircuit` and tensor-network MPO; `platforms/<provider>` = cohesive compiler, driver, topology and pulse adaptation. Qiskit is an interop target, not a pseudo hardware platform.
+  - **CompiledProgram and execution**: Dialect compilers return a strong-typed `CompiledProgram` with explicit layout and measurement semantics. `platforms/execution.py` validates, submits, queries and optionally waits without recompiling. See `examples/provider_template` and the custom-platform developer guide.
   - **Fix**: `output="qasm2"` now emits a real OpenQASM 2.0 string instead of silently falling back to IR (benefits `homebrew_s2`/`quafu` submission).
 - **Devices**: statevector/density‑matrix/MPS simulators and hardware drivers (e.g., `tyxonq:homebrew_s2`).
 - **Numerics**: one ArrayBackend for NumPy/PyTorch/CuPy/MLX powering simulators and research kernels.
@@ -209,6 +212,7 @@ This document provides:
   - **Dual-Mode Architecture**: Chain compilation (Gate→Pulse→TQASM) + Direct Hamiltonian evolution
   - **Dual-Format Support**: Native pulse_ir (PyTorch autograd enabled) + TQASM 0.2 (cloud-compatible)
   - **10+ Waveform Types**: DRAG, Gaussian, Hermite, Blackman, with physics-validated implementations
+  - **Waveform IR**: Parameterized definitions live in `core/ir/waveforms.py`; `from tyxonq import waveforms` remains a lightweight public alias
   - **Hardware-Realistic Physics**: Cross-Resonance gates, Virtual-Z optimization, T1/T2 noise models
   - **Complete QASM3+OpenPulse**: Full support for defcal, frame operations, and pulse scheduling
   - **Cloud-Ready**: Seamless local simulation → real QPU deployment with TQASM export

@@ -959,7 +959,7 @@ class StatevectorEngine:
             - blackman_square: BlackmanSquare(amp, duration, width, phase)
         """
         try:
-            from .... import waveforms
+            from ....core.ir import waveforms
         except ImportError:
             return None
         

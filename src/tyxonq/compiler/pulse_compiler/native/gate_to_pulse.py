@@ -30,7 +30,7 @@ if TYPE_CHECKING:  # pragma: no cover
 
 # Import waveforms for default pulse shapes
 try:
-    from tyxonq import waveforms
+    from ....core.ir import waveforms
 except ImportError:
     waveforms = None  # type: ignore
 

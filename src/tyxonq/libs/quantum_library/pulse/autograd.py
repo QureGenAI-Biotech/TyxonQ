@@ -317,7 +317,7 @@ class DifferentiablePulseSimulation:
         Returns:
             Pulse waveform object
         """
-        from .... import waveforms
+        from ....core.ir import waveforms
         
         # Determine pulse type based on available parameters
         if 'beta' in params:
