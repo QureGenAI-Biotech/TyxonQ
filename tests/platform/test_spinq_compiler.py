@@ -309,7 +309,7 @@ def test_invalid_physical_mapping(fake_api, layout, error):
 
 def test_example_defaults_to_offline(monkeypatch, capsys):
     monkeypatch.setattr(lowering, "_spinqit_api", _fake_api)
-    example = Path(__file__).parents[2] / "examples" / "run_circuit_on_spinq.py"
+    example = Path(__file__).parents[2] / "examples" / "cloud" / "run_circuit_on_spinq.py"
     monkeypatch.setattr(sys, "argv", [str(example), "--circuit", "bell"])
     runpy.run_path(str(example), run_name="__main__")
     output = capsys.readouterr().out

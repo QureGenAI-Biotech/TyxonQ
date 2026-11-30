@@ -4,42 +4,25 @@
 Automatic Differentiation Support
 ==================================
 
-TyxonQ provides **industry-leading automatic differentiation** capabilities through seamless PyTorch backend integration, enabling gradient-based quantum algorithms to achieve **336x speedup** compared to traditional shot-based Parameter Shift Rule methods.
+TyxonQ supports PyTorch autograd for parameter gradients while keeping the same
+compiled circuit and device abstractions. Current measured numbers and
+environment details are in :doc:`/technical_references/performance_leadership`;
+this page focuses on how to use autograd correctly.
 
 Performance Highlights
 ======================
 
-.. list-table:: Gradient Computation Performance
-   :header-rows: 1
-   :widths: 30 20 25 25
+* In the current 6-qubit TFIM snapshot, PyTorch autograd is the fastest TyxonQ
+  path measured, ahead of the NumPy numeric-gradient and shot-based paths.
+* Use autograd for development and parameter-gradient workflows; use shots when
+  hardware-realistic sampling semantics are required.
+* Framework comparisons are point-in-time observations, not guarantees.
 
-   * - Framework
-     - Time/Step
-     - Speedup vs TyxonQ
-     - Gradient Method
-   * - **TyxonQ Mode 3**
-     - **0.012s**
-     - **1.00x** (baseline)
-     - PyTorch autograd
-   * - PennyLane
-     - 0.0165s
-     - 0.73x slower
-     - backprop
-   * - Qiskit
-     - 0.0673s
-     - 5.61x slower
-     - finite differences
-   * - TyxonQ Mode 2
-     - 0.086s
-     - 7.17x slower
-     - numeric Jacobian
+**Key Capabilities**:
 
-**Key Performance Advantages**:
-
-* ✨ **PyTorch Autograd**: Complete automatic differentiation support with gradient chain preservation
-* 🎯 **Multi-Backend Architecture**: Seamless switching between NumPy/PyTorch/CuPy without code changes
-* 🔬 **Optimized Gradient Computation**: 336x faster than shot-based Parameter Shift Rule
-* 📊 **Production-Ready**: Validated on VQE benchmarks with H₂, LiH, BeH₂ molecules
+* PyTorch autograd integrates with the unified circuit/statevector path.
+* NumPy, PyTorch, CuPy and MLX backends remain available for different workloads.
+* Gradient correctness should be checked against finite differences during development.
 
 Quick Start
 ===========

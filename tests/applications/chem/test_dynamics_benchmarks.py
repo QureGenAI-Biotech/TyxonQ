@@ -90,7 +90,7 @@ def test_comparison_report_requires_common_grid(tmp_path):
 
 
 def _q9_module():
-    path = Path(__file__).parents[3] / "examples" / "qd" / "q9_lqcloud_rabi_benchmark.py"
+    path = Path(__file__).parents[3] / "examples" / "quantum_dynamics" / "qd" / "q9_lqcloud_rabi_benchmark.py"
     return runpy.run_path(str(path))
 
 

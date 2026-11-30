@@ -82,7 +82,7 @@ lmp -in in.qmmm       # 把 __PORT_LMP__ 填好
 - **MM 力场**：`water_dimer.lmp` 的电荷与 `in.qmmm` 的 pair 参数；QM 原子
   电荷保持 0、QM-QM pair 保持 0 这两条防双计数规则不能破。
 - **多分子/周期体系**：真周期（Ewald 嵌入）是阶段 B
-  （`pyscf.qmmm.pbc`），风险与验证门见 `MD_INTEGRATION_PLAN.md` §6.1。
+  （`pyscf.qmmm.pbc`），风险与验证门见 `docs/archive/md_integration_plan.md` §6.1。
 
 ## 本期不做（见计划文档）
 

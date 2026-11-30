@@ -85,6 +85,7 @@ Documentation Structure
    molecule/index
    runtimes/index
    aidd/index
+   lucj_sqd
 
 Related Resources
 =================

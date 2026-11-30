@@ -1,6 +1,6 @@
 """E8 阶段 B 验证门复核脚本：``pyscf.qmmm.pbc`` Ewald 静电嵌入。
 
-对应 ``MD_INTEGRATION_PLAN.md`` §6.1 风险清单 RB1–RB10 的可复现取证。
+对应 ``docs/archive/md_integration_plan.md`` §6.1 风险清单 RB1–RB10 的可复现取证。
 首跑结论（2026-08-31）已回写计划文档 §6.1「验证门执行结论」表，本脚本用于
 升级 pyscf / 换体系后快速复核结论是否仍然成立。
 

@@ -10,7 +10,7 @@ Overview
 
 This section provides a structured reference to the **TyxonQ Technical Whitepaper**, which details the framework's architectural innovations and design principles.
 
-**Full Whitepaper Location**: ``TYXONQ_TECHNICAL_WHITEPAPER.md`` (project root)
+**Full Whitepaper**: ``TYXONQ_TECHNICAL_WHITEPAPER.md``
 
 Core Architectural Innovations
 ==============================
@@ -473,4 +473,4 @@ Bibliography
      url = {https://doi.org/10.1088/2058-9565/ab8ebc}
    }
 
-TyxonQ Technical Whitepaper documentation will be added soon.
+Full whitepaper: ``TYXONQ_TECHNICAL_WHITEPAPER.md`` in the repository root.

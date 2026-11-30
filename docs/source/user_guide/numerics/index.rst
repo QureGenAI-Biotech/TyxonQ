@@ -137,7 +137,7 @@ Device Selection
 ``tyxonq.numerics.accelerator`` resolves local CUDA/MPS/Metal accelerators deterministically and
 provides synchronization and memory helpers. The former ``vectorize_or_fallback``
 and ``VectorizationPolicy`` APIs were removed: production code never used them.
-See ``docs/NUMERICS_BACKEND_POLICY.md`` for the current backend policy.
+See :doc:`backend_policy` for the current backend policy.
 
 Best Practices
 ==============
@@ -196,10 +196,15 @@ Performance Tips
       if torch.cuda.is_available():
           torch.cuda.empty_cache()
 
+.. toctree::
+   :maxdepth: 1
+
+   backend_policy
+
 Related Resources
 =================
 
 - :doc:`/api/numerics/index` - Numerics API Reference
 - :doc:`../devices/index` - Device Execution Guide
 - :doc:`/examples/hybrid_gpu_pipeline` - GPU Acceleration Examples
-- ``docs/NUMERICS_BACKEND_POLICY.md`` - 后端审计与使用边界
+- :doc:`backend_policy` - 后端审计与使用边界

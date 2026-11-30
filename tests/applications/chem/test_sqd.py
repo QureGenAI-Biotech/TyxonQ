@@ -466,7 +466,7 @@ def test_example_models_and_three_stage_workflow(tmp_path):
     from pathlib import Path
     import sys
     # CLI 所在目录只用于加载示例，核心算法无需把 examples 加入 Python 路径。
-    directory = Path(__file__).resolve().parents[3] / "examples/SKQD"
+    directory = Path(__file__).resolve().parents[3] / "examples/chemistry/skqd"
     sys.path.insert(0, str(directory))
     try:
         spec = importlib.util.spec_from_file_location("skqd_example_workflow", directory / "workflow.py")
@@ -517,7 +517,7 @@ def test_notebook_reference_optional_qiskit_crosscheck():
     from qiskit.quantum_info import Statevector
     import importlib.util
     from pathlib import Path
-    path = Path(__file__).resolve().parents[3] / "examples/SKQD/models.py"
+    path = Path(__file__).resolve().parents[3] / "examples/chemistry/skqd/models.py"
     spec = importlib.util.spec_from_file_location("skqd_reference_models", path)
     models = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(models)
@@ -2041,7 +2041,7 @@ def test_lucj_sampler_bitstring_order_freezes_correct_hf_determinants():
     与 PySCF selected-CI 的 LSB 约定相反。修复前 lucj_sampler 直接返回 raw counts，
     经 bitstring_matrix_to_integers（MSB 优先）把 HF 串 0b0011=3 读成 0b1100=12，
     冻结到错误子空间，能量比全 CAS 高 ~3.02 Ha。修复后每个自旋半区先经
-    reverse_bitstring_halves 反转（与 examples/h2o_sqd.py 一致）。本用例直连
+    reverse_bitstring_halves 反转（与 examples/chemistry/h2o_sqd.py 一致）。本用例直连
     lucj_sampler→run_sqd_fermion 采样分支（用例 1-4 只走显式 ci_strs 冻结路径）。
 
     实测基准（noise_p=0, shots=2048, seed=7，确定性）：

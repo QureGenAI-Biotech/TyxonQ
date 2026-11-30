@@ -250,4 +250,4 @@ Design Patterns
 
 For detailed implementation, see TYXONQ_TECHNICAL_WHITEPAPER.md and source code.
 
-Architecture Design documentation will be added soon.
+For implementation details, see ``TYXONQ_TECHNICAL_WHITEPAPER.md`` and the source tree.

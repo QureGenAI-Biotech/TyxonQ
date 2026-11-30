@@ -579,4 +579,4 @@ Next Steps
 - 📖 Read :doc:`device_management` for optimization flags and device configuration
 - 📖 Read :doc:`task_submission` for advanced task management workflows
 - 📖 Read :doc:`hardware_access` for **Homebrew_S2 specifications** and **pulse-level programming**
-- 📖 **External docs**: ``docs/tyxonq_cloud_api.md`` and ``docs/pulse_support_en.md``
+- 📖 **External docs**: ``docs/source/cloud_services/tyxonq_cloud_api.md`` and ``docs/source/user_guide/pulse/pulse_support_en.md``

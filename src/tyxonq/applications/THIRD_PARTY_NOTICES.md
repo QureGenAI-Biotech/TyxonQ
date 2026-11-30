@@ -11,7 +11,7 @@
 | ffsim | LUCJ 及 `chem/chem_libs/fermionic_circuits.py` 的相关迁移实现 | Apache-2.0 |
 | qiskit-addon-sqd、PySCF | SQD 及 UHF selected-CI 适配 | Apache-2.0 |
 | SBD | `src/tyxonq/applications/chem/algorithms/sqd/gpu/` 的可选 SBD 后端 | Apache-2.0 |
-| IBM SKQD 示例 | `examples/SKQD/` 及相关费米子线路 | 具体来源与改写范围见 SKQD 部分 |
+| IBM SKQD 示例 | `examples/chemistry/skqd/` 及相关费米子线路 | 具体来源与改写范围见 SKQD 部分 |
 | Qiskit / IBM 自旋示例 | `src/tyxonq/applications/spin/circuits.py` | Apache-2.0 |
 
 ## Vayesta
@@ -151,7 +151,7 @@ TyxonQ 的新增部分包括 UHF 张量分派、固定 determinant 子空间 Dav
 
 ## SKQD
 
-- `examples/SKQD/models.py` 中 SIAM 参数、bath 变基和近费米面七门网络依据 IBM 的 `sample-based-krylov-quantum-diagonalization.ipynb` 重新实现；线路改为 TyxonQ 的模式及矩阵位序，无 Qiskit/ffsim 运行调用。
+- `examples/chemistry/skqd/models.py` 中 SIAM 参数、bath 变基和近费米面七门网络依据 IBM 的 `sample-based-krylov-quantum-diagonalization.ipynb` 重新实现；线路改为 TyxonQ 的模式及矩阵位序，无 Qiskit/ffsim 运行调用。
 - `src/tyxonq/applications/chem/chem_libs/fermionic_circuits.py` 的 Slater/Givens 数学从既有 LUCJ 提取，保留原改编标记：`(C) Copyright IBM 2026. Apache License 2.0`。详细来源见 本文的 ffsim 部分，许可证全文见根目录 `LICENSE`；新增相位门、Pauli 演化为 TyxonQ 适配函数。
 - SqDRIFT 分组、F2Q MILP 与严格 determinant 求解依据论文数学独立实现，没有复制或导入 qiskit-fermions 的运行实现。
 

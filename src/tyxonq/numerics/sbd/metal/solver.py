@@ -23,7 +23,7 @@ Historical pre-PR21 CPU FP32 break-even (fixed 40 cycles, not converged energies
     Davidson was stably faster from 14,400 determinants; H@c was faster at 18,496
     and 23,409 determinants. Smaller cases remained slower than CPU, and the MPS
     ranking changed at large sizes. These are pre-connected-rows/pre-dot-tiles
-    results; see docs/SBD_METAL_OPTIMIZATION.md for post-merge measurements.
+    results; see docs/source/technical_references/sbd_metal_optimization.md for post-merge measurements.
 
 TODO — multi-Apple-GPU SBD (planned; not active in this single-device module):
     Use MLX-native distribution only: ``mx.distributed`` plus ``mlx.launch``,

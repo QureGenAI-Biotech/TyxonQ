@@ -4,7 +4,7 @@
 
     scanner(geometry_bohr) -> (e_tot, de)    # Hartree / Hartree·Bohr⁻¹
 
-核梯度全部复用 ``pyscf/grad/``（依据 ``MD_INTEGRATION_RESEARCH.md`` §3、§4.1），
+核梯度全部复用 ``pyscf/grad/``（依据 ``docs/archive/md_integration_research.md`` §3、§4.1），
 本文件不重写任何梯度代码。
 
 子空间策略（仅 ``method="sqd"``）：
@@ -123,7 +123,7 @@ class QCScanner:
             raise ValueError(
                 f"subspace={subspace!r} makes the energy surface (piecewise) non-smooth: "
                 "analytic gradients are not defined for a stochastic subspace "
-                "(force noise ~4.3e-03 Hartree/Bohr, see MD_INTEGRATION_RESEARCH.md §4.4 D). "
+                "(force noise ~4.3e-03 Hartree/Bohr, see docs/archive/md_integration_research.md §4.4 D). "
                 "Use subspace='frozen' for MD, or pass allow_discontinuous=True "
                 "if you knowingly accept a non-smooth energy surface."
             )

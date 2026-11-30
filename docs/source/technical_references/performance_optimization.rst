@@ -42,7 +42,7 @@ Device Path Optimization
    print(compiled.metadata["measurement_groups"])
    # Output: Fewer groups than original Pauli terms
 
-**Performance Gain**: 5-10x reduction in circuit executions for typical molecular Hamiltonians
+**Effect**: fewer circuit executions through commutativity-aware grouping; measure on the target Hamiltonian.
 
 2. Shot Scheduling
 ------------------
@@ -62,7 +62,7 @@ Device Path Optimization
    print(compiled.metadata["shot_plan"])
    # Output: Higher shots for high-variance groups
 
-**Performance Gain**: 2-3x reduction in total shots for target accuracy
+**Effect**: fewer total shots through variance-aware scheduling while preserving target accuracy.
 
 3. Light-cone Simplification
 ----------------------------
@@ -79,7 +79,7 @@ Device Path Optimization
    print(f"Original ops: {len(c.ops)}")
    print(f"Simplified ops: {len(compiled.circuit.ops)}")
 
-**Performance Gain**: 10-30% reduction in gate count for sparse measurements
+**Effect**: lower gate count for sparse measurement patterns.
 
 4. Hardware-Specific Compilation
 ---------------------------------
@@ -408,8 +408,8 @@ Benchmarking and Profiling
 Common Performance Pitfalls
 ============================
 
-1. **Not using measurement grouping**: 5-10x slowdown
-2. **Uniform shot allocation**: 2-3x wasted shots
+1. **Missing measurement grouping**: repeated circuit execution
+2. **Uniform shot allocation**: avoidable shots
 3. **Wrong backend for use case**: NumPy for large systems → OOM
 4. **Deep UCCSD on hardware**: Circuit too deep for current devices
 5. **Ignoring active space**: Full molecule → too many qubits
@@ -434,16 +434,14 @@ TyxonQ's architecture provides multiple optimization levers:
 
 - **Compiler-driven**: Measurement grouping, shot scheduling
 - **Execution flexibility**: Device vs. numeric paths
-- **Backend selection**: NumPy/PyTorch/CuPy
+- **Backend selection**: NumPy/PyTorch/CuPy/MLX
 - **Domain-specific**: Active space, ansatz selection, cloud offloading
 
 By understanding these mechanisms and applying them appropriately, users can achieve:
 
-- **5-10x reduction** in circuit executions (measurement grouping)
-- **2-3x reduction** in total shots (shot scheduling)
-- **10-100x speedup** in gradient computation (autograd vs. parameter-shift)
-- **5-20x speedup** in classical kernels (cloud GPU offloading)
+- fewer circuit executions through measurement grouping
+- fewer total shots through shot scheduling
+- faster parameter gradients through autograd where applicable
+- workload-specific acceleration from GPU/native kernels
 
-For specific optimization recommendations, consult the examples in ``examples/`` and benchmarks in ``scripts/``.
-
-Performance Optimization documentation will be added soon.
+For current measured results, see :doc:`performance_leadership`. Reproducible scripts live in ``examples/benchmarks/``.

@@ -857,4 +857,4 @@ All citations are from peer-reviewed publications or established preprint archiv
 
 **Note**: For implementation details and code examples, see the main TyxonQ documentation and the Technical Whitepaper.
 
-Related Research Papers documentation will be added soon.
+See the references listed above for the research background.

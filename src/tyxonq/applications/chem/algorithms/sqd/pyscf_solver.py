@@ -3,7 +3,7 @@
 把 ``solve_sci`` 包装成满足 ``pyscf.mcscf.CASCI`` / ``pyscf.grad.casci`` 鸭子类型
 契约的求解器，使冻结子空间 SQD 可以复用 PySCF 现成的核梯度代码。
 
-设计要点（依据 ``MD_INTEGRATION_RESEARCH.md``）：
+设计要点（依据 ``docs/archive/md_integration_research.md``）：
 
 - CASCI 传入的 ``h2`` 是 8 重对称压缩格式，而 ``solve_sci`` 需要全 4 指标张量，
   入口必须 ``ao2mo.restore(1, h2, norb)``（§4.5）。
@@ -81,7 +81,7 @@ class SQDFCISolver:
             raise ValueError("refresh_every must be >= 1.")
         self.subspace = subspace
         self._sampler = sampler
-        # samples_per_batch 是 run_sqd_fermion 的必填位置参数，其余默认对齐 examples/h2o_sqd.py。
+        # samples_per_batch 是 run_sqd_fermion 的必填位置参数，其余默认对齐 examples/chemistry/h2o_sqd.py。
         defaults = {"samples_per_batch": 8, "num_batches": 4, "max_iterations": 5, "seed": 7}
         defaults.update(dict(sampler_kwargs or {}))
         self._sampler_kwargs = defaults
@@ -231,7 +231,7 @@ def lucj_sampler(
     provider: str = "simulator",
     device: str = "statevector",
 ) -> Callable[[np.ndarray, np.ndarray, int, tuple[int, int]], dict[str, int]]:
-    """构造以 LUCJ 电路采样的 ``sampler``，链路对齐 ``examples/h2o_sqd.py``。
+    """构造以 LUCJ 电路采样的 ``sampler``，链路对齐 ``examples/chemistry/h2o_sqd.py``。
 
     前提：``mf`` 是收敛的分子平均场，活性空间取其中围绕费米面的连续轨道块，
     即 ``CASCI(mf, norb, nelecas)`` 的默认选法。LUCJ 参数由同基下的活性空间
@@ -275,7 +275,7 @@ def lucj_sampler(
             ncore = (mf.mol.nelectron - nelecas) // 2
             active = set(range(ncore, ncore + norb))
             if 0 < n_occ < norb:
-                # 与 examples/h2o_sqd.py 同一思路：冻结活性空间以外的轨道。
+                # 与 examples/chemistry/h2o_sqd.py 同一思路：冻结活性空间以外的轨道。
                 ccsd = cc.CCSD(mf)
                 ccsd.frozen = [i for i in range(nmo) if i not in active]
                 _, t1, t2 = ccsd.kernel()
@@ -324,7 +324,7 @@ def lucj_sampler(
         # 两档计数都是 TyxonQ/LUCJ raw order [alpha0.. | beta0..]（qubit0=MSB），每个自旋
         # 半区需反转成 SQD/PySCF order [..alpha0 | ..beta0] 后再交给 run_sqd_fermion，否则
         # bitstring_matrix_to_integers（MSB 优先）会把轨道序整体读反（HF 串 3 误读成 12）。
-        # 与 examples/h2o_sqd.py 一致（反转是调用方责任，run_sqd_fermion 内部不做）。
+        # 与 examples/chemistry/h2o_sqd.py 一致（反转是调用方责任，run_sqd_fermion 内部不做）。
         return {reverse_bitstring_halves(bs): int(c) for bs, c in raw_counts.items()}
 
     return sampler

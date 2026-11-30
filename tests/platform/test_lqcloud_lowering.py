@@ -225,7 +225,7 @@ def test_official_sdk_object_can_be_built(monkeypatch):
 
 
 def test_example_defaults_to_offline_mode(fake_lqcloud, monkeypatch, capsys):
-    example = Path(__file__).parents[2] / "examples" / "run_circuit_on_lqcloud.py"
+    example = Path(__file__).parents[2] / "examples" / "cloud" / "run_circuit_on_lqcloud.py"
     monkeypatch.setattr(sys, "argv", [str(example), "--physical-qubits", "0,1,2,3"])
     runpy.run_path(str(example), run_name="__main__")
     output = capsys.readouterr().out
@@ -234,7 +234,7 @@ def test_example_defaults_to_offline_mode(fake_lqcloud, monkeypatch, capsys):
 
 
 def test_example_extracts_lqcloud_job_metadata():
-    example = Path(__file__).parents[2] / "examples" / "run_circuit_on_lqcloud.py"
+    example = Path(__file__).parents[2] / "examples" / "cloud" / "run_circuit_on_lqcloud.py"
     namespace = runpy.run_path(str(example))
     result = {"result_meta": {"result_meta": {"job_id": "task-test"}}}
     assert namespace["provider_metadata"](result)["job_id"] == "task-test"

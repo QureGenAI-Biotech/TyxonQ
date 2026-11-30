@@ -326,7 +326,7 @@ What waveforms are supported?
 - ``Cosine(duration, amp, freq, phase)``
 - ``Drag(duration, amp, sigma, beta)``
 
-See ``src/tyxonq/waveforms.py`` and ``docs/pulse_support_en.md`` for details.
+See ``src/tyxonq/waveforms.py`` and ``docs/source/user_guide/pulse/pulse_support_en.md`` for details.
 
 Do I need to disable optimization for pulse circuits?
 ------------------------------------------------------
@@ -402,24 +402,23 @@ How can I speed up simulations?
 
 **Strategies**:
 
-1. **Use GPU backend**: ``tq.set_backend("pytorch")`` or ``"cupy"``
-2. **Reduce shot count**: Use fewer shots for testing
-3. **Optimize circuits**: Use ``optimization_level=3`` in compilation
-4. **MPS backend**: For low-entanglement circuits
+1. Build a Hamiltonian and reuse one state/count result instead of repeated expectation calls.
+2. Reduce shot count during development; validate with device semantics before submission.
+3. Enable compiler measurement grouping, shot scheduling and simplification passes.
+4. Consider MPS for low-entanglement circuits instead of dense statevectors.
+5. Profile the complete workload before changing backends.
 
-See :doc:`technical_references/performance` for optimization techniques.
+See :doc:`technical_references/performance_leadership` for current measured results.
 
-Why is PyTorch backend slower than NumPy?
-------------------------------------------
+When should I choose PyTorch, NumPy, MLX or CuPy?
+-------------------------------------------------
 
-PyTorch has overhead for small circuits. GPU acceleration benefits appear for:
+- **PyTorch**: parameter gradients, autograd and batched numeric workflows.
+- **NumPy**: deterministic small workloads and deployments without ML dependencies.
+- **MLX**: native selected-CI/SQD kernels on Apple Silicon.
+- **CuPy**: compatible dense/array workloads on NVIDIA GPUs.
 
-- Large circuits (>15 qubits)
-- Many shots (>10000)
-- Gradient computation
-- Batched execution
-
-For small circuits, NumPy is usually faster.
+Backend choice depends on workload, precision and batch size; measure before assuming one is faster.
 
 Further Help
 ============

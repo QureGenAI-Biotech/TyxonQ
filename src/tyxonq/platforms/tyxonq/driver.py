@@ -149,7 +149,7 @@ def get_task_details(task: TyxonQTask, token: Optional[str] = None) -> Dict[str,
     r.raise_for_status()
     data = r.json()
     """
-    https://github.com/QureGenAI-Biotech/TyxonQ/blob/main/docs/tyxonq_cloud_api.md
+    https://github.com/QureGenAI-Biotech/TyxonQ/blob/main/docs/source/cloud_services/tyxonq_cloud_api.md
     {
         "success": true,
         "task": {

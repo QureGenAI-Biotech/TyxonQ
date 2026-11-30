@@ -1682,8 +1682,8 @@ class Circuit:
             psi = circuit.state()  # Execute circuit only once!
             energy = torch.real(torch.dot(torch.conj(psi), H @ psi))
         
-        See examples/performance_optimization_tips.md for detailed guide.
-        详见 examples/performance_optimization_tips.md 获取详细指南。
+        See docs/source/technical_references/performance_optimization_tips.md for detailed guide.
+        详见 docs/source/technical_references/performance_optimization_tips.md 获取详细指南。
         
         Args:
             *pauli_ops: Variable number of Pauli operator tuples.

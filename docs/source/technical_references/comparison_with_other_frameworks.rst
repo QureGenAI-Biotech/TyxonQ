@@ -707,4 +707,4 @@ By learning from established frameworks (Qiskit, PennyLane) and building upon pr
 
 For detailed implementation examples and migration guides, see the main TyxonQ documentation.
 
-Comparison with Other Frameworks documentation will be added soon.
+For current measured comparisons, see :doc:`performance_leadership`.

@@ -18,7 +18,7 @@
 不声明 ``stress``：本期不支持周期体系（计划 §7 风险 R3），
 ASE/i-PI 会明确报属性缺失而不是静默给零。
 
-QM/MM 区域划分模式（E8 阶段 A，见 ``MD_INTEGRATION_PLAN.md`` §5 E8-A）：
+QM/MM 区域划分模式（E8 阶段 A，见 ``docs/archive/md_integration_plan.md`` §5 E8-A）：
 传入 ``qm_indices`` + ``atom_charges`` 后，``Atoms`` 视为全体系：
 ``qm_indices`` 选 QM 子集走 ``qc_scanner``（静电嵌入 MM 电荷），其余原子作
 MM 点电荷环境，每步经 ``set_mm_charges`` 更新；输出的全原子力 = QM 梯度 +

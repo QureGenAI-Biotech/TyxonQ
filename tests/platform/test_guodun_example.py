@@ -29,8 +29,11 @@ _EXAMPLES_DIR = Path(__file__).resolve().parents[2] / "examples"
 
 
 def _load_example(module_name: str):
-    """按文件路径把 examples/<module_name>.py 加载为模块，规避 site-packages 同名包遮蔽。"""
-    path = _EXAMPLES_DIR / f"{module_name}.py"
+    """按名字在新 examples 目录树中定位脚本，规避 site-packages 同名包遮蔽。"""
+    matches = sorted(_EXAMPLES_DIR.rglob(f"{module_name}.py"))
+    if not matches:
+        raise FileNotFoundError(f"example not found: {module_name}.py")
+    path = matches[0]
     spec = importlib.util.spec_from_file_location(module_name, path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)

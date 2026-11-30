@@ -800,10 +800,10 @@ Next Steps
 - 📖 Read :doc:`device_management` for optimization flags reference
 - 📖 Read :doc:`task_submission` for advanced job management
 - 📖 Read :doc:`api_reference` for complete API documentation
-- 📖 **Pulse documentation**: ``docs/pulse_support_en.md`` (detailed TQASM 0.2 specification)
+- 📖 **Pulse documentation**: ``docs/source/user_guide/pulse/pulse_support_en.md`` (detailed TQASM 0.2 specification)
 
 **External Resources**:
 
 - **TyxonQ Cloud Portal**: https://www.tyxonq.com/
-- **API Documentation**: ``docs/tyxonq_cloud_api.md``
-- **Pulse Specification**: ``docs/pulse_support_en.md``
+- **API Documentation**: ``docs/source/cloud_services/tyxonq_cloud_api.md``
+- **Pulse Specification**: ``docs/source/user_guide/pulse/pulse_support_en.md``

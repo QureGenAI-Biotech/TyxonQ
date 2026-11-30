@@ -149,7 +149,7 @@ GPU Acceleration
 
 Use the backend's native batching or an explicit loop. The former
 ``vectorize_or_fallback`` API was removed from ``tyxonq.numerics``; see
-``docs/NUMERICS_BACKEND_POLICY.md``.
+:doc:`/user_guide/numerics/backend_policy`.
 
 Algorithmic Optimizations
 -------------------------

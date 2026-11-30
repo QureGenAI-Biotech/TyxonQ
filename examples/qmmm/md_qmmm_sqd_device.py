@@ -14,7 +14,7 @@ UCCSD/HEA 如何把哈密顿量测量提交到量子设备。本教程补上**�
     SQD      ：运行选项挂在**采样器** ``lucj_sampler(runtime=..., provider=...,
                device=..., shots=...)`` 上——因为量子部分就是「采样 LUCJ 电路」。
 
-SQD 的 MD 语义核心是**子空间策略**（依据 ``MD_INTEGRATION_RESEARCH.md`` §4.4）：
+SQD 的 MD 语义核心是**子空间策略**（依据 ``docs/archive/md_integration_research.md`` §4.4）：
 
     subspace="frozen"  （默认）首帧采样确定行列式子空间后**锁存**，能量面是几何的
                        光滑函数 → 解析核梯度有定义 → 唯一可用于 MD 的模式；
@@ -63,7 +63,7 @@ MM_CHARGES = np.array([-0.834, 0.417, 0.417])               # tip3p 电荷
 SPEC = [("O", tuple(H2O_ANG[0])), ("H", tuple(H2O_ANG[1])), ("H", tuple(H2O_ANG[2]))]
 BASIS, ACTIVE_SPACE = "sto-3g", (4, 4)   # (n_elec, n_orb)
 
-# SQD 采样参数（对齐 examples/h2o_sqd.py 与守卫测试）：
+# SQD 采样参数（对齐 examples/chemistry/h2o_sqd.py 与守卫测试）：
 LUCJ_LAYERS = 1        # LUCJ 电路层数
 SHOTS = 4096           # 采样次数
 SEED = 7               # numeric 档随机种子（可复现）

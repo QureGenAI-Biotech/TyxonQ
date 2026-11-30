@@ -438,7 +438,7 @@ def test_counts_autocorrelator_uses_common_bit_order_postprocessing():
 
 
 def test_q10_manifest_costs_and_mock_qz03_pilot(tmp_path, monkeypatch):
-    q10 = runpy.run_path("examples/qd/q10_qz03_floquet_dtc.py", run_name="q10_test")
+    q10 = runpy.run_path("examples/quantum_dynamics/qd/q10_qz03_floquet_dtc.py", run_name="q10_test")
     manifest = q10["create_manifest"](tmp_path, shots=20)
     cost = manifest["config"]["cost_estimate"]
     assert cost["pilot_circuits"] == 8
@@ -500,7 +500,7 @@ def test_q10_manifest_costs_and_mock_qz03_pilot(tmp_path, monkeypatch):
 
 
 def test_q10_failed_pilot_cannot_open_batch(tmp_path, monkeypatch):
-    q10 = runpy.run_path("examples/qd/q10_qz03_floquet_dtc.py", run_name="q10_failed_test")
+    q10 = runpy.run_path("examples/quantum_dynamics/qd/q10_qz03_floquet_dtc.py", run_name="q10_failed_test")
     q10["create_manifest"](tmp_path, shots=20)
     submissions = []
 

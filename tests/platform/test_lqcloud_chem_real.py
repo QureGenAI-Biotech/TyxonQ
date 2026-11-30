@@ -1,6 +1,6 @@
 """LQCloud 真机上的量子化学方法（HEA / UCCSD / SQD）最小可用测试。
 
-三层测试策略（与 ``examples/run_chem_on_lqcloud.py`` 共用同一条统一链式 ``.run()``）：
+三层测试策略（与 ``examples/cloud/run_chem_on_lqcloud.py`` 共用同一条统一链式 ``.run()``）：
 
 1. **simulator 冒烟**（总是跑，无需 token/SDK/联网）：三个方法都跑在
    ``provider="simulator", device="statevector"`` 上，验证「分子/哈密顿量 → 线路 →
@@ -132,7 +132,7 @@ def _names(qc) -> list:
 
 
 # --------------------------------------------------------------------------- #
-# chem 方法构建器：与 examples/run_chem_on_lqcloud.py 逐行对齐（simulator/真机同一条链）。
+# chem 方法构建器：与 examples/cloud/run_chem_on_lqcloud.py 逐行对齐（simulator/真机同一条链）。
 # --------------------------------------------------------------------------- #
 _H2_GEOM_ANG = "H 0 0 0; H 0 0 0.74"
 _BOHR_PER_ANG = 0.52917721092
