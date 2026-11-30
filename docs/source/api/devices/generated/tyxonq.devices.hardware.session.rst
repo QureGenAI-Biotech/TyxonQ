@@ -8,11 +8,9 @@ tyxonq.devices.hardware.session
 
    .. autosummary::
    
-      wait_for
-   
-   .. rubric:: Classes
-
-   .. autosummary::
-   
-      JobHandle
+      get_default_device
+      get_default_provider
+      get_token
+      set_default
+      set_token
    

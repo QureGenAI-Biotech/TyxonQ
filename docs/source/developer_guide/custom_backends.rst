@@ -96,7 +96,7 @@ TyxonQ uses a unified ArrayBackend protocol for different numeric libraries:
     # Set numeric backend
     tq.set_backend("numpy")        # NumPy backend
     tq.set_backend("pytorch")      # PyTorch backend
-    tq.set_backend("cupynumeric")  # CuPy backend
+    tq.set_backend("cupy")  # CuPy backend
 
 Backend Features
 ---------------

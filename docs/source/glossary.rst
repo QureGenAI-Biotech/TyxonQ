@@ -62,7 +62,7 @@ TyxonQ Architecture
       Compilation backend using Qiskit's transpilation framework. Requires Qiskit installation.
 
    Numeric Backend
-      Backend for numerical tensor operations. TyxonQ supports: NumPy (CPU), PyTorch (GPU), CuPyNumeric (distributed GPU).
+      Backend for numerical tensor operations. TyxonQ supports: NumPy (CPU), PyTorch (GPU), CuPy (distributed GPU).
 
    Runtime
       Execution environment for quantum circuits. Options: ``numeric`` (simulator), ``device`` (hardware).

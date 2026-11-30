@@ -22,6 +22,11 @@ except ImportError:
 
 __author__ = "TyxonQ Development Team"
 
+# Waveform IR lives in core.ir; preserve all established public import forms.
+from .core.ir import waveforms as waveforms
+
+_sys.modules[__name__ + ".waveforms"] = waveforms
+
 # --- Cloud API re-exports and module aliases ---
 # We alias `tyxonq.api` and `tyxonq.apis` to `tyxonq.cloud.apis` so both old and
 # new entrypoints work:

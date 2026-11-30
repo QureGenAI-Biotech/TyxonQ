@@ -94,7 +94,7 @@ Core Components
 
 **Location**: ``src/tyxonq/numerics/``
 
-**ArrayBackend Protocol**: Unified interface for NumPy/PyTorch/CuPyNumeric
+**ArrayBackend Protocol**: Unified interface for NumPy/PyTorch/CuPy
 
 **Key Operations**: ``zeros``, ``matmul``, ``einsum``, ``kron``, ``conj``, ``real``
 
@@ -134,15 +134,13 @@ Numeric Path
 
 **Features**: Exact simulation, PyTorch autograd, CI-vector space
 
-**Key Innovation**: Same algorithm API, explicit runtime selection
+**Key Innovation**: Same algorithm API, explicit per-call execution
 
 .. code-block:: python
 
-   # Same algorithm, different paths
    uccsd = UCCSD(molecule)
-   
-   e_device = uccsd.kernel(runtime="device", shots=4096)
-   e_numeric = uccsd.kernel(runtime="numeric")  # Exact + autograd
+   e_device = uccsd.kernel(shots=4096)
+   e_numeric = uccsd.kernel(shots=0)  # Exact + autograd
 
 Quantum Chemistry Stack
 =======================
@@ -153,14 +151,12 @@ Quantum Chemistry Stack
 
 **Components**:
 
-1. **Algorithms** (``algorithms/vqe/``): HEA, UCC/UCCSD, k-UpCCGSD, pUCCD
-2. **Runtimes** (``algorithms/vqe/runtimes/``): Device runtime, numeric runtime  
-3. **Dynamics** (``dynamics/``): time-evolution runtime (``evolution.py``) + model Hamiltonians (pyrazine, SBM)
+1. **Algorithms** (``algorithms/vqe/``): concrete HEA/UCC-family execution entry points
+2. **Execution helpers** (``algorithms/vqe/execution.py``): stateless shots validation and measurement
+3. **Dynamics** (``dynamics/``): time evolution + model Hamiltonians
 4. **Hamiltonian builders** (``hamiltonian_builders.py``): HF/integrals to qubit Hamiltonians
 
 **Integration**: PySCF (molecular input, HF, integrals), OpenFermion (fermion-to-qubit)
-
-**Cloud Offloading**: Heavy PySCF kernels (HF/MP2/CCSD) to cloud, VQE local
 
 Source Code Organization
 ========================
@@ -185,8 +181,11 @@ Source Code Organization
    ├── postprocessing/          # Unified postprocessing
    ├── applications/chem/       # Quantum chemistry
    │   ├── algorithms/vqe/      # UCC family + HEA
-   │   │   ├── runtimes/        # Device/numeric runtimes
-   │   │   └── wavefunction/    # CI/statevector library
+   │   │   ├── execution.py     # Shared validation, measurement and optimization
+   │   │   ├── hea.py           # HEA numeric/circuit execution
+   │   │   ├── ucc_base.py      # UCC model + module-level orchestration
+   │   │   └── wavefunction/ucc_numeric.py  # UCC numeric engine dispatch
+
    │   ├── dynamics/            # Time-evolution + model Hamiltonians
    │   └── hamiltonian_builders.py  # HF/integrals -> Hamiltonians
    └── libs/                    # General libraries
@@ -239,15 +238,16 @@ Design Patterns
 
 **Benefits**: Deterministic, inspectable, portable
 
-4. Dual-Path Polymorphism
---------------------------
+4. Explicit VQE Execution
+-------------------------
 
-**Purpose**: Same algorithm, different execution strategies
+**Purpose**: Select numerical or measured execution without a runtime layer
 
-**Pattern**: Algorithm selects runtime based on ``runtime`` parameter
+**Pattern**: Concrete algorithms use ``shots=0`` for direct numerics and
+``shots>0`` with ``provider/device`` for grouped circuit measurement.
 
-**Benefits**: Validation, flexibility, seamless switching
+**Benefits**: Unambiguous local execution, no accidental zero-shot hardware jobs
 
 For detailed implementation, see TYXONQ_TECHNICAL_WHITEPAPER.md and source code.
 
-Architecture Design documentation will be added soon.
+For implementation details, see ``TYXONQ_TECHNICAL_WHITEPAPER.md`` and the source tree.

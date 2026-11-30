@@ -12,7 +12,7 @@ General Optimization Principles
 
 1. **Choose the Right Path**: Device path for hardware validation, numeric path for fast iteration
 2. **Leverage Measurement Grouping**: Reduce circuit executions through compiler-driven grouping
-3. **Select Appropriate Backend**: NumPy for development, PyTorch for gradients, CuPyNumeric for GPU
+3. **Select Appropriate Backend**: NumPy for development, PyTorch for gradients, CuPy for GPU
 4. **Minimize Circuit Depth**: Use compiler passes for gate reduction
 5. **Optimize Shot Allocation**: Variance-weighted scheduling for efficient sampling
 
@@ -42,7 +42,7 @@ Device Path Optimization
    print(compiled.metadata["measurement_groups"])
    # Output: Fewer groups than original Pauli terms
 
-**Performance Gain**: 5-10x reduction in circuit executions for typical molecular Hamiltonians
+**Effect**: fewer circuit executions through commutativity-aware grouping; measure on the target Hamiltonian.
 
 2. Shot Scheduling
 ------------------
@@ -62,7 +62,7 @@ Device Path Optimization
    print(compiled.metadata["shot_plan"])
    # Output: Higher shots for high-variance groups
 
-**Performance Gain**: 2-3x reduction in total shots for target accuracy
+**Effect**: fewer total shots through variance-aware scheduling while preserving target accuracy.
 
 3. Light-cone Simplification
 ----------------------------
@@ -79,7 +79,7 @@ Device Path Optimization
    print(f"Original ops: {len(c.ops)}")
    print(f"Simplified ops: {len(compiled.circuit.ops)}")
 
-**Performance Gain**: 10-30% reduction in gate count for sparse measurements
+**Effect**: lower gate count for sparse measurement patterns.
 
 4. Hardware-Specific Compilation
 ---------------------------------
@@ -111,7 +111,7 @@ Numeric Path Optimization
   - **Use for**: Gradient-based optimization, ML integration
   - **Performance**: Automatic differentiation, GPU support
   
-**CuPyNumeric Backend**
+**CuPy Backend**
   - **Use for**: Large systems requiring GPU acceleration
   - **Performance**: High throughput on CUDA GPUs
 
@@ -127,8 +127,8 @@ Numeric Path Optimization
    # Gradient optimization: PyTorch
    tq.set_backend("pytorch")
    
-   # Large-scale GPU: CuPyNumeric
-   tq.set_backend("cupynumeric")
+   # Large-scale GPU: CuPy
+   tq.set_backend("cupy")
 
 2. Statevector Simulation
 --------------------------
@@ -152,7 +152,7 @@ Numeric Path Optimization
 **Performance Guide**:
 
 - n ≤ 12: Statevector (< 1 GB memory)
-- 12 < n ≤ 20: Statevector with GPU (CuPyNumeric)
+- 12 < n ≤ 20: Statevector with GPU (CuPy)
 - n > 20: MPS for low-entanglement, or cluster simulation
 
 3. Tensor Contraction Optimization
@@ -244,37 +244,12 @@ Quantum Chemistry Optimization
    
    # Numeric path: autograd
    tq.set_backend("pytorch")
-   uccsd = UCCSD(mol, runtime="numeric")
+   uccsd = UCCSD(mol)
    energy, grad = uccsd.energy_and_grad(params)  # Fast autograd
    
    # Device path: parameter-shift
-   uccsd = UCCSD(mol, runtime="device")
-   energy, grad = uccsd.energy_and_grad(params, shots=1024)  # Hardware-realistic
-
-4. Cloud Offloading
--------------------
-
-**Problem**: PySCF HF/MP2/CCSD computations are slow on local CPU
-
-**Solution**: Offload to cloud GPU nodes
-
-**Example**:
-
-.. code-block:: python
-
-   from tyxonq.applications.chem import UCCSD
-   
    uccsd = UCCSD(mol)
-   
-   # Offload classical kernels to cloud GPU
-   energy = uccsd.kernel(
-       runtime="device",
-       classical_provider="cloud",
-       classical_device="gpu_node",
-       shots=4096
-   )
-
-**Performance Gain**: 5-20x speedup for HF/integral computation on GPU
+   energy, grad = uccsd.energy_and_grad(params, shots=1024)  # Hardware-realistic
 
 Memory Management
 =================
@@ -426,15 +401,15 @@ Benchmarking and Profiling
    
    # PyTorch profiler
    with torch.profiler.profile() as prof:
-       energy = uccsd.kernel(runtime="numeric")
+       energy = uccsd.kernel(shots=0)
    
    print(prof.key_averages().table(sort_by="cuda_time_total"))
 
 Common Performance Pitfalls
 ============================
 
-1. **Not using measurement grouping**: 5-10x slowdown
-2. **Uniform shot allocation**: 2-3x wasted shots
+1. **Missing measurement grouping**: repeated circuit execution
+2. **Uniform shot allocation**: avoidable shots
 3. **Wrong backend for use case**: NumPy for large systems → OOM
 4. **Deep UCCSD on hardware**: Circuit too deep for current devices
 5. **Ignoring active space**: Full molecule → too many qubits
@@ -446,12 +421,11 @@ Performance Best Practices
 
 1. **Start with numeric path**: Fast iteration for algorithm development
 2. **Validate with device path**: Ensure hardware-realistic behavior
-3. **Use appropriate backend**: NumPy → PyTorch → CuPyNumeric as needed
+3. **Use appropriate backend**: NumPy → PyTorch → CuPy as needed
 4. **Enable all compiler passes**: Measurement grouping, shot scheduling, simplification
 5. **Profile before optimizing**: Measure, don't guess
-6. **Leverage cloud offloading**: For heavy classical kernels
-7. **Batch circuit execution**: Amortize overhead
-8. **Monitor memory usage**: Avoid OOM with MPS or active space
+6. **Batch circuit execution**: Amortize overhead
+7. **Monitor memory usage**: Avoid OOM with MPS or active space
 
 Conclusion
 ==========
@@ -460,16 +434,14 @@ TyxonQ's architecture provides multiple optimization levers:
 
 - **Compiler-driven**: Measurement grouping, shot scheduling
 - **Execution flexibility**: Device vs. numeric paths
-- **Backend selection**: NumPy/PyTorch/CuPyNumeric
+- **Backend selection**: NumPy/PyTorch/CuPy/MLX
 - **Domain-specific**: Active space, ansatz selection, cloud offloading
 
 By understanding these mechanisms and applying them appropriately, users can achieve:
 
-- **5-10x reduction** in circuit executions (measurement grouping)
-- **2-3x reduction** in total shots (shot scheduling)
-- **10-100x speedup** in gradient computation (autograd vs. parameter-shift)
-- **5-20x speedup** in classical kernels (cloud GPU offloading)
+- fewer circuit executions through measurement grouping
+- fewer total shots through shot scheduling
+- faster parameter gradients through autograd where applicable
+- workload-specific acceleration from GPU/native kernels
 
-For specific optimization recommendations, consult the examples in ``examples/`` and benchmarks in ``scripts/``.
-
-Performance Optimization documentation will be added soon.
+For current measured results, see :doc:`performance_leadership`. Reproducible scripts live in ``examples/benchmarks/``.

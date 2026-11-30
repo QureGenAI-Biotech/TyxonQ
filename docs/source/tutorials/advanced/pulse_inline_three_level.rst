@@ -630,14 +630,14 @@ References
 Testing and Validation
 ~~~~~~~~~~~~~~~~~~~~~~
 
-Complete test suite: :download:`test_pulse_inline_three_level.py <../../../tests_core_module/test_pulse_inline_three_level.py>`
+Complete test suite: :download:`test_three_level.py <../../../../tests/pulse/test_three_level.py>`
 
 Run tests:
 
 .. code-block:: bash
 
    conda activate qc
-   pytest tests_core_module/test_pulse_inline_three_level.py -v
+   pytest tests/pulse/test_three_level.py -v
 
 API Reference
 ~~~~~~~~~~~~~

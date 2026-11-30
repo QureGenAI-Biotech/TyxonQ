@@ -16,7 +16,7 @@ The TyxonQ numerics backend system offers:
 - **Unified Interface**: ArrayBackend protocol for framework-agnostic code
 - **Multiple Backends**: Support for NumPy (CPU), PyTorch (GPU/autodiff), CuPy (GPU)
 - **Context Management**: Easy backend switching with context managers
-- **Vectorization**: Automatic vectorization with vmap support
+- **Device resolution**: Deterministic CUDA/MPS/Metal selection with memory helpers
 - **Type Safety**: Runtime type checking and validation
 
 Available Backends
@@ -131,42 +131,13 @@ Global Backend Configuration
    # All subsequent computations use PyTorch
    result = circuit.run()
 
-Vectorization
-=============
+Device Selection
+================
 
-Automatic Vectorization
------------------------
-
-The backend system provides automatic vectorization through ``vmap``:
-
-.. code-block:: python
-
-   import numpy as np
-   from tyxonq.numerics import vectorize_or_fallback
-   
-   # Function to vectorize
-   def run_circuit(theta):
-       circuit = tq.Circuit(2).ry(0, theta).cnot(0, 1)
-       return circuit.run()
-   
-   # Vectorize over parameter array
-   thetas = np.linspace(0, np.pi, 10)
-   vectorized_run = vectorize_or_fallback(run_circuit)
-   results = vectorized_run(thetas)
-
-Vectorization Policies
-----------------------
-
-.. code-block:: python
-
-   # Auto: Use vmap if available, fallback to loop
-   vectorized_auto = vectorize_or_fallback(func, policy='auto')
-   
-   # Force: Always use backend vmap (error if unavailable)
-   vectorized_force = vectorize_or_fallback(func, policy='force')
-   
-   # Off: Disable vectorization
-   vectorized_off = vectorize_or_fallback(func, policy='off')
+``tyxonq.numerics.accelerator`` resolves local CUDA/MPS/Metal accelerators deterministically and
+provides synchronization and memory helpers. The former ``vectorize_or_fallback``
+and ``VectorizationPolicy`` APIs were removed: production code never used them.
+See :doc:`backend_policy` for the current backend policy.
 
 Best Practices
 ==============
@@ -212,14 +183,8 @@ Performance Tips
 
 2. **Batch computations**:
 
-   .. code-block:: python
-
-      # Instead of loop
-      # for theta in thetas:
-      #     result = run_circuit(theta)
-      
-      # Use vectorization
-      results = vectorize_or_fallback(run_circuit)(thetas)
+   Use explicit loops or backend-native batching; the removed vectorization
+   helpers are no longer part of the public API.
 
 3. **Memory management**:
 
@@ -231,10 +196,15 @@ Performance Tips
       if torch.cuda.is_available():
           torch.cuda.empty_cache()
 
+.. toctree::
+   :maxdepth: 1
+
+   backend_policy
+
 Related Resources
 =================
 
 - :doc:`/api/numerics/index` - Numerics API Reference
 - :doc:`../devices/index` - Device Execution Guide
 - :doc:`/examples/hybrid_gpu_pipeline` - GPU Acceleration Examples
-- :doc:`/examples/vmap_randomness` - Vectorization Examples
+- :doc:`backend_policy` - 后端审计与使用边界

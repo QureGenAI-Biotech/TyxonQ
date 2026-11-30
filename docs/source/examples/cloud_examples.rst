@@ -313,20 +313,11 @@ Running VQE on Real Hardware
    mol.basis = 'sto-3g'
    mol.build()
 
-   # Create HEA with cloud execution
-   hea = HEA(
-       molecule=mol,
-       layers=2,
-       runtime='device'  # Use device runtime for cloud
+   # Create HEA and explicitly select cloud circuit execution
+   hea = HEA(molecule=mol, layers=2)
+   energy = hea.kernel(
+       provider="cloud", device="quantum_processor_1", shots=2048
    )
-   
-   # Configure for cloud hardware
-   hea.provider = 'cloud'
-   hea.device = 'quantum_processor_1'
-   hea.shots = 2048
-   
-   # Run optimization
-   energy = hea.kernel(method="COBYLA")
    
    print(f"Ground state energy (hardware): {energy:.6f}")
    print(f"Optimization iterations: {hea.opt_res['nit']}")
@@ -344,37 +335,17 @@ Hybrid Cloud-Local Workflow
 
 .. code-block:: python
 
-   # 1. Develop and test locally
-   hea_local = HEA(
-       molecule=mol,
-       layers=2,
-       runtime='device'
-   )
-   hea_local.provider = 'simulator'
-   hea_local.device = 'statevector'
-   hea_local.shots = 0  # Exact simulation
-   
-   # Local optimization (fast)
-   energy_local = hea_local.kernel(method="COBYLA")
+   # 1. Develop locally with direct numerical evaluation
+   hea_local = HEA(molecule=mol, layers=2)
+   energy_local = hea_local.kernel(shots=0)
    optimal_params = hea_local.params
-   
    print(f"Local optimization: {energy_local:.6f}")
-   
-   # 2. Fine-tune on cloud hardware
-   hea_cloud = HEA(
-       molecule=mol,
-       layers=2,
-       runtime='device'
-   )
-   hea_cloud.provider = 'cloud'
-   hea_cloud.device = 'quantum_processor_1'
-   hea_cloud.shots = 4096
-   hea_cloud.init_guess = optimal_params  # Use local result as starting point
-   
-   # Cloud refinement (accurate)
+
+   # 2. Fine-tune with explicitly selected cloud sampling
+   hea_cloud = HEA(molecule=mol, layers=2)
+   hea_cloud.init_guess = optimal_params
    energy_cloud = hea_cloud.kernel(
-       method="COBYLA",
-       maxiter=50  # Limited iterations on hardware
+       provider="cloud", device="quantum_processor_1", shots=4096
    )
    
    print(f"Cloud refinement: {energy_cloud:.6f}")

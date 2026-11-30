@@ -214,7 +214,7 @@ class PulseProgram:
             >>> prog = PulseProgram(1)
             >>> prog.drag(0, amp=1.0, duration=160, sigma=40, beta=0.2, qubit_freq=5.0e9)
         """
-        from ...waveforms import Drag
+        from .waveforms import Drag
         waveform = Drag(amp=amp, duration=int(duration), sigma=sigma, beta=beta)
         return self.add_pulse(qubit, waveform, **params)
     
@@ -242,7 +242,7 @@ class PulseProgram:
             >>> prog = PulseProgram(1)
             >>> prog.gaussian(0, amp=0.5, duration=200, sigma=50, qubit_freq=5.0e9)
         """
-        from ...waveforms import Gaussian
+        from .waveforms import Gaussian
         waveform = Gaussian(amp=amp, duration=int(duration), sigma=sigma)
         return self.add_pulse(qubit, waveform, **params)
     
@@ -268,7 +268,7 @@ class PulseProgram:
             >>> prog = PulseProgram(1)
             >>> prog.constant(0, amp=0.3, duration=100, qubit_freq=5.0e9)
         """
-        from ...waveforms import Constant
+        from .waveforms import Constant
         waveform = Constant(amp=amp, duration=int(duration))
         return self.add_pulse(qubit, waveform, **params)
     
@@ -294,7 +294,7 @@ class PulseProgram:
         Returns:
             Self for method chaining
         """
-        from ...waveforms import CosineDrag
+        from .waveforms import CosineDrag
         waveform = CosineDrag(amp=amp, duration=int(duration), phase=phase, alpha=alpha)
         return self.add_pulse(qubit, waveform, **params)
     

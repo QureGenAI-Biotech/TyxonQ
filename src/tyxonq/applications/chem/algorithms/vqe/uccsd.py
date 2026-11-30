@@ -74,10 +74,6 @@ class UCCSD(UCC):
         numeric_engine (str, optional): Numerical backend ("statevector", "pytorch", etc.).
         run_fci (bool, optional): Compute exact FCI reference for benchmarking.
             Default False.
-        classical_provider (str, optional): Provider for classical calculations.
-            Default "local".
-        classical_device (str, optional): Device for classical calculations.
-            Default "auto".
         atom (object, optional): Direct molecular specification (alternative to mol).
         basis (str, optional): Basis set for quantum chemistry. Default "sto-3g".
         unit (str, optional): Coordinate units. Default "Angstrom".
@@ -164,8 +160,6 @@ class UCCSD(UCC):
         mode: str = "fermion",
         numeric_engine: str | None = None,
         run_fci: bool = False,
-        classical_provider: str = "local",
-        classical_device: str = "auto",
         # Optional PySCF-style direct molecule construction
         atom: object | None = None,
         basis: str = "sto-3g",
@@ -235,7 +229,6 @@ class UCCSD(UCC):
             active_orbital_indices=active_orbital_indices, mo_coeff=mo_coeff,
             mode=mode, numeric_engine=numeric_engine, run_fci=run_fci,
             atom=atom, basis=basis, unit=unit, charge=charge, spin=spin,
-            classical_provider=classical_provider, classical_device=classical_device,
             **kwargs
         )
         if self.init_method == "zeros":
@@ -368,8 +361,6 @@ class ROUCCSD(UCC):
         numeric_engine: str ='civector',
         init_method: str = "zeros",
         run_fci: bool = False,
-        classical_provider: str = "local",
-        classical_device: str = "auto",
         # Optional PySCF-style direct molecule construction
         atom: object | None = None,
         basis: str = "sto-3g",
@@ -388,8 +379,6 @@ class ROUCCSD(UCC):
             mo_coeff= mo_coeff,
             numeric_engine=numeric_engine,
             run_fci=run_fci,
-            classical_provider = classical_provider,
-            classical_device = classical_device,
             atom=atom,
             basis=basis,
             unit=unit,

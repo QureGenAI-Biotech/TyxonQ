@@ -7,16 +7,20 @@ TyxonQ is designed with extensibility as a core principle. This guide covers how
    :local:
    :depth: 3
 
-Plugin System Overview
-=====================
+Hardware Platform Overview
+==========================
 
-TyxonQ's plugin system allows you to:
+Hardware providers are cohesive packages under ``tyxonq.platforms``. Each
+manifest declares its dialect compiler, driver, optional topology provider,
+aliases and real capabilities. The internal Registry imports only the selected
+provider.
 
-- Add new quantum devices and backends
-- Implement custom optimization algorithms
-- Create domain-specific applications
-- Extend the compiler with new passes
-- Add new gate types and operations
+The compilation API owns optional common IR compilation and hardware-aware
+dialect compilation. Provider compilers reuse ``GateCompiler`` and return
+``CompiledProgram``; execution validates and submits without recompiling.
+Third-party entry-point discovery is not currently enabled. See
+:doc:`custom_devices` and ``examples/provider_template`` for the supported
+workflow.
 
 Plugin Architecture
 ==================
@@ -63,24 +67,23 @@ All TyxonQ plugins inherit from the base plugin interface:
             """Cleanup resources when plugin is unloaded"""
             pass
 
-Plugin Discovery
----------------
+Provider Registration
+---------------------
 
-TyxonQ automatically discovers plugins using entry points:
+Built-in providers use lightweight descriptors in ``platforms/registry.py``.
+Automatic third-party entry-point discovery is not enabled. Tests may register
+an isolated fake provider explicitly:
 
 .. code-block:: python
 
-    # setup.py for your plugin
-    setup(
-        name="tyxonq-custom-plugin",
-        version="1.0.0",
-        packages=find_packages(),
-        entry_points={
-            'tyxonq.plugins': [
-                'custom_plugin = my_plugin.main:CustomPlugin',
-            ],
-        },
-    )
+    from tyxonq.platforms import register, unregister
+    from my_package.manifest import MANIFEST
+
+    register(MANIFEST)
+    try:
+        pass  # Run offline compilation and execution tests.
+    finally:
+        unregister(MANIFEST.name)
 
 Component Registry
 =================
@@ -707,7 +710,7 @@ Complete Plugin Example
         def _setup_logging(self):
             """Setup plugin logging"""
             import logging
-            logger = logging.getLogger(f'tyxonq.plugins.{self.get_name()}')
+            logger = logging.getLogger(f'tyxonq.platforms.{self.get_name()}')
             return logger
 
 Plugin Distribution
@@ -730,11 +733,6 @@ Plugin Distribution
             "numpy",
             "scipy",
         ],
-        entry_points={
-            'tyxonq.plugins': [
-                'my_plugin = my_tyxonq_plugin:MyTyxonQPlugin',
-            ],
-        },
         classifiers=[
             "Development Status :: 4 - Beta",
             "Intended Audience :: Science/Research",
@@ -840,12 +838,11 @@ Security Considerations
 4. **Network Security**: Use secure communication protocols
 
 .. note::
-   This guide provides a comprehensive overview of extending TyxonQ.
-   For specific implementation examples, refer to the TyxonQ plugin repository.
+   For hardware integrations, use the provider template and offline tests linked
+   from :doc:`custom_devices`; generic plugin discovery is not enabled.
 
 .. seealso::
-   
-   - :doc:`custom_devices` - Detailed guide for creating custom devices
-   - :doc:`plugin_system` - Plugin system architecture
+
+   - :doc:`custom_devices` - Detailed guide for creating custom hardware platforms
    - :doc:`testing_guidelines` - Testing best practices
    - :doc:`architecture_overview` - TyxonQ architecture overview

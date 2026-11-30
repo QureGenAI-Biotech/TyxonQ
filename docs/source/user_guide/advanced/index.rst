@@ -19,8 +19,8 @@ The Advanced Topics section provides in-depth coverage of:
 🔧 **Custom Backend Development**
    Creating custom numerical backends and device simulators
 
-🔌 **Plugin System**
-   Extending TyxonQ with custom compilers, devices, and algorithms
+🔌 **Hardware Platform Extensions**
+   Adding provider-cohesive compilers, drivers, and hardware capabilities
 
 ⚡ **Memory Management**
    Advanced techniques for large-scale quantum simulations
@@ -147,35 +147,9 @@ GPU Acceleration
 
 **Batch GPU Processing**
 
-.. code-block:: python
-
-   from tyxonq.numerics import vectorize_or_fallback
-   import numpy as np
-   
-   def batch_vqe_optimization():
-       """Vectorized VQE parameter optimization on GPU."""
-       
-       set_backend('pytorch')
-       
-       # Define parameterized circuit
-       def vqe_circuit(params):
-           circuit = tq.Circuit(4)
-           for i, param in enumerate(params):
-               circuit.ry(i % 4, param)
-               if i % 2 == 1:
-                   circuit.cnot(i % 4, (i + 1) % 4)
-           return circuit.expectation(hamiltonian)
-       
-       # Vectorize over parameter batches
-       vectorized_vqe = vectorize_or_fallback(vqe_circuit)
-       
-       # Process multiple parameters simultaneously
-       param_batch = np.random.rand(100, 8) * 2 * np.pi  # 100 parameter sets
-       
-       # Single GPU call processes entire batch
-       energies = vectorized_vqe(param_batch)
-       
-       return energies
+Use the backend's native batching or an explicit loop. The former
+``vectorize_or_fallback`` API was removed from ``tyxonq.numerics``; see
+:doc:`/user_guide/numerics/backend_policy`.
 
 Algorithmic Optimizations
 -------------------------
@@ -388,161 +362,28 @@ Device Simulator Development
            # Use statevector simulation
            return circuit.device('statevector').run(shots=shots)
 
-**Device Registration and Usage**
+**Device Usage**
 
-.. code-block:: python
+Instantiate custom numerical simulators directly. Hardware providers use the
+platform package and manifest workflow described in the developer guide; no
+separate generic plugin registry is required.
 
-   # Register custom device
-   from tyxonq.plugins.registry import get_device
-   
-   # Method 1: Direct instantiation
-   noise_model = {'depolarizing': 0.02, 'readout': 0.05}
-   custom_device = NoiseAwareSimulator(noise_model=noise_model)
-   
-   # Method 2: Plugin registration (recommended)
-   def create_noise_aware_device(**kwargs):
-       return NoiseAwareSimulator(**kwargs)
-   
-   # Use the custom device
-   circuit = tq.Circuit(3).h(0).cnot(0, 1).cnot(1, 2)
-   result = custom_device.run(circuit, shots=1000)
-   
-   print(f"Device: {result['metadata']['device']}")
-   print(f"Counts: {result['counts']}")
+Hardware Platform Extensions
+============================
 
-Plugin System
-=============
+Hardware integrations use provider-cohesive packages under
+``tyxonq.platforms``. A platform manifest declares its dialect compiler, driver,
+optional topology provider and real capabilities. The internal Registry loads
+only the selected provider and does not import unrelated vendor SDKs.
 
-Plugin Architecture
--------------------
+Compilation keeps two layers: optional common IR passes in ``GateCompiler`` and
+hardware-aware dialect compilation in the provider package. Dialect compilers
+return ``CompiledProgram``; ``tyxonq.platforms.execution`` validates and submits
+that program without performing compilation itself.
 
-TyxonQ uses a registry-based plugin system for extensibility:
-
-.. mermaid::
-
-   graph TD
-       A[Plugin Registry] --> B[Device Plugins]
-       A --> C[Compiler Plugins]
-       A --> D[Backend Plugins]
-       
-       B --> B1[Custom Simulators]
-       B --> B2[Hardware Drivers]
-       B --> B3[Noise Models]
-       
-       C --> C1[Optimization Passes]
-       C --> C2[Target Compilers]
-       C --> C3[Custom Decompositions]
-       
-       D --> D1[Numerical Backends]
-       D --> D2[Autodiff Engines]
-       D --> D3[GPU Accelerators]
-
-**Plugin Discovery**
-
-.. code-block:: python
-
-   from tyxonq.plugins.registry import discover, get_device, get_compiler
-   
-   # Discover available plugins
-   device_plugins = discover('tyxonq.devices')
-   compiler_plugins = discover('tyxonq.compilers')
-   
-   print(f"Available devices: {list(device_plugins.keys())}")
-   print(f"Available compilers: {list(compiler_plugins.keys())}")
-   
-   # Load plugin by fully-qualified path
-   custom_device = get_device('mypackage.devices:MyCustomDevice')
-   custom_compiler = get_compiler('mypackage.compilers:MyOptimizer')
-
-Creating Custom Plugins
------------------------
-
-**Custom Compiler Plugin**
-
-.. code-block:: python
-
-   from tyxonq.compiler.api import CompileResult, Pass
-   from tyxonq.core.ir import Circuit
-   
-   class CustomOptimizationPass(Pass):
-       """Custom optimization pass for domain-specific circuits."""
-       
-       name = "custom_optimization"
-       
-       def execute(self, circuit: Circuit, options: dict) -> Circuit:
-           """Apply custom optimization logic."""
-           
-           optimized_ops = []
-           for i, op in enumerate(circuit.ops):
-               # Custom optimization logic
-               if self._should_optimize(op, circuit.ops[i:i+2]):
-                   optimized_ops.extend(self._apply_optimization(op))
-               else:
-                   optimized_ops.append(op)
-           
-           return Circuit(
-               num_qubits=circuit.num_qubits,
-               ops=optimized_ops,
-               metadata=circuit.metadata
-           )
-       
-       def _should_optimize(self, op, lookahead):
-           """Determine if operation should be optimized."""
-           # Custom logic here
-           return len(lookahead) >= 2 and lookahead[1][0] == 'h'
-       
-       def _apply_optimization(self, op):
-           """Apply specific optimization."""
-           # Return optimized operation sequence
-           return [op]  # Placeholder
-   
-   class CustomCompiler:
-       """Custom compiler with domain-specific optimizations."""
-       
-       name = "domain_specific"
-       
-       def compile(self, circuit: Circuit, options: dict) -> CompileResult:
-           # Apply custom optimization pass
-           optimizer = CustomOptimizationPass()
-           optimized_circuit = optimizer.execute(circuit, options)
-           
-           return CompileResult(
-               circuit=optimized_circuit,
-               metadata={
-                   'compiler': self.name,
-                   'optimizations_applied': ['custom_optimization'],
-                   'original_gates': len(circuit.ops),
-                   'optimized_gates': len(optimized_circuit.ops)
-               }
-           )
-
-**Plugin Registration**
-
-.. code-block:: python
-
-   # File: mypackage/plugins.py
-   
-   from tyxonq.plugins.registry import get_compiler, get_device
-   
-   # Register plugins
-   def register_plugins():
-       """Register all custom plugins."""
-       
-       # This would be called during package initialization
-       pass
-   
-   # Usage
-   def use_custom_plugins():
-       # Load by module path
-       compiler = get_compiler('mypackage.plugins:CustomCompiler')
-       device = get_device('mypackage.plugins:NoiseAwareSimulator')
-       
-       # Use in circuit compilation
-       circuit = tq.Circuit(4).random_circuit(depth=5)
-       compiled = compiler.compile(circuit, {})
-       result = device.run(compiled.circuit, shots=1000)
-       
-       return result
+See ``developer_guide/custom_devices`` and ``examples/provider_template`` for
+the complete offline template. Generic third-party plugin discovery is not
+currently enabled.
 
 Framework Extension
 ===================
@@ -883,14 +724,9 @@ Performance Guidelines
           if i % 100 == 0:
               tq.clear_cache()
 
-3. **Vectorization**:
-   
-   .. code-block:: python
-   
-      # Prefer vectorized operations
-      vectorized_fn = tq.vectorize_or_fallback(circuit_function)
-      results = vectorized_fn(parameter_batch)
-      
+3. **Backend selection**: use ``solve_sci_gpu(backend="auto")`` for SQD; the
+   choice is deterministic and never silently falls back.
+
       # Over sequential loops
       # results = [circuit_function(p) for p in parameter_batch]
 

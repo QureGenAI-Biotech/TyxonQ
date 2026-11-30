@@ -45,7 +45,7 @@ Query real-time device specifications:
 
 .. code-block:: python
 
-   from tyxonq.devices.hardware.tyxonq.driver import list_properties
+   from tyxonq.platforms.tyxonq.driver import list_properties
    
    props = list_properties(device="homebrew_s2", token=YOUR_API_KEY)
    
@@ -184,7 +184,7 @@ Submit pre-compiled OpenQASM code:
    measure q[1] -> c[1];
    """
    
-   from tyxonq.devices.hardware.tyxonq.driver import submit_task
+   from tyxonq.platforms.tyxonq.driver import submit_task
    
    tasks = submit_task(
        device="tyxonq::homebrew_s2?o=7",
@@ -651,7 +651,7 @@ Gate-Level Best Practices
 .. code-block:: python
 
    # Check coupling map before designing circuits
-   from tyxonq.devices.hardware.tyxonq.driver import list_properties
+   from tyxonq.platforms.tyxonq.driver import list_properties
    
    props = list_properties(device="homebrew_s2", token=YOUR_API_KEY)
    print(f"Available qubits: {props[0]['qubits']}")
@@ -800,10 +800,10 @@ Next Steps
 - 📖 Read :doc:`device_management` for optimization flags reference
 - 📖 Read :doc:`task_submission` for advanced job management
 - 📖 Read :doc:`api_reference` for complete API documentation
-- 📖 **Pulse documentation**: ``docs/pulse_support_en.md`` (detailed TQASM 0.2 specification)
+- 📖 **Pulse documentation**: ``docs/source/user_guide/pulse/pulse_support_en.md`` (detailed TQASM 0.2 specification)
 
 **External Resources**:
 
 - **TyxonQ Cloud Portal**: https://www.tyxonq.com/
-- **API Documentation**: ``docs/tyxonq_cloud_api.md``
-- **Pulse Specification**: ``docs/pulse_support_en.md``
+- **API Documentation**: ``docs/source/cloud_services/tyxonq_cloud_api.md``
+- **Pulse Specification**: ``docs/source/user_guide/pulse/pulse_support_en.md``

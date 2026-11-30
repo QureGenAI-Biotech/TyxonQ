@@ -330,11 +330,11 @@ Direct Usage with VQE
    )
    
    # Use with HEA
-   hea = HEA(molecule=h2, layers=2, runtime="numeric")
+   hea = HEA(molecule=h2, layers=2)
    e_hea = hea.kernel()
    
    # Use with UCCSD
-   uccsd = UCCSD(molecule=h2, init_method="mp2", runtime="numeric")
+   uccsd = UCCSD(molecule=h2, init_method="mp2")
    e_uccsd = uccsd.kernel()
    
    print(f"HF energy:    {h2.hf_energy:.6f} Hartree")
@@ -360,7 +360,7 @@ Potential Energy Surfaces
        )
        
        # Use VQE to compute energy
-       hea = HEA(molecule=h2, layers=2, runtime="numeric")
+       hea = HEA(molecule=h2, layers=2)
        energy = hea.kernel()
        energies.append(energy)
    
@@ -395,27 +395,11 @@ For advanced users, you can work directly with molecular integrals:
    e_core = h2o.e_core
    print(f"Core energy: {e_core:.6f} Hartree")
 
-Cloud Execution
+Local Execution
 ---------------
 
-For large molecules or expensive basis sets, use cloud HF/MP2 calculations:
-
-.. code-block:: python
-
-   # Local execution (default)
-   mol_local = Molecule(
-       atoms=[["H", [0, 0, 0]], ["H", [0, 0, 0.74]]],
-       basis="cc-pvdz",
-       classical_provider="local"
-   )
-   
-   # Cloud execution for heavy calculations
-   large_mol = Molecule(
-       atoms=large_molecular_structure,
-       basis="cc-pvtz",
-       classical_provider="cloud",  # Use cloud resources
-       classical_device="hf_server"
-   )
+Classical quantum chemistry preprocessing runs locally through PySCF. Circuit
+execution remains selected per call with the quantum provider/device arguments.
 
 Common Workflows
 ================
@@ -441,7 +425,7 @@ Quick Energy Calculation
    print(f"HF energy: {mol.hf_energy:.6f} Hartree")
    
    # Step 3: Run VQE-UCCSD
-   uccsd = UCCSD(molecule=mol, init_method="mp2", runtime="numeric")
+   uccsd = UCCSD(molecule=mol, init_method="mp2")
    vqe_energy = uccsd.kernel()
    
    # Step 4: Compare results

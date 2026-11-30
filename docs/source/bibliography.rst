@@ -24,8 +24,8 @@ For detailed citations of research papers related to TyxonQ's underlying technol
 
 - TyxonQ GitHub: https://github.com/QureGenAI-Biotech/TyxonQ
 - TyxonQ Website: https://www.tyxonq.com/
-- Cloud API Documentation: ``docs/tyxonq_cloud_api.md``
-- Pulse Programming Guide: ``docs/pulse_support_en.md``
+- Cloud API Documentation: ``docs/source/cloud_services/tyxonq_cloud_api.md``
+- Pulse Programming Guide: ``docs/source/user_guide/pulse/pulse_support_en.md``
 
 .. note::
    Additional bibliography entries will be added as the documentation evolves.

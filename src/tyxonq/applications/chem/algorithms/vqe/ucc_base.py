@@ -13,8 +13,6 @@ from pyscf.scf.hf import RHF as RHF_TYPE
 from pyscf.scf.rohf import ROHF as ROHF_TYPE
 from pyscf.cc.addons import spatial2spin
 from pyscf import fci  # type: ignore
-from pyscf import lib as pyscf_lib
-import os, base64, tempfile
 from .execution import (
     evaluate_grouped_circuits,
     parameter_shift_gradient,
@@ -39,7 +37,6 @@ from tyxonq.applications.chem.hamiltonian_builders import (
 )
 from tyxonq.libs.hamiltonian_encoding.pauli_io import reverse_qop_idx,canonical_mo_coeff
 from tyxonq.applications.chem.algorithms.vqe.wavefunction.ci_state_mapping import get_ci_strings, get_addr as _get_addr_ci
-from tyxonq.applications.chem.classical_chem_cloud.config import create_classical_client, CloudClassicalConfig
 
 from tyxonq.applications.chem.algorithms.vqe.wavefunction.ci_state_mapping import statevector_to_civector,civector_to_statevector
 
@@ -80,8 +77,6 @@ class UCC:
         spin = 0,
         decompose_multicontrol: bool = False,
         trotter: bool = False,
-        classical_provider = 'local',
-        classical_device = 'auto',
         ex_ops: List[tuple] | None = None,
         param_ids: List[int] | None = None,
         init_state: np.ndarray | None = None,
@@ -171,128 +166,51 @@ class UCC:
         # classical quantum chemistry
         # hf
         #hf 的积分 和kernel没有计算
-        if str(classical_provider) == "local":
-            # cloud or  tyxonq
-            # 判断是否hf 已经执行完kernel了
-            if not self.hf.e_tot:
-                # Local HF
-                # avoid pyscf 1.7+ return fload and assert error of nuc.real
-                self.hf.kernel(dump_chk=False)
-                self.e_hf = self.hf.e_tot
-                self.hf.mo_coeff = canonical_mo_coeff(self.hf.mo_coeff)
-            else:
-                #外部传入计算好的hf
-                self.e_hf = self.hf.e_tot
-                self.hf._eri = self.mol.intor("int2e", aosym="s8")
-                self.hf.mo_coeff = canonical_mo_coeff(self.hf.mo_coeff)
-            # mp2
-            if init_method == 'mp2' and not isinstance(self.hf, ROHF_TYPE):
-                mp2 = _mp2(self.hf)
-                if frozen_idx:
-                    mp2.frozen = frozen_idx
-                e_corr_mp2, mp2_t2 = mp2.kernel()
-                self.e_mp2 = self.e_hf + e_corr_mp2
-            else:
-                self.e_mp2 = None
-                mp2_t2 = None
-            # ccsd
-            if init_method == 'ccsd' and not isinstance(self.hf, ROHF_TYPE):
-                ccsd = _ccsd.CCSD(self.hf)
-                if frozen_idx:
-                    ccsd.frozen = frozen_idx
-                e_corr_ccsd, ccsd_t1, ccsd_t2 = ccsd.kernel()
-                self.e_ccsd = self.e_hf + e_corr_ccsd
-            else:
-                self.e_ccsd = None
-                ccsd_t1 = ccsd_t2 = None
-
-            # fci（口径：电子能 + e_core，与 kernel/energy 返回一致）
-            if run_fci:
-                fci = CASCI(self.hf, self.active_space[1], self.active_space[0])
-                mo = fci.sort_mo(active_orbital_indices, base=0)
-                res = fci.kernel(mo)
-
-                #energey here include the e_core
-                self.e_fci = res[0]
-                self.civector_fci = res[2].ravel()
-            else:
-                self.e_fci = None
-                self.civector_fci = None
-
+        # 判断是否hf 已经执行完kernel了
+        if not self.hf.e_tot:
+            # Local HF
+            # avoid pyscf 1.7+ return fload and assert error of nuc.real
+            self.hf.kernel(dump_chk=False)
+            self.e_hf = self.hf.e_tot
+            self.hf.mo_coeff = canonical_mo_coeff(self.hf.mo_coeff)
         else:
-            #using cloud compute
-                # Offload HF convergence and MO-basis integrals to cloud
-                client = create_classical_client(str(classical_provider), str(classical_device), CloudClassicalConfig())
-                mdat = {
-                    "atom": getattr(self.mol, "atom", None),
-                    "basis": getattr(self.mol, "basis", "sto-3g"),
-                    "charge": int(getattr(self.mol, "charge", 0)),
-                    "spin": int(getattr(self.mol, "spin", 0)),
-                }
-                method_list = ["hf"]
-                if init_method == 'mp2':
-                    method_list.append("mp2")
-                if init_method == 'ccsd':
-                    method_list.append("ccsd")
-                if run_fci:
-                    method_list.append("fci")
-                task = {
-                    "method": method_list,
-                    "molecule_data": mdat,
-                    "active_space": active_space,
-                    "active_orbital_indices": active_orbital_indices,
-                }
-                _res = client.submit_classical_calculation(task)
+            #外部传入计算好的hf
+            self.e_hf = self.hf.e_tot
+            self.hf._eri = self.mol.intor("int2e", aosym="s8")
+            self.hf.mo_coeff = canonical_mo_coeff(self.hf.mo_coeff)
+        # mp2
+        if init_method == 'mp2' and not isinstance(self.hf, ROHF_TYPE):
+            mp2 = _mp2(self.hf)
+            if frozen_idx:
+                mp2.frozen = frozen_idx
+            e_corr_mp2, mp2_t2 = mp2.kernel()
+            self.e_mp2 = self.e_hf + e_corr_mp2
+        else:
+            self.e_mp2 = None
+            mp2_t2 = None
+        # ccsd
+        if init_method == 'ccsd' and not isinstance(self.hf, ROHF_TYPE):
+            ccsd = _ccsd.CCSD(self.hf)
+            if frozen_idx:
+                ccsd.frozen = frozen_idx
+            e_corr_ccsd, ccsd_t1, ccsd_t2 = ccsd.kernel()
+            self.e_ccsd = self.e_hf + e_corr_ccsd
+        else:
+            self.e_ccsd = None
+            ccsd_t1 = ccsd_t2 = None
 
-                # cloud_res is a mapping: method -> result dict
-                hf_info = _res.get("hf", {}) if isinstance(_res, dict) else {}
+        # fci（口径：电子能 + e_core，与 kernel/energy 返回一致）
+        if run_fci:
+            fci = CASCI(self.hf, self.active_space[1], self.active_space[0])
+            mo = fci.sort_mo(active_orbital_indices, base=0)
+            res = fci.kernel(mo)
 
-                # Reconstruct HF from chkfile if provided; else set basic fields
-                chk_b64 = hf_info.get("chkfile_b64")
-                if chk_b64:
-                    data = base64.b64decode(chk_b64.encode("ascii"))
-                    with tempfile.NamedTemporaryFile(prefix="hf_", suffix=".chk") as tf:
-                        tf.write(data)
-                        chk_path = tf.name
-                        # restore SCF data
-                        self.hf.__dict__.update(pyscf_lib.chkfile.load(chk_path, 'scf'))
-                        tf.close()
-   
-
-                self.e_hf = hf_info.get('e_tot',0.0)
-                self.hf._eri = self.mol.intor("int2e", aosym="s8")
-                # In cloud mode, skip local HF run
-                mo_coeff = np.asarray(hf_info.get("mo_coeff"))
-                # fci method
-                if run_fci:
-                    fci_info = _res.get("fci", {}) if isinstance(_res, dict) else {}
-                    self.e_fci = fci_info.get('e_fci',0.0)
-                    self.civector_fci = np.asarray(fci_info.get('civector_fci',None))
-                else:
-                    self.e_fci = None
-                    self.civector_fci = None
-                # ccsd method
-                if init_method == 'ccsd':
-                    ccsd_info = _res.get("ccsd", {}) if isinstance(_res, dict) else {}
-                    self.e_ccsd = ccsd_info.get('e_ccsd',0.0)
-                    self.ccsd_t1 = np.asarray(ccsd_info.get('ccsd_t1',None))
-                    self.ccsd_t2 = np.asarray(ccsd_info.get('ccsd_t2',None))    
-                else:
-                    self.e_ccsd = None
-                    self.ccsd_t1 = None
-                    self.ccsd_t2 = None
-                # mp2 method
-                if init_method == 'mp2':
-                    mp2_info = _res.get("mp2", {}) if isinstance(_res, dict) else {}
-                    self.e_mp2 = mp2_info.get('e_mp2',0.0)
-                    self.mp2_t2 = np.asarray(mp2_info.get('mp2_t2',None))
-                    mp2_t2 = np.asarray(mp2_info.get('mp2_t2',None))
-                else:
-                    self.e_mp2 = None
-                    self.mp2_t2 = None
-
-
-        
+            #energey here include the e_core
+            self.e_fci = res[0]
+            self.civector_fci = res[2].ravel()
+        else:
+            self.e_fci = None
+            self.civector_fci = None
 
         # MP2 and CCSD rely on canonical HF orbitals but FCI doesn't
         # so set custom mo_coeff after MP2 and CCSD and before FCI
@@ -421,8 +339,6 @@ class UCC:
         n_elec: Union[int, Tuple[int, int]],
         e_core: float = 0,
         ovlp: np.ndarray = None,
-        classical_provider: str = 'local',
-        classical_device: str = 'auto',
         **kwargs
     ) -> "UCC":
         if isinstance(n_elec, tuple):
@@ -435,7 +351,7 @@ class UCC:
 
         m = _Molecule(int1e, int2e, n_elec, spin, e_core, ovlp)
 
-        return cls(m, classical_provider=classical_provider, classical_device=classical_device, **kwargs)
+        return cls(m, **kwargs)
 
     # ---- Helpers mirrored from static for compatibility ----
     def _check_params_argument(self, params: Sequence[float] | None, *, strict: bool = False):

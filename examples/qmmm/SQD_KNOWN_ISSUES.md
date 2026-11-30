@@ -48,8 +48,8 @@ r = run_sqd_fermion(h1, h2, counts, samples_per_batch=8, norb=4,
 - **既有代码**：提交 `f875fcd`（"Add LUCJ SQD workflow"），不是本次
   MD 集成分支引入的改动。
 - **受影响**：一切经 `run_sqd_fermion` counts → 串 的采样路径
-  （含 `examples/h2o_sqd.py` 链路、`lucj_sampler` 首帧采样、
-  `MD_INTEGRATION_RESEARCH.md` 中依赖采样确定子空间的结论需复核）。
+  （含 `examples/chemistry/h2o_sqd.py` 链路、`lucj_sampler` 首帧采样、
+  `docs/archive/md_integration_research.md` 中依赖采样确定子空间的结论需复核）。
 - **不受影响**：显式 `ci_strs` 直传 `solve_sci` 的冻结路径
   （`sqd/pyscf_solver.py` + `qc_scanner` 的显式串用法），
   `tests_applications_chem/test_sqd_pyscf_solver.py` 用例 1-4 仍全绿。
@@ -98,8 +98,8 @@ MSB 约定、回归面更小。
 - `sqd/__init__.py`：导出该函数
 - `sqd/recovery.py`：`_correct_partition` 全零权重均匀回退修复
 - `lucj/circuit_builder.py`：`parameter_shapes` 传 `with_final_orbital_rotation`
-- `examples/h2o_sqd.py`：采样后反转半区 + `REPO_ROOT` 层级修正
-- 新增 `tests_applications_chem/test_lucj_sqd_closed_shell.py`、`LUCJ_SQD.md`（字节精确）
+- `examples/chemistry/h2o_sqd.py`：采样后反转半区 + `REPO_ROOT` 层级修正
+- 新增 `tests_applications_chem/test_lucj_sqd_closed_shell.py`、`docs/source/quantum_chemistry/lucj_sqd.md`（字节精确）
 
 ### 本分支额外接入（main 上不存在的集成路径）
 
@@ -111,7 +111,7 @@ MSB 约定、回归面更小。
 
 - 探针：`lucj_sampler` 首帧返回 `"00110011"`，冻结串 `[3],[3]`，能量 − 全 CAS =
   `+7.44e-3` Ha（匹配本备忘期望值）
-- `examples/h2o_sqd.py --no-optimize`：SQD −76.0645 ≈ FCI −76.0685（差 0.004 Ha，非 +3 Ha）
+- `examples/chemistry/h2o_sqd.py --no-optimize`：SQD −76.0645 ≈ FCI −76.0685（差 0.004 Ha，非 +3 Ha）
 - `tests_applications_chem` 全量 **53 passed**
 
 ---

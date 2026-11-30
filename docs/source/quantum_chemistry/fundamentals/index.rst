@@ -269,8 +269,7 @@ Ansatz Circuit Design
    # Create HEA algorithm instance
    hea = HEA(
        molecule=h2o,
-       layers=3,
-       runtime="numeric"
+       layers=3
    )
    
    print(f"HEA parameter count: {hea.n_params}")

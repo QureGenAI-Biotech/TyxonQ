@@ -45,13 +45,13 @@ Use quantum chemistry to predict critical pharmaceutical properties:
        """Calculate binding energy: E_bind = E_complex - E_drug - E_target"""
        
        # Calculate energies using VQE-UCCSD
-       uccsd_drug = UCCSD(molecule=drug_mol, init_method="mp2", runtime="numeric")
+       uccsd_drug = UCCSD(molecule=drug_mol, init_method="mp2")
        e_drug = uccsd_drug.kernel()
        
-       uccsd_target = UCCSD(molecule=target_mol, init_method="mp2", runtime="numeric")
+       uccsd_target = UCCSD(molecule=target_mol, init_method="mp2")
        e_target = uccsd_target.kernel()
        
-       uccsd_complex = UCCSD(molecule=complex_mol, init_method="mp2", runtime="numeric")
+       uccsd_complex = UCCSD(molecule=complex_mol, init_method="mp2")
        e_complex = uccsd_complex.kernel()
        
        # Binding energy (negative = favorable binding)
@@ -132,7 +132,7 @@ Screen large libraries of molecules for desired properties:
                mol = Molecule(atoms=mol_structure, basis="sto-3g")
                
                # Fast screening with HEA
-               hea = HEA(molecule=mol, layers=2, runtime="numeric")
+               hea = HEA(molecule=mol, layers=2)
                energy = hea.kernel()
                
                # Calculate properties
@@ -190,7 +190,7 @@ Find optimal molecular conformations using quantum chemistry:
            
            try:
                mol = Molecule(atoms=atoms_new, basis=basis)
-               hea = HEA(molecule=mol, layers=1, runtime="numeric")
+               hea = HEA(molecule=mol, layers=1)
                energy = hea.kernel()
                return energy
            except:
@@ -247,7 +247,7 @@ Combine machine learning for pre-screening with quantum calculations for validat
        
        for i, (desc, struct) in enumerate(zip(molecule_descriptors[:100], molecule_structures[:100])):
            mol = Molecule(atoms=struct, basis="sto-3g")
-           hea = HEA(molecule=mol, layers=2, runtime="numeric")
+           hea = HEA(molecule=mol, layers=2)
            energy = hea.kernel()
            
            X_train.append(desc)
@@ -274,7 +274,7 @@ Combine machine learning for pre-screening with quantum calculations for validat
        
        for idx in top_indices:
            mol = Molecule(atoms=molecule_structures[idx], basis="6-31g")  # Better basis
-           uccsd = UCCSD(molecule=mol, init_method="mp2", runtime="numeric")
+           uccsd = UCCSD(molecule=mol, init_method="mp2")
            accurate_energy = uccsd.kernel()
            
            validated_results.append({
@@ -311,7 +311,7 @@ Active Learning Loop
            # Step 2: Evaluate with quantum chemistry
            for mol_struct in candidates:
                mol = Molecule(atoms=mol_struct, basis="sto-3g")
-               hea = HEA(molecule=mol, layers=2, runtime="numeric")
+               hea = HEA(molecule=mol, layers=2)
                energy = hea.kernel()
                
                training_data.append({
@@ -349,7 +349,7 @@ Lead Optimization
            
            # Calculate quantum properties
            mol = Molecule(atoms=modified_structure, basis="6-31g")
-           hea = HEA(molecule=mol, layers=2, runtime="numeric")
+           hea = HEA(molecule=mol, layers=2)
            energy = hea.kernel()
            gap = mol.homo_lumo_gap
            
@@ -433,7 +433,7 @@ Computational Efficiency
        candidates_l2 = []
        for mol_struct in candidates_l1:
            mol = Molecule(atoms=mol_struct, basis="6-31g")
-           hea = HEA(molecule=mol, layers=2, runtime="numeric")
+           hea = HEA(molecule=mol, layers=2)
            if hea.kernel() < threshold_2:
                candidates_l2.append(mol_struct)
        
@@ -441,7 +441,7 @@ Computational Efficiency
        final_candidates = []
        for mol_struct in candidates_l2:
            mol = Molecule(atoms=mol_struct, basis="cc-pvdz")
-           uccsd = UCCSD(molecule=mol, init_method="mp2", runtime="numeric")
+           uccsd = UCCSD(molecule=mol, init_method="mp2")
            if uccsd.kernel() < threshold_3:
                final_candidates.append(mol_struct)
        
@@ -502,7 +502,7 @@ Example: Complete AIDD Pipeline
        hea_screened = []
        for lig in prescreened:
            mol = Molecule(atoms=lig, basis="6-31g")
-           hea = HEA(molecule=mol, layers=2, runtime="numeric")
+           hea = HEA(molecule=mol, layers=2)
            energy = hea.kernel()
            if energy < -55.0:
                hea_screened.append((lig, energy))
@@ -513,7 +513,7 @@ Example: Complete AIDD Pipeline
        validated = []
        for lig, _ in hea_screened:
            mol = Molecule(atoms=lig, basis="6-31g")
-           uccsd = UCCSD(molecule=mol, init_method="mp2", runtime="numeric")
+           uccsd = UCCSD(molecule=mol, init_method="mp2")
            accurate_energy = uccsd.kernel()
            gap = mol.homo_lumo_gap * 27.2114
            

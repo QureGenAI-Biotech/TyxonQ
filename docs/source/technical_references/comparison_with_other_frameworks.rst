@@ -299,16 +299,13 @@ TyxonQ Approach
    
    # Device path - hardware-realistic
    energy_device = uccsd.kernel(
-       runtime="device",
        shots=4096,
        provider="ibm",
        device="ibm_quebec"
    )
    
    # Numeric path - exact computation  
-   energy_numeric = uccsd.kernel(
-       runtime="numeric"
-   )
+   energy_numeric = uccsd.kernel(shots=0)
    
    # Validate consistency
    assert abs(energy_device - energy_numeric) < threshold
@@ -370,7 +367,7 @@ TyxonQ Approach
    # Seamless backend switching
    tq.set_backend("numpy")     # Development
    tq.set_backend("pytorch")   # ML integration + autograd
-   tq.set_backend("cupynumeric")  # GPU acceleration
+   tq.set_backend("cupy")  # GPU acceleration
    
    # Same code works across all backends
    nb = tq.get_backend()
@@ -389,7 +386,7 @@ TyxonQ Approach
 - ✅ **Write once, run everywhere**: Same code across backends
 - ✅ **Easy to extend**: Add new backend by implementing protocol
 - ✅ **Native gradients**: PyTorch autograd without wrappers
-- ✅ **Performance**: GPU acceleration via CuPyNumeric
+- ✅ **Performance**: GPU acceleration via CuPy
 
 5. Quantum Chemistry Applications
 ----------------------------------
@@ -458,23 +455,17 @@ TyxonQ Quantum AIDD
    hea = HEA(mol, layers=3)
    
    # Device path - hardware execution
-   e_device = uccsd.kernel(runtime="device", shots=4096)
-   
+   e_device = uccsd.kernel(shots=4096)
+
    # Numeric path - exact computation with autograd
-   e_numeric = uccsd.kernel(runtime="numeric")
+   e_numeric = uccsd.kernel(shots=0)
    
-   # Cloud offloading for heavy classical kernels
-   e_cloud = uccsd.kernel(
-       runtime="device",
-       classical_provider="cloud",
-       classical_device="gpu_node"
-   )
 
 **Advantages**:
 
 - ✅ **Native integration**: Not a separate package
 - ✅ **Dual-path consistency**: Device and numeric paths validated
-- ✅ **Production-ready**: Cloud offloading for scalability
+- ✅ **Production-ready**: Validated device and numeric execution paths
 - ✅ **Drug discovery focus**: AI-driven drug discovery workflows
 
 6. Compilation and Optimization
@@ -650,7 +641,7 @@ Architectural Innovations
    
    - Qiskit: Provider-specific implementations
    - PennyLane: Multiple plugins
-   - TyxonQ: **Unified protocol for NumPy/PyTorch/CuPyNumeric**
+   - TyxonQ: **Unified protocol for NumPy/PyTorch/CuPy**
 
 5. **Counts-First Postprocessing**
    
@@ -716,4 +707,4 @@ By learning from established frameworks (Qiskit, PennyLane) and building upon pr
 
 For detailed implementation examples and migration guides, see the main TyxonQ documentation.
 
-Comparison with Other Frameworks documentation will be added soon.
+For current measured comparisons, see :doc:`performance_leadership`.

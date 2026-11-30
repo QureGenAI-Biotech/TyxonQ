@@ -117,11 +117,11 @@ def device_descriptor(
     id: Optional[str] = None,
     shots: Optional[int] = None,
 ) -> Dict[str, Any]:
-    from .hardware import config as hwcfg
+    from .hardware import session as hwsess
 
     if name is None:
-        prov = provider or hwcfg.get_default_provider()
-        dev = id or hwcfg.get_default_device()
+        prov = provider or hwsess.get_default_provider()
+        dev = id or hwsess.get_default_device()
         if prov == "simulator" and dev is not None and "::" not in str(dev):
             dev = f"{prov}::{dev}"
     else:
@@ -132,7 +132,7 @@ def device_descriptor(
             prov, dev = name.split("::", 1)
             dev = f"{prov}::{dev}"
         else:
-            prov = provider or hwcfg.get_default_provider()
+            prov = provider or hwsess.get_default_provider()
             if name in ("simulator:mps", "simulator_mps", "mps"):
                 dev = f"{prov}::matrix_product_state"
             elif name in ("statevector",):
@@ -232,44 +232,22 @@ def resolve_driver(provider: str, device: str):
         from .simulators import driver as drv
 
         return drv
-    if provider == "tyxonq":
-        from .hardware.tyxonq import driver as drv
+    from ..platforms import get_driver
 
-        return drv
-    if provider == "ibm":
-        from .hardware.ibm import driver as drv
-
-        return drv
-    if provider == "qcos":
-        from .hardware.qcos import driver as drv
-
-        return drv
-    if provider == "quafu":
-        from .hardware.quafu import driver as drv
-
-        return drv
-    if provider == "lqcloud":
-        from .hardware.lqcloud import driver as drv
-
-        return drv
-    if provider == "guodun":
-        from .hardware.guodun import driver as drv
-
-        return drv
-    raise ValueError(f"Unsupported provider: {provider}")
+    return get_driver(provider)
 
 
 def init(*, provider: Optional[str] = None, device: Optional[str] = None, token: Optional[str] = None) -> None:
     """Initialize default provider/device and optionally set token.
 
-    This is a light wrapper around hardware.config helpers.
+    This is a light wrapper around hardware.session helpers.
     """
-    from .hardware import config as hwcfg
+    from .hardware import session as hwsess
 
     if token is not None:
-        hwcfg.set_token(token, provider=provider, device=device)
+        hwsess.set_token(token, provider=provider, device=device)
     if provider is not None or device is not None:
-        hwcfg.set_default(provider=provider, device=device)
+        hwsess.set_default(provider=provider, device=device)
 
 
 _NOISE_ENABLED: bool = False
@@ -322,13 +300,13 @@ def run(
         - task.async_result=False (simulator): get_results() returns final result immediately
         - task.async_result=True (hardware): get_results(wait=True) polls until completion
     """
-    from .hardware import config as hwcfg
+    from .hardware import session as hwsess
 
-    prov = provider or hwcfg.get_default_provider()
-    dev = device or hwcfg.get_default_device()
+    prov = provider or hwsess.get_default_provider()
+    dev = device or hwsess.get_default_device()
     # 显式 token 优先；其他 provider 不能误用 TyxonQ 云的全局密钥。
     explicit_token = opts.pop("token", None)
-    tok = explicit_token or hwcfg.get_token(
+    tok = explicit_token or hwsess.get_token(
         provider=prov,
         device=dev,
         env_fallback=(prov == "tyxonq"),
@@ -464,27 +442,27 @@ def expval(
 
     Routes to specific simulator driver which calls engine.expval.
     """
-    from .hardware import config as hwcfg
+    from .hardware import session as hwsess
 
-    prov = provider or hwcfg.get_default_provider()
-    dev = device or hwcfg.get_default_device()
+    prov = provider or hwsess.get_default_provider()
+    dev = device or hwsess.get_default_device()
     drv = resolve_driver(prov, dev)
     if prov not in ("simulator", "local"):
         raise ValueError("expval is supported only for simulator/local providers")
     if circuit is None or observable is None:
         raise ValueError("expval requires both circuit and observable")
-    return float(drv.expval(dev, hwcfg.get_token(provider=prov, device=dev), circuit=circuit, observable=observable, **opts))
+    return float(drv.expval(dev, hwsess.get_token(provider=prov, device=dev), circuit=circuit, observable=observable, **opts))
 
 
  
 
 
 def list_all_devices(*, provider: Optional[str] = None, token: Optional[str] = None, **kws: Any) -> List[str]:
-    from .hardware import config as hwcfg
+    from .hardware import session as hwsess
 
-    prov = provider or hwcfg.get_default_provider()
-    dev = hwcfg.get_default_device()
-    tok = token or hwcfg.get_token(provider=prov, env_fallback=prov == "tyxonq")
+    prov = provider or hwsess.get_default_provider()
+    dev = hwsess.get_default_device()
+    tok = token or hwsess.get_token(provider=prov, env_fallback=prov == "tyxonq")
 
     # Aggregate simulators and provider-specific hardware list
     sim_list = [

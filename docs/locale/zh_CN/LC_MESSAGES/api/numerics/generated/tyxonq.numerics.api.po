@@ -157,6 +157,6 @@ msgid "'pytorch' (requires torch)"
 msgstr ""
 
 #: 7f157cd2335f4472a45c5690a04e93e6
-msgid "'cupynumeric' (requires cunumeric)"
+msgid "'cupy' (requires cunumeric)"
 msgstr ""
 

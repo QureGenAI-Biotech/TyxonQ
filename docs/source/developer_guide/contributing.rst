@@ -569,8 +569,8 @@ Common Issues
    pip install -e .
    
    # Issue: Tests failing with permission errors
-   # Solution: Check file permissions
-   chmod +x scripts/run_tests.sh
+   # Solution: Re-run through the active virtualenv interpreter
+   python -m pytest
    
    # Issue: Black formatting conflicts
    # Solution: Use exact same version

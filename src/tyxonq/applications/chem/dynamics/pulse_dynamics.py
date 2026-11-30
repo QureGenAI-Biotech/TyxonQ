@@ -77,7 +77,7 @@ def evolve_with_pulses(
             f"收到 {provider!r}。"
         )
     # 真机档：方言翻译归 platforms/lqcloud；提交走 devices 统一入口
-    from tyxonq.compiler.platforms.lqcloud.lqwave_adapter import (
+    from tyxonq.platforms.lqcloud.lqwave_adapter import (
         program_to_waves,
         suggest_block_intervals,
     )

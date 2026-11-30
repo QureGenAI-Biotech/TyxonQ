@@ -1007,6 +1007,8 @@ Related Documentation
 - :doc:`../../api/compiler/pulse_compile_engine` - Pulse compiler API
 - :doc:`../../api/libs/quantum_library/pulse_simulation` - Pulse physical simulation API
 - :doc:`../../../technical_references/whitepaper` - TyxonQ technical whitepaper
+- :doc:`pulse_programming_examples` - Pulse programming examples
+- :doc:`pulse_support_cn` / :doc:`pulse_support_en` / :doc:`pulse_support_jp` - Localized pulse guides
 
 .. note::
 

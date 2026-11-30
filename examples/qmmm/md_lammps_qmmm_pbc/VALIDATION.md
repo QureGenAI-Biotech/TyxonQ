@@ -1,6 +1,6 @@
 # E8-B 嵌入层验证记录（`pyscf.qmmm.pbc` Ewald 嵌入，RB1–RB10）
 
-本文件是 `MD_INTEGRATION_PLAN.md` §6.1 **阶段 B 验证门**的取证归档，与生产
+本文件是 `docs/archive/md_integration_plan.md` §6.1 **阶段 B 验证门**的取证归档，与生产
 教程（本目录 `README.md` + `run.py`）放在一起。阶段 A（区域划分 + 孤立点电荷
 簇嵌入，见 `../md_lammps_qmmm_embedded/`）已交付；阶段 B 把嵌入层换成
 **Ewald 周期求和**，使 QM 区感受到 MM 点电荷的全部周期镜像，适用于周期性
@@ -124,4 +124,4 @@ FD 反作用力（每步 6N 次重算，贵）或实现轨道响应项（post-HF
    承担 MM–MM 周期静电，与 PySCF Ewald（QM–MM 周期）互补不重叠；
    run.py 用解析 Ewald 和（双 κ 互检）独立复核，实跑 1.04e-5 Ha；
    QM 原子电荷置 0 防双计数（RB6）。
-4. 结论持续回写 `MD_INTEGRATION_PLAN.md` §6.1。
+4. 结论持续回写 `docs/archive/md_integration_plan.md` §6.1。

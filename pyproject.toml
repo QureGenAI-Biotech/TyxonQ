@@ -1,6 +1,6 @@
 [project]
 name = "tyxonq"
-version = "1.5.0"
+version = "1.6.0"
 description = "Quantum computing framework with multi-backend support"
 readme = "README.md"
 requires-python = ">=3.10,<3.13"
@@ -80,6 +80,8 @@ dev = [
 guodun = [
     "cqlib==1.3.11",
 ]
+# SpinQit 0.3.0 声明 numpy<2.0.0，与本项目 numpy>=2.0.2 冲突。
+# 不新增会强制降级的 spinq extra；隔离安装候选流程见 docs/source/cloud_services/spinq_provider.md。
 # 分子动力学接口（interfaces/）：ASE 枢纽 + OpenMM 直连。
 # i-PI 与 MDI 为可选专线，需单独安装（`pip install -U ipi` / `pip install 'pymdi>=1.4'`，
 # 见 examples/qmmm/ 下各教程的文件头说明）。
@@ -110,7 +112,7 @@ tyxonq = ["*.txt", "*.md", "*.rst"]
 "tyxonq.numerics.sbd.metal" = ["*.metal"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests_core_module","tests_examples","tests_applications_chem","tests_mol_valid","tests_applications_spin"]
+testpaths = ["tests"]
 python_files = ["test_*.py"]
 addopts = "-v -ra"
 markers = [

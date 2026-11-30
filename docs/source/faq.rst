@@ -40,7 +40,7 @@ What are the dependencies?
 
 - **Qiskit**: For Qiskit compiler backend and transpilation
 - **PyTorch**: For PyTorch numeric backend and GPU acceleration
-- **CuPy/CuPyNumeric**: For GPU-accelerated tensor operations
+- **CuPy/CuPy**: For GPU-accelerated tensor operations
 - **PySCF**: For quantum chemistry calculations
 - **Matplotlib**: For visualization
 
@@ -61,8 +61,8 @@ TyxonQ supports three numeric backends:
    # PyTorch backend (GPU support)
    tq.set_backend("pytorch")  # or "torch", "pt"
    
-   # CuPyNumeric backend (distributed GPU)
-   tq.set_backend("cupynumeric")  # or "gpu"
+   # CuPy backend (distributed GPU)
+   tq.set_backend("cupy")  # or "gpu"
 
 Backends are configured in ``src/tyxonq/config.py``.
 
@@ -246,7 +246,7 @@ How do I run VQE for molecules?
    uccsd = UCCSD(h2)
    
    # Run VQE
-   energy = uccsd.kernel(runtime="numeric")
+   energy = uccsd.kernel(shots=0)
    print(f"Ground state energy: {energy} Ha")
 
 See :doc:`quantum_chemistry/algorithms` for quantum chemistry algorithms.
@@ -326,7 +326,7 @@ What waveforms are supported?
 - ``Cosine(duration, amp, freq, phase)``
 - ``Drag(duration, amp, sigma, beta)``
 
-See ``src/tyxonq/waveforms.py`` and ``docs/pulse_support_en.md`` for details.
+See ``src/tyxonq/waveforms.py`` and ``docs/source/user_guide/pulse/pulse_support_en.md`` for details.
 
 Do I need to disable optimization for pulse circuits?
 ------------------------------------------------------
@@ -402,24 +402,23 @@ How can I speed up simulations?
 
 **Strategies**:
 
-1. **Use GPU backend**: ``tq.set_backend("pytorch")`` or ``"cupynumeric"``
-2. **Reduce shot count**: Use fewer shots for testing
-3. **Optimize circuits**: Use ``optimization_level=3`` in compilation
-4. **MPS backend**: For low-entanglement circuits
+1. Build a Hamiltonian and reuse one state/count result instead of repeated expectation calls.
+2. Reduce shot count during development; validate with device semantics before submission.
+3. Enable compiler measurement grouping, shot scheduling and simplification passes.
+4. Consider MPS for low-entanglement circuits instead of dense statevectors.
+5. Profile the complete workload before changing backends.
 
-See :doc:`technical_references/performance` for optimization techniques.
+See :doc:`technical_references/performance_leadership` for current measured results.
 
-Why is PyTorch backend slower than NumPy?
-------------------------------------------
+When should I choose PyTorch, NumPy, MLX or CuPy?
+-------------------------------------------------
 
-PyTorch has overhead for small circuits. GPU acceleration benefits appear for:
+- **PyTorch**: parameter gradients, autograd and batched numeric workflows.
+- **NumPy**: deterministic small workloads and deployments without ML dependencies.
+- **MLX**: native selected-CI/SQD kernels on Apple Silicon.
+- **CuPy**: compatible dense/array workloads on NVIDIA GPUs.
 
-- Large circuits (>15 qubits)
-- Many shots (>10000)
-- Gradient computation
-- Batched execution
-
-For small circuits, NumPy is usually faster.
+Backend choice depends on workload, precision and batch size; measure before assuming one is faster.
 
 Further Help
 ============

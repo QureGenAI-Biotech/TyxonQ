@@ -21,7 +21,7 @@ TyxonQ (太玄量子) is a production-ready, next-generation quantum programming
 - **Extensible domain layer**: algorithms and chem libs are modular for specialized extensions.
 
 ***Try Real Quantum Computer Right Now！***: [Getting a Key](https://www.tyxonq.com/) to register and obtain your API key. 
-Directly use the TyxonQ cloud task submission API. For details, see the example: [examples/cloud_api_task.py](cloud_api_task.py)
+Directly use the TyxonQ cloud task submission API. For details, see the example: [examples/cloud/cloud_api_task.py](examples/cloud/cloud_api_task.py)
 
 
 ## Quick start
@@ -113,10 +113,9 @@ pip install tyxonq
 uv build && uv pip install dist/tyxonq-*.whl
 
 # For China Mobile QCOS integration (requires Python 3.11)
-# Download the unified WuYue SDK whl from the ecloud console
-# (Programming Framework -> SDK Local Deployment) and install it:
-pip install wuyue-1.0-py3-none-any.whl
-# Then reinstall tyxonq from source
+# Install the official WuYueSDK package (1.2.0 recommended). WuYueSDK pins
+# qiskit==1.4.3, so a dedicated environment is recommended:
+pip install 'wuyue>=1.1,<2'
 ```
 
 ## 🔑 Quantum Hardware Setup
@@ -142,16 +141,22 @@ tq.set_token(API_KEY) # Get from https://www.tyxonq.com
 # Credentials can be set via environment variables:
 # export QCOS_ACCESS_KEY="your_access_key"
 # export QCOS_SECRET_KEY="your_secret_key"
+# Or use WuYueSDK NO_AUTH endpoint mode:
+# export WUYUE_ENDPOINT="https://your-qcos-endpoint"
+# export WUYUE_USER_ID="your_user_id"
+# export WUYUE_CUSTOMER_ID="your_customer_id"
 ```
 
 ### Supported Hardware Providers
 | Provider | Device Type | Access Method |
 |----------|-------------|---------------|
 | **TyxonQ** | `homebrew_s2` | Direct API access |
-| **QCOS** | `WuYue-*` series | China Mobile ecloud plugin |
-| **Quafu** | `Dongling`, `Baihua`, ... | BAQIS Quafu superconducting cloud. Token from https://quafu-sqc.baqis.ac.cn/. See [docs/quafu_provider.md](docs/quafu_provider.md). |
-| **LQCloud** | Account-visible devices | LogicalQubit cloud via the official `lqcloud` SDK. See [docs/lqcloud_provider.md](docs/lqcloud_provider.md). |
-| **Guodun** | `gd_*` series | QuantumCTek cloud via QCIS and `cqlib`. See [docs/guodun_provider.md](docs/guodun_provider.md). |
+| **QCOS** | `WuYue-*` series | China Mobile WuYueSDK (`wuyue.plugin.runner.Runner`) |
+| **Quafu** | `Dongling`, `Baihua`, ... | BAQIS Quafu superconducting cloud. Token from https://quafu-sqc.baqis.ac.cn/. See [docs/source/cloud_services/quafu_provider.md](docs/source/cloud_services/quafu_provider.md). |
+| **LQCloud** | Account-visible devices | LogicalQubit cloud via the official `lqcloud` SDK. See [docs/source/cloud_services/lqcloud_provider.md](docs/source/cloud_services/lqcloud_provider.md). |
+| **Guodun** | `gd_*` series | QuantumCTek cloud via QCIS and `cqlib`. See [docs/source/cloud_services/guodun_provider.md](docs/source/cloud_services/guodun_provider.md). |
+| **SpinQ** | `gemini_vp`, `Triangulum-pro-1`, `SQC-25`, ... | Native IR lowering, topology routing and runtime layout via SpinQit; isolated SDK install required. See [docs/source/cloud_services/spinq_provider.md](docs/source/cloud_services/spinq_provider.md). |
+| **SpinQLab** | NMR experiment devices | Native rectangular-pulse feasibility via SpinQLab Link. See [docs/source/cloud_services/spinqlab_pulse_feasibility.md](docs/source/cloud_services/spinqlab_pulse_feasibility.md). |
 | **Simulators** | `statevector`, `density_matrix`, `mps` | Local execution |
 
 ## AI Agent & MCP Integration
@@ -196,9 +201,10 @@ This document provides:
 
 ### Key features
 - **Chain API**: `Circuit.compile().device(...).postprocessing(...).run()`.
-- **Two-layer compiler (refactored in v1.4)**: a device-agnostic `gate_compiler` core assembles a typed step pipeline — normalize → decompose (matchgate/rotations) → route → optimize → simplify (light‑cone) — while per-hardware `platforms/*` dialects (`tyxonq`/`lqcloud`/`guodun`) delegate to the core, then translate to their native format, so no compilation logic is duplicated per vendor.
+- **Two-layer compiler (refactored in v1.4)**: `compiler/api.py` orchestrates optional common IR passes and mandatory hardware-aware dialect compilation. The device-agnostic `gate_compiler` core assembles normalize → decompose → route → optimize → simplify, while provider packages under `tyxonq.platforms/` (`tyxonq`/`lqcloud`/`guodun`/`spinq`/drivers) supply target capabilities and native lowering without duplicating core algorithms.
   - **Routing**: SABRE layout + SWAP insertion delegated to `qiskit.transpile`, run in a local index space with a reproducible seed and measurement-order preservation; the source IR is never rewritten.
-  - **Clean layering**: `exporters/` = pure zero-dependency QASM2/QASM3 text; `interop/` = IR ↔ Qiskit `QuantumCircuit` and tensor-network MPO; `platforms/` = hardware dialects. Qiskit is now an interop target, not a pseudo hardware platform.
+  - **Clean layering**: `exporters/` = pure zero-dependency QASM2/QASM3 text; `interop/` = IR ↔ Qiskit `QuantumCircuit` and tensor-network MPO; `platforms/<provider>` = cohesive compiler, driver, topology and pulse adaptation. Qiskit is an interop target, not a pseudo hardware platform.
+  - **CompiledProgram and execution**: Dialect compilers return a strong-typed `CompiledProgram` with explicit layout and measurement semantics. `platforms/execution.py` validates, submits, queries and optionally waits without recompiling. See `examples/provider_template` and the custom-platform developer guide.
   - **Fix**: `output="qasm2"` now emits a real OpenQASM 2.0 string instead of silently falling back to IR (benefits `homebrew_s2`/`quafu` submission).
 - **Devices**: statevector/density‑matrix/MPS simulators and hardware drivers (e.g., `tyxonq:homebrew_s2`).
 - **Numerics**: one ArrayBackend for NumPy/PyTorch/CuPy/MLX powering simulators and research kernels.
@@ -209,6 +215,7 @@ This document provides:
   - **Dual-Mode Architecture**: Chain compilation (Gate→Pulse→TQASM) + Direct Hamiltonian evolution
   - **Dual-Format Support**: Native pulse_ir (PyTorch autograd enabled) + TQASM 0.2 (cloud-compatible)
   - **10+ Waveform Types**: DRAG, Gaussian, Hermite, Blackman, with physics-validated implementations
+  - **Waveform IR**: Parameterized definitions live in `core/ir/waveforms.py`; `from tyxonq import waveforms` remains a lightweight public alias
   - **Hardware-Realistic Physics**: Cross-Resonance gates, Virtual-Z optimization, T1/T2 noise models
   - **Complete QASM3+OpenPulse**: Full support for defcal, frame operations, and pulse scheduling
   - **Cloud-Ready**: Seamless local simulation → real QPU deployment with TQASM export
@@ -221,33 +228,32 @@ This document provides:
 
 The `applications/chem/dynamics` layer defines evolution models, circuits and observables independently of any hardware provider. Device selection remains an execution concern, while analytic/numerical references, Pauli grouping and counts postprocessing provide common validation semantics across simulators and QPUs.
 
-The `examples/qd/` workflow now covers the full validation ladder: analytic or exact-diagonalization references, Trotter/kick/time-window convergence, finite-shot uncertainty, compile-only preflight, reviewed pilots and explicitly confirmed hardware batches. Hardware records use versioned manifests, circuit and record hashes, append-only JSONL and safe resume; reports are rebuilt from raw counts.
+The `examples/quantum_dynamics/qd/` workflow now covers the full validation ladder: analytic or exact-diagonalization references, Trotter/kick/time-window convergence, finite-shot uncertainty, compile-only preflight, reviewed pilots and explicitly confirmed hardware batches. Hardware records use versioned manifests, circuit and record hashes, append-only JSONL and safe resume; reports are rebuilt from raw counts.
 
 | Example | Purpose | Current evidence |
 |---------|---------|------------------|
-| [`q8_solid_mvp_benchmarks.py`](examples/qd/q8_solid_mvp_benchmarks.py) | Offline dynamics trustworthiness checks | Analytic references, convergence and finite-shot intervals |
-| [`q9_lqcloud_rabi_benchmark.py`](examples/qd/q9_lqcloud_rabi_benchmark.py) | Single-qubit Rabi hardware–experiment pairing | 101 circuits, 10,100 shots; independent validation did **not** pass ([raw report](data/qd_benchmarks/electron_rabi_figshare_14871087/MQ02_RABI_RAW_REPORT.md)) |
-| [`q10_qz03_floquet_dtc.py`](examples/qd/q10_qz03_floquet_dtc.py) | 20-qubit disordered Floquet Ising dynamics and public-experiment pairing | 8 pilot + 264 batch circuits, 26,400 batch shots; raw RMSE `0.654387` and substantial decay rather than experimental agreement ([raw report](data/qd_benchmarks/floquet_dtc_zenodo_5570676/QZ03_MANY_BODY_DYNAMICS_REPORT.md)) |
+| [`q8_solid_mvp_benchmarks.py`](examples/quantum_dynamics/qd/q8_solid_mvp_benchmarks.py) | Offline dynamics trustworthiness checks | Analytic references, convergence and finite-shot intervals |
+| [`q9_lqcloud_rabi_benchmark.py`](examples/quantum_dynamics/qd/q9_lqcloud_rabi_benchmark.py) | Single-qubit Rabi hardware–experiment pairing | 101 circuits, 10,100 shots; independent validation did **not** pass ([raw report](data/qd_benchmarks/electron_rabi_figshare_14871087/MQ02_RABI_RAW_REPORT.md)) |
+| [`q10_qz03_floquet_dtc.py`](examples/quantum_dynamics/qd/q10_qz03_floquet_dtc.py) | 20-qubit disordered Floquet Ising dynamics and public-experiment pairing | 8 pilot + 264 batch circuits, 26,400 batch shots; raw RMSE `0.654387` and substantial decay rather than experimental agreement ([raw report](data/qd_benchmarks/floquet_dtc_zenodo_5570676/QZ03_MANY_BODY_DYNAMICS_REPORT.md)) |
 
 The Q9/Q10 records are validation case studies on available QPUs, not provider dependencies of the dynamics APIs. Their published raw reports use no error mitigation, readout correction, post-hoc tuning or time-window selection. Public figure data without original counts/seeds supports same-model independent pairing, not circuit-by-circuit replay; the 20-qubit run is not a quantum-advantage demonstration.
 
-### 🚀 Performance Leadership
+### 🚀 Current performance snapshot
 
-TyxonQ delivers **industry-leading performance** in gradient computation and quantum chemistry workflows:
+A representative 2026-11-30 run of `examples/benchmarks/framework_performance_comparison.py`
+(6 qubits, 4 layers, 10 TFIM VQE steps) measured average step time:
 
-| Framework | Time/Step | Method |
-|-----------|-----------|--------|
-| **TyxonQ** (PyTorch + Autograd) | **0.012s** | Automatic differentiation |
-| PennyLane (default.qubit) | 0.0165s | Backpropagation |
-| Qiskit (Estimator) | 0.0673s | Finite differences |
+| Framework / path | Time per step |
+|---|---:|
+| **TyxonQ PyTorch autograd** | **0.0062s** |
+| PennyLane default.qubit | 0.0099s |
+| TyxonQ NumPy `value_and_grad` | 0.0296s |
+| Qiskit Estimator-style path | 0.0473s |
+| TyxonQ shot-based path | 2.2962s |
 
-*Benchmark: LiH molecule VQE (4 qubits, 10 parameters), measured on M2 MacBook Pro*
-
-**Key Performance Advantages**:
-- ✨ **PyTorch Autograd**: Complete automatic differentiation support with gradient chain preservation
-- 🎯 **Multi-Backend Architecture**: Seamless switching between NumPy/PyTorch/CuPy/MLX without code changes
-- 🔬 **Optimized Implementation**: Efficient gradient computation through proper autograd integration
-- 📊 **Production-Ready**: Validated on VQE benchmarks with H₂, LiH, BeH₂ molecules
+These are point-in-time API/workload observations, not universal framework claims or CI thresholds.
+Current numerics and Metal results are in
+[`performance_leadership`](docs/source/technical_references/performance_leadership.rst).
 
 ### 🎛️ Pulse-Level Quantum Control: The Last Mile to Real Hardware
 
@@ -413,7 +419,7 @@ for step in range(100):
 
 **Learn More**:
 - 📖 Complete guide: [PULSE_MODES_GUIDE.md](PULSE_MODES_GUIDE.md)
-- 🎓 Tutorial: [examples/pulse_basic_tutorial.py](examples/pulse_basic_tutorial.py)
+- 🎓 Tutorial: [examples/pulse/pulse_basic_tutorial.py](examples/pulse/pulse_basic_tutorial.py)
 - 🔬 Technical details: [PULSE_PROGRAMMING_SUMMARY.md](PULSE_PROGRAMMING_SUMMARY.md)
 
 ### ✨ Advanced Quantum Features
@@ -620,10 +626,26 @@ The numerical study also rejected or deferred migrations whose whole-workload
 share or precision support was insufficient, including `quantum_info` RDM,
 SKQD rotation, readout, and making Metal SQD RDM the default. Raw samples,
 memory measurements, reproduction commands, and scientific limits are in
-[`docs/NUMERICS_OPTIMIZATION_REPORT.md`](docs/NUMERICS_OPTIMIZATION_REPORT.md).
+[`docs/source/technical_references/numerics_optimization_report.md`](docs/source/technical_references/numerics_optimization_report.md).
 For SBD architecture and benchmarks, see
-[`docs/SQD_GPU_BACKENDS.md`](docs/SQD_GPU_BACKENDS.md) and
-[`docs/SBD_METAL_OPTIMIZATION.md`](docs/SBD_METAL_OPTIMIZATION.md).
+[`docs/source/technical_references/sqd_gpu_backends.md`](docs/source/technical_references/sqd_gpu_backends.md) and
+[`docs/source/technical_references/sbd_metal_optimization.md`](docs/source/technical_references/sbd_metal_optimization.md).
+
+## Tests
+
+Tests use domain entry points: `tests/core`, `tests/platform`, `tests/pulse`,
+and `tests/applications`. The platform directory contains both offline vendor
+tests and explicitly enabled `test_*_real.py` hardware integration. QCOS has
+dedicated offline fake-SDK coverage; Guodun compiler, driver, and pulse suites
+remain separate.
+
+`examples/` is intentionally unchanged and is not part of this test run or
+default pytest discovery; it will be redesigned in a later example-system task.
+
+```bash
+pytest tests/core tests/platform tests/pulse
+pytest tests/applications/chem tests/applications/spin
+```
 
 ## License
 TyxonQ is open source, released under the Apache License, Version 2.0.

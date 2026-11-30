@@ -147,6 +147,6 @@ E9     ``md_mdi_qmmm_embedded.py``          MDI dedicated line (Python driver, t
 See Also
 ========
 
-* ``MD_INTEGRATION_PLAN.md`` in the repository root — full design and acceptance record
+* ``docs/archive/md_integration_plan.md`` in the repository root — full design and acceptance record
 * ``tests_applications_chem/`` — use cases 1–12 (39 tests, all green with ``method="uccsd"``)
 * :doc:`../../quantum_chemistry/index` - Quantum chemistry documentation

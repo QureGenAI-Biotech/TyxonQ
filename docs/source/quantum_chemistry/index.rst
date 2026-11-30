@@ -38,12 +38,12 @@ Quantum Algorithms
 - **k-UpCCGSD**: k-layer Unitary Product Coupled Cluster
 - **PUCCD**: Paired Unitary Coupled Cluster Doubles
 
-Execution Runtimes
-------------------
+Execution Control
+-----------------
 
-- **Device Runtime**: Execute on simulators or real quantum hardware
-- **Numeric Runtime**: Classical tensor network simulation
-- **Hybrid Workflows**: Combine quantum and classical computations
+- **shots=0**: Direct deterministic numerical evaluation
+- **shots>0**: Grouped circuit measurement on simulators or selected hardware
+- **Hybrid Workflows**: Optimize numerically, then evaluate the same parameters with sampling
 
 Quick Start Example
 ===================
@@ -67,7 +67,7 @@ Quick Start Example
    uccsd_energy = uccsd.kernel(method="BFGS")
    
    # Method 2: HEA algorithm
-   hea = HEA(molecule=h2o, layers=2, runtime="numeric")
+   hea = HEA(molecule=h2o, layers=2)
    hea_energy = hea.kernel(method="COBYLA")
    
    print(f"HF energy:    {h2o.hf_energy:.6f} Hartree")
@@ -85,6 +85,7 @@ Documentation Structure
    molecule/index
    runtimes/index
    aidd/index
+   lucj_sqd
 
 Related Resources
 =================

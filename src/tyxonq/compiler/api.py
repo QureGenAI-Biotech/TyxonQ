@@ -1,10 +1,11 @@
 from __future__ import annotations
 
-from typing import Any, Dict, Protocol, TypedDict, TYPE_CHECKING, Optional
+from typing import Any, Dict, Protocol, TypedDict, TYPE_CHECKING, Optional, cast
 
 if TYPE_CHECKING:  # pragma: no cover
-    from tyxonq.core.ir import Circuit
-    from tyxonq.core.ir.pulse import PulseProgram
+    # Structural inputs are intentionally dynamic at this compatibility boundary.
+    Circuit = Any
+    PulseProgram = Any
     from tyxonq.devices import DeviceRule
     from .gate_compiler.specs import DecomposeSpec, RoutingSpec
 
@@ -34,6 +35,18 @@ class CompileStep(Protocol):
     """
 
     def apply(self, circuit: "Circuit", **opts: Any) -> "Circuit": ...
+
+
+def _complete_program(circuit: "Circuit", program: Any) -> CompileResult:
+    """Keep the public dictionary contract at the compiler API boundary."""
+
+    circuit._compiled_program = program
+    circuit._compiled_source = program.native
+    return {
+        "circuit": program.extensions.get("public_circuit", circuit),
+        "compiled_source": program.native,
+        "metadata": dict(program.metadata),
+    }
 
 
 def compile(
@@ -216,24 +229,6 @@ def compile(
             stacklevel=2
         )
 
-    if platform == "tyxonq":
-        from .platforms.tyxonq import TyxonQCompiler
-
-        result = TyxonQCompiler().compile(
-            circuit,
-            basis_gates=basis_gates,
-            decompose=decompose,
-            route=route,
-            optimize=optimize,
-            simplify=simplify,
-            device_rule=device_rule,
-            options=opts,
-        )  # type: ignore[arg-type]
-
-        # 缓存编译源代码到 _source，避免重复编译
-        circuit._compiled_source = result["compiled_source"]
-
-        return result
     if platform == "pulse":
         # Pulse-level compilation (TyxonQ core feature)
         from .pulse_compiler import PulseCompiler
@@ -282,62 +277,103 @@ def compile(
             **compile_opts
         )
         
-        # PulseCompiler 现在返回统一的 CompileResult 结构
-        # 包含 circuit、compiled_source、metadata 三个字段
-        # 返回值已经是正确的 CompileResult 格式
         compiled_source = compiled_circuit.get("compiled_source")
-        # 缓存编译源代码（TQASM/QASM3 等）
-        circuit._compiled_source = compiled_source
-        return compiled_circuit
-    if platform == "guodun":
-        from .platforms.guodun import GuodunCompiler
+        if compiled_source is None:
+            return compiled_circuit
+        from ..platforms.compilation import CompiledProgram
 
-        # decompose/route/device_rule 流向 GuodunCompiler（C 阶段起委托 gate_compiler 核心，
-        # 对齐 lqcloud）。注：guodun 的 QCIS 原生基固定，内部强制 matchgate+rotations 分解；
-        # route 默认 False（暂不接拓扑发现，为后续增量）。physical_qubits 经 options 流入，
-        # 在编译期烘焙进 QCIS 文本（区别于 lqcloud 的运行期 initial_layout）。
-        result = GuodunCompiler().compile(
+        provider = str(circuit._device_opts.get("provider") or "tyxonq")
+        device = str(opts.get("device") or circuit._device_opts.get("device") or "")
+        program = CompiledProgram(
+            native=compiled_source,
+            provider=provider,
+            device=device,
+            kind="pulse",
+            metadata=dict(compiled_circuit.get("metadata") or {}),
+        )
+        return _complete_program(circuit, program)
+
+    # 第二层方言编译由 Registry 解析；公共 GateCompiler 始终保留在编译核心。
+    from dataclasses import replace
+    from ..platforms import canonical_name, get_compiler, get_manifest
+    from ..platforms.compilation import CompiledProgram
+
+    platform = canonical_name(platform)
+    compiler = get_compiler(platform)
+    device = str(opts.pop("device", "") or "")
+    runtime_options = opts.pop("runtime_options", None)
+    manifest = get_manifest(platform)
+
+    if compiler is not None:
+        default_output = getattr(compiler, "default_output", None)
+        if default_output and output in (None, "ir"):
+            output = default_output
+        opts["output"] = output
+        prepare = getattr(compiler, "prepare", None)
+        if callable(prepare):
+            prepared = cast(Dict[str, Any], prepare(
+                circuit,
+                device=device,
+                options=opts,
+                runtime_options=runtime_options,
+                route=route,
+                device_rule=device_rule,
+            ))
+            opts = prepared["options"]
+            route = prepared["route"]
+            device_rule = prepared["device_rule"]
+            output = prepared["output"]
+        program = compiler.compile(
             circuit=circuit,
             decompose=decompose,
             route=route,
             device_rule=device_rule,
             options=opts,
-        )  # type: ignore[arg-type]
-        circuit._compiled_source = result["compiled_source"]
-        return result
-    if platform == "lqcloud":
-        # 一等平台：IR -> lqcloud SDK QuantumCircuit 对象（无 qasm/文本中间层）。
-        # decompose/route/device_rule 流向 LQCloudCompiler（R1 起委托 gate_compiler 核心）。
-        # 注意 physical_qubits 是运行期 backend 参数（映射 SDK initial_layout），随 dev_opts 流向驱动，
-        # 不在编译期消费，故此处 options 不含它。
-        from .platforms.lqcloud import LQCloudCompiler
+        )
+    else:
+        # QCOS/Quafu 等平台复用公共核心输出，不虚构厂商本地算法。
+        core_output = manifest.capabilities.core_output
+        if core_output and output in (None, "ir"):
+            output = core_output
+        opts["output"] = output
+        from .gate_compiler import GateCompiler
 
-        result = LQCloudCompiler().compile(
-            circuit=circuit,
+        result = GateCompiler().compile(
+            circuit,
+            basis_gates=basis_gates,
             decompose=decompose,
             route=route,
+            optimize=optimize,
+            simplify=simplify,
             device_rule=device_rule,
             options=opts,
-        )  # type: ignore[arg-type]
-        circuit._compiled_source = result["compiled_source"]
-        return result
-    # Fallback：委托 gate_compiler 公用核心（TyxonQ 平台）
-    from .platforms.tyxonq import TyxonQCompiler
-    result = TyxonQCompiler().compile(
-        circuit,
-        basis_gates=basis_gates,
-        decompose=decompose,
-        route=route,
-        optimize=optimize,
-        simplify=simplify,
-        device_rule=device_rule,
-        options=opts,
-    )  # type: ignore[arg-type]
+        )
+        metadata = dict(result.get("metadata") or {})
+        metadata["dialect_steps"] = [f"{platform}_core_output"]
+        program = CompiledProgram(
+            native=result["compiled_source"],
+            provider=platform,
+            device=device,
+            device_rule=dict(device_rule or {}),
+            metadata=metadata,
+        )
+    if device and not program.device:
+        program = replace(program, device=device)
+    return _complete_program(circuit, program)
 
-    # 缓存编译源代码到 _source，避免重复编译
-    circuit._compiled_source = result["compiled_source"]
 
-    return result
+def compile_program(circuit: "Circuit", **kwargs: Any) -> Any:
+    """Run the same two-layer compilation and return its strong-typed program."""
+
+    circuit._compiled_program = None
+    target = kwargs.pop("target", None)
+    if target == "pulse":
+        kwargs["platform"] = "pulse"
+    compile(circuit, **kwargs)
+    program = circuit._compiled_program
+    if program is None:
+        raise RuntimeError("compilation did not produce a submittable CompiledProgram")
+    return program
 
 
 def compile_pulse(

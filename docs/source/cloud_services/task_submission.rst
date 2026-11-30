@@ -58,7 +58,7 @@ Use the hardware driver directly for advanced control:
 
 .. code-block:: python
 
-   from tyxonq.devices.hardware.tyxonq.driver import submit_task, get_task_details
+   from tyxonq.platforms.tyxonq.driver import submit_task, get_task_details
    
    # Submit with OpenQASM source
    qasm_source = """
@@ -510,7 +510,7 @@ Common Errors
        if "Submit Task Failed" in str(e):
            print("Submission failed - check device status and circuit")
            # Check device properties
-           from tyxonq.devices.hardware.tyxonq.driver import list_properties
+           from tyxonq.platforms.tyxonq.driver import list_properties
            props = list_properties(device="homebrew_s2", token=YOUR_API_KEY)
            print(f"Device status: {props[0]['status']}")
        else:
@@ -571,7 +571,7 @@ Error Recovery
 .. code-block:: python
 
    from tyxonq.cloud import apis
-   from tyxonq.devices.hardware.tyxonq.driver import list_properties
+   from tyxonq.platforms.tyxonq.driver import list_properties
    import time
    
    def robust_submit(circuit, shots=100):
@@ -626,7 +626,7 @@ Best Practices
 
 .. code-block:: python
 
-   from tyxonq.devices.hardware.tyxonq.driver import list_properties
+   from tyxonq.platforms.tyxonq.driver import list_properties
    from tyxonq.cloud import apis
    
    def validate_circuit(circuit, token=None):

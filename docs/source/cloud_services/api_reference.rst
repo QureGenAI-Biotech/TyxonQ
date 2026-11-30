@@ -154,7 +154,7 @@ List available quantum devices.
 Hardware Driver API
 ===================
 
-tyxonq.devices.hardware.tyxonq.driver
+tyxonq.platforms.tyxonq.driver
 --------------------------------------
 
 Low-level driver for direct TyxonQ Cloud API access.
@@ -192,7 +192,7 @@ Submit task directly to TyxonQ Cloud API.
 
 .. code-block:: python
 
-   from tyxonq.devices.hardware.tyxonq.driver import submit_task
+   from tyxonq.platforms.tyxonq.driver import submit_task
    
    # Submit OpenQASM code
    qasm_source = """
@@ -242,7 +242,7 @@ Retrieve task status and results.
 
 .. code-block:: python
 
-   from tyxonq.devices.hardware.tyxonq.driver import get_task_details
+   from tyxonq.platforms.tyxonq.driver import get_task_details
    
    # Get task status and results
    details = get_task_details(task, token=YOUR_API_KEY)
@@ -280,7 +280,7 @@ List available devices from TyxonQ Cloud API.
 
 .. code-block:: python
 
-   from tyxonq.devices.hardware.tyxonq.driver import list_devices
+   from tyxonq.platforms.tyxonq.driver import list_devices
    
    devices = list_devices(token=YOUR_API_KEY)
    print("Available devices:", devices)
@@ -311,7 +311,7 @@ Get detailed device properties from cloud.
 
 .. code-block:: python
 
-   from tyxonq.devices.hardware.tyxonq.driver import list_properties
+   from tyxonq.platforms.tyxonq.driver import list_properties
    
    props = list_properties(device="homebrew_s2", token=YOUR_API_KEY)
    
@@ -579,4 +579,4 @@ Next Steps
 - 📖 Read :doc:`device_management` for optimization flags and device configuration
 - 📖 Read :doc:`task_submission` for advanced task management workflows
 - 📖 Read :doc:`hardware_access` for **Homebrew_S2 specifications** and **pulse-level programming**
-- 📖 **External docs**: ``docs/tyxonq_cloud_api.md`` and ``docs/pulse_support_en.md``
+- 📖 **External docs**: ``docs/source/cloud_services/tyxonq_cloud_api.md`` and ``docs/source/user_guide/pulse/pulse_support_en.md``

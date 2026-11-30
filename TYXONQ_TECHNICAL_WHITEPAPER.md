@@ -4,7 +4,7 @@
 
 ## Abstract
 
-TyxonQ is a revolutionary modular quantum computing platform that addresses critical challenges in quantum software engineering by introducing novel architectural patterns for hardware-realistic quantum program execution. The framework centers on nine key innovations: (1) **Stable Intermediate Representation (IR)** as a system-wide contract, (2) **Compiler-driven measurement optimization** with explicit grouping and shot scheduling, (3) **Dual-path execution model** with semantic consistency between device and numeric paths, (4) **Counts-first semantics** with unified postprocessing, (5) **Single numeric backend abstraction** enabling seamless ML framework integration, (6) **Production-ready noise simulation** with Kraus operator support for NISQ-era algorithm development, (7) **Industry-leading automatic differentiation** with complete PyTorch autograd support, (8) **Advanced gradient optimization** including Quantum Natural Gradient (QNG) and Trotter-Suzuki time evolution, and (9) **Comprehensive pulse-level quantum control** — the most complete pathway from gate-level algorithms to real quantum hardware execution. In addition, TyxonQ integrates a **cloud-local hybrid classical acceleration path** for quantum chemistry workflows, offloading heavy PySCF kernels (HF/post-HF) to cloud resources while keeping VQE iteration locally controlled via artifact-based HF state transfer. A native selected-CI SBD layer now adds CUDA FP64 and Apple MLX/Metal mixed-precision execution behind a single SQD backend selector, while a profile-guided optimization pass improves complete MPS, EWF DMET and LUCJ workloads without weakening numerical contracts. These innovations collectively solve the fragmentation problem in quantum software ecosystems while delivering **performance leadership**: TyxonQ is **1.38x faster than PennyLane** and **5.61x faster than Qiskit** in gradient computation, maintaining high engineering usability and research productivity.
+TyxonQ is a revolutionary modular quantum computing platform that addresses critical challenges in quantum software engineering by introducing novel architectural patterns for hardware-realistic quantum program execution. The framework centers on nine key innovations: (1) **Stable Intermediate Representation (IR)** as a system-wide contract, (2) **Compiler-driven measurement optimization** with explicit grouping and shot scheduling, (3) **Dual-path execution model** with semantic consistency between device and numeric paths, (4) **Counts-first semantics** with unified postprocessing, (5) **Single numeric backend abstraction** enabling seamless ML framework integration, (6) **Production-ready noise simulation** with Kraus operator support for NISQ-era algorithm development, (7) **Industry-leading automatic differentiation** with complete PyTorch autograd support, (8) **Advanced gradient optimization** including Quantum Natural Gradient (QNG) and Trotter-Suzuki time evolution, and (9) **Comprehensive pulse-level quantum control** — the most complete pathway from gate-level algorithms to real quantum hardware execution. A native selected-CI SBD layer now adds CUDA FP64 and Apple MLX/Metal mixed-precision execution behind a single SQD backend selector, while a profile-guided optimization pass improves complete MPS, EWF DMET and LUCJ workloads without weakening numerical contracts. These innovations collectively solve the fragmentation problem in quantum software ecosystems while delivering **performance leadership**: TyxonQ is **1.38x faster than PennyLane** and **5.61x faster than Qiskit** in gradient computation, maintaining high engineering usability and research productivity.
 
 **Key Contributions:**
 - Novel dual-path execution model that unifies hardware-realistic device execution with exact numeric simulation under consistent semantics
@@ -20,7 +20,6 @@ TyxonQ is a revolutionary modular quantum computing platform that addresses crit
 - **Reproducible quantum-dynamics benchmarking** with device-independent Floquet models, common counts semantics, layered numerical validation, manifest-bound raw records and explicit scientific limits
 - **Industry-leading pulse-level quantum control**: Dual-mode architecture, physics-validated gate decompositions, 10+ waveform types, 3-level system support, complete TQASM+OpenPulse export
 - Production-ready noise simulation with 4 standard noise models (depolarizing, amplitude/phase damping, Pauli channel) and user-friendly API
-- Cloud-local hybrid classical acceleration for PySCF HF/post-HF with GPU-first routing and artifact-based SCF state transfer to local VQE
 - Domain-specialized quantum chemistry stack (Quantum AIDD) providing PySCF-level user experience with hardware readiness
 
 ## 1. Introduction and Research Context
@@ -51,11 +50,10 @@ TyxonQ addresses these challenges through six architectural innovations:
 - Deterministic shot scheduling based on grouping information
 - Unified basis transformation handling at compiler level
 
-**Innovation 3: Dual-Path Execution Model (with Hybrid Classical Offloading)**
+**Innovation 3: Dual-Path Execution Model**
 - Semantic consistency: device and numeric paths use identical Hamiltonian representations and measurement semantics
 - Performance specialization: device path optimizes for real hardware execution, numeric path supports fast iteration and gradient computation
 - Seamless switching via simple API parameter changes
-- Cloud-local hybrid for quantum chemistry: classical HF/post-HF kernels can be offloaded to cloud (GPU-first, CPU fallback) and restored locally via HF chkfile artifacts, preserving local control of VQE optimization.
 
 **Innovation 4: Counts-First Semantics with Unified Postprocessing**
 - Cross-vendor consistency: all device drivers return uniform counts format with expectations computed by postprocessing layer
@@ -180,9 +178,17 @@ class Circuit:
 - **Genericity**: `ops` field has open type, allowing different backends to define their own interpretation methods
 - **Type Safety**: Combines compile-time static checking with runtime dynamic validation
 
+Parameterized waveform definitions are also IR: `core/ir/waveforms.py` sits beside
+`Circuit` and `PulseProgram`. Numerical sampling, autodiff and simulation libraries
+consume these definitions rather than owning them. The package root keeps only a
+module alias for the established public waveform imports.
+
 #### 2.2.2 Two-Layer Compiler Architecture
 
-TyxonQ separates **device-agnostic compilation** from **hardware-dialect translation**. A single `gate_compiler` core collects the state-of-the-art, device-independent passes (decomposition, routing, optimization, simplification); each `platforms/*` adapter (`tyxonq`/`lqcloud`/`guodun`) delegates to that core and then translates the compiled IR into its own native format. Compilation logic therefore lives in exactly one place instead of being reimplemented per vendor.
+`compiler/api.py` is the sole compilation orchestrator. It first applies optional,
+device-independent IR passes, then resolves the provider dialect compiler through
+a lazy internal Registry. The Registry selects implementations but never replaces
+the compilation API, and no `platforms.compile()` path bypasses the core.
 
 ```mermaid
 classDiagram
@@ -190,45 +196,49 @@ classDiagram
         <<protocol>>
         +apply(circuit, opts) Circuit
     }
-    
     class GateCompiler {
-        +name: str = "tyxonq"
         +compile(circuit, decompose, route, optimize, simplify) CompileResult
     }
-    
-    class Routing {
-        +apply(circuit, opts) Circuit
+    class Routing
+    class MatchgateDecompose
+    class LightconeSimplify
+    class CompiledProgram {
+        +native
+        +provider
+        +device
+        +LayoutSpec layout
+        +MeasurementSpec measurements
+        +validate()
     }
-    class MatchgateDecompose {
-        +apply(circuit, opts) Circuit
+    class PlatformExecution {
+        +validate()
+        +submit()
+        +query()
+        +wait_optional()
     }
-    
-    class LQCloudCompiler {
-        +name: str = "lqcloud"
-        +compile(circuit) CompileResult
-    }
-    
-    class GuodunCompiler {
-        +name: str = "guodun"
-        +compile(circuit) CompileResult
-    }
-    class LightconeSimplify {
-        +apply(circuit, opts) Circuit
-    }
-    
+    class LQCloudCompiler
+    class GuodunCompiler
+    class SpinQCompiler
+
     GateCompiler --> CompileStep : assembles typed pipeline
     CompileStep <|-- MatchgateDecompose
     CompileStep <|-- Routing
     CompileStep <|-- LightconeSimplify
-    LQCloudCompiler --> GateCompiler : delegates then translates
-    GuodunCompiler --> GateCompiler : delegates then translates
+    LQCloudCompiler --> GateCompiler : common and hardware-aware passes
+    GuodunCompiler --> GateCompiler : common and hardware-aware passes
+    SpinQCompiler --> GateCompiler : common and hardware-aware passes
+    LQCloudCompiler --> CompiledProgram
+    GuodunCompiler --> CompiledProgram
+    SpinQCompiler --> CompiledProgram
+    CompiledProgram --> PlatformExecution
 ```
 
 **Compiler Innovations:**
-1. **Two-Layer Design (core + dialects)**: A device-agnostic `gate_compiler` core performs decomposition, routing, optimization and simplification; hardware `platforms/*` adapters delegate to it and handle only dialect translation, eliminating per-vendor duplication.
+1. **Two-Layer Design (core + dialects)**: Optional common IR compilation and mandatory hardware-aware dialect compilation are both orchestrated by `compiler/api.py`. Algorithms live once in `GateCompiler`; providers supply topology, strategy parameters, native gate rules and lowering.
 2. **Typed Step Pipeline**: Capabilities are declared as typed specs (`DecomposeSpec`/`RoutingSpec`) that assemble an ordered `CompileStep` sequence (normalize → decompose → route → optimize → simplify), replacing the earlier string-based DSL and its no-op placeholder passes.
-3. **SABRE Routing as a First-Class Step**: Qubit layout and SWAP insertion are delegated to `qiskit.transpile` and executed in a local index space with a reproducible seed; measurement logical order is preserved and the source IR is never rewritten (the physical mapping flows to the device as a runtime `initial_layout`).
+3. **SABRE Routing as a First-Class Step**: Qubit layout and SWAP insertion are delegated to `qiskit.transpile` and executed in a local index space with a reproducible seed; measurement logical order is preserved and the source IR is never rewritten.
 4. **Exporter / Interop Separation**: QASM2/QASM3 are pure zero-dependency text exporters, while conversions to external framework objects (Qiskit `QuantumCircuit`) and formats (tensor-network MPO) live in a shared `interop/` layer — Qiskit is an interoperability target and routing engine, not a pseudo hardware platform.
+5. **Strong-Typed Execution Boundary**: Provider compilers return `CompiledProgram` with explicit embedded/runtime/none layout and measurement metadata. `core_steps` and `dialect_steps` are recorded separately. `platforms/execution.py` validates, submits, queries and optionally waits, but never performs compilation.
 
 #### 2.2.3 Unified Device Abstraction Layer
 
@@ -759,7 +769,7 @@ scan.set_mm_charges(new_mm_coords)   # per-step environment update (MD loop)
 
 **Algorithm and hardware flexibility.** The QM backend is selected by `method=` (`uccsd`/`rouccsd`/`hea`/`sqd`). HEA additionally forwards execution options (`shots`/`provider`/`device`) through `as_pyscf_solver(device_opts=...)` down to `devices.base.run`, so the same QM/MM workflow targets simulators or real quantum hardware (TyxonQ/QCOS/Quafu providers) without code changes.
 
-**Validation.** Twelve use cases (`tests_applications_chem/`, 39 tests) plus nine runnable tutorials (`examples/qmmm/`, E1–E9) were executed end-to-end with UCCSD as the target algorithm; three-process LAMMPS topologies reproduce the reference decomposition to ~1e-5 Ha at step 0.
+**Validation.** Twelve use cases (now grouped under `tests/applications/chem/`, 39 tests at the time of validation) plus nine runnable tutorials (`examples/qmmm/`, E1–E9) were executed end-to-end with UCCSD as the target algorithm; three-process LAMMPS topologies reproduce the reference decomposition to ~1e-5 Ha at step 0.
 
 ### 4.6 Native SBD Selected-CI GPU Acceleration
 
@@ -833,13 +843,13 @@ The application-level criterion is whole SQD wall time, including setup, normal-
 
 All three molecules have a reproduced crossover at 8,281 determinants under this protocol. At 4,356, round one still favors CPU, so the smaller size is explicitly retained as a reversal point. At 23,409, whole-wall reductions are H2O 61.11%/62.60%, NH3 49.54%/54.34%, and CH4 54.11%/55.39%.
 
-All 36 paired molecule/size/round workloads converged and passed residual/RDM acceptance; actual Metal FP32/CPU-RDM and PyTorch CPU FP64 execution plus identical pre/post-PR input fingerprints were verified. The raw archive is `data/sbd_benchmarks/multi_molecule_break_even_pr21_2026-11-22.json` (SHA256 `ff7351fb7de8055fc6deea18c6a8d95626705de65160cebfcdbc43a700fd6302`). These remain single fixed-CAS SQD measurements, not full iterative SQD sampling/recovery benchmarks; CUDA application-level performance awaits NVIDIA measurements. Pre-PR21 numbers and negative experiments remain in `docs/SBD_METAL_OPTIMIZATION.md` and `docs/SBD_REPRODUCIBILITY.md`.
+All 36 paired molecule/size/round workloads converged and passed residual/RDM acceptance; actual Metal FP32/CPU-RDM and PyTorch CPU FP64 execution plus identical pre/post-PR input fingerprints were verified. The raw archive is `data/sbd_benchmarks/multi_molecule_break_even_pr21_2026-11-22.json` (SHA256 `ff7351fb7de8055fc6deea18c6a8d95626705de65160cebfcdbc43a700fd6302`). These remain single fixed-CAS SQD measurements, not full iterative SQD sampling/recovery benchmarks; CUDA application-level performance awaits NVIDIA measurements. Pre-PR21 numbers and negative experiments remain in `docs/source/technical_references/sbd_metal_optimization.md` and `docs/source/technical_references/sbd_reproducibility.md`.
 
 #### 4.6.4 Cross-Vendor Kernels and Multi-Machine Apple GPU Research
 
 Two portability questions require different architectures. For single-source custom kernels across NVIDIA, AMD and Apple, **Mojo/MAX** is currently the closest nvcc-like candidate: its official compatibility matrix covers Apple M1–M5 and NVIDIA/AMD GPUs, and its `DeviceContext` supports Metal/CUDA/HIP with explicit kernel compilation and synchronization. AdaptiveCpp provides an experimental SYCL→LLVM IR→MSL route, while `triton-msl` provides an alpha Triton IR→MSL route. Neither experimental route supports the required production FP64 semantics on Apple, and neither justifies rewriting validated SBD kernels without new golden and performance evidence.
 
-For multiple physical Apple machines, MLX 0.32.4 already documents `mlx.launch`, MPI, Ring and Thunderbolt RDMA/JACCL communication. This makes MLX the natural first candidate for future multi-Mac SBD orchestration, but the current TyxonQ Metal solver remains single-device: determinant partitioning, H@C communication and Davidson global reductions have not been implemented or measured. WebGPU/wgpu is portable across Metal/Vulkan/D3D12 but WGSL lacks FP64; OpenCL is deprecated by Apple, and no official Kokkos Metal backend was found. Official sources and the recommended prototype sequence are recorded in `docs/SBD_METAL_OPTIMIZATION.md` §12.
+For multiple physical Apple machines, MLX 0.32.4 already documents `mlx.launch`, MPI, Ring and Thunderbolt RDMA/JACCL communication. This makes MLX the natural first candidate for future multi-Mac SBD orchestration, but the current TyxonQ Metal solver remains single-device: determinant partitioning, H@C communication and Davidson global reductions have not been implemented or measured. WebGPU/wgpu is portable across Metal/Vulkan/D3D12 but WGSL lacks FP64; OpenCL is deprecated by Apple, and no official Kokkos Metal backend was found. Official sources and the recommended prototype sequence are recorded in `docs/source/technical_references/sbd_metal_optimization.md` §12.
 
 ### 4.7 Profile-Guided Framework-Wide Numerical Acceleration
 
@@ -851,7 +861,7 @@ real workload → end-to-end and stage profile → Amdahl upper bound
 → two independent whole-workload measurements → adopt, retain or reject
 ```
 
-The common benchmark entry is `examples/numerics_acceleration_benchmark.py`. It covers MPS, `quantum_info`, EWF, LUCJ, SKQD and readout at three scales; records cold and steady-state timing, raw samples, phase costs, input metadata, Python peak memory and result checksums; and excludes `tracemalloc` overhead from timing. An optimization is adopted by default only when a representative complete workload improves by at least 5% and the result reproduces in a separate process. Operator-only speedups are insufficient.
+The common benchmark entry is `examples/benchmarks/numerics_acceleration_benchmark.py`. It covers MPS, `quantum_info`, EWF, LUCJ, SKQD and readout at three scales; records cold and steady-state timing, raw samples, phase costs, input metadata, Python peak memory and result checksums; and excludes `tracemalloc` overhead from timing. An optimization is adopted by default only when a representative complete workload improves by at least 5% and the result reproduces in a separate process. Operator-only speedups are insufficient.
 
 #### 4.7.1 Adopted Optimizations
 
@@ -871,7 +881,7 @@ MPS NumPy/PyTorch statevector agreement was approximately `1.97e-17`; EWF energi
 - **Readout**: 16/64/256-dimensional inverse mitigation took 0.085/0.319/5.119 ms; SciPy FP64 `pinv`, host counts and pathological-matrix semantics remain explicit.
 - **Metal SQD RDM default**: the optional opposite-spin Metal 2-RDM is validated, but current whole-CAS data do not justify changing the default from CPU or accelerating the other spin blocks. The CUDA → Metal → CPU priority remains unchanged.
 
-The final affected regression suite completed with **217 passed and 3 skipped** (CuPy not installed and optional ffsim tests). The adopted MPS/EWF/LUCJ figures are local CPU measurements and must not be relabeled as GPU results. CUDA/CuPy performance, full native-memory accounting, arbitrary bond dimensions/molecules, and full iterative SQD remain outside the demonstrated boundary. Raw samples, memory data, exact reproduction commands and paper-safe conclusions are documented in `docs/NUMERICS_OPTIMIZATION_REPORT.md`.
+The final affected regression suite completed with **217 passed and 3 skipped** (CuPy not installed and optional ffsim tests). The adopted MPS/EWF/LUCJ figures are local CPU measurements and must not be relabeled as GPU results. CUDA/CuPy performance, full native-memory accounting, arbitrary bond dimensions/molecules, and full iterative SQD remain outside the demonstrated boundary. Raw samples, memory data, exact reproduction commands and paper-safe conclusions are documented in `docs/source/technical_references/numerics_optimization_report.md`.
 
 ### 3.5 Production-Ready Noise Simulation
 
@@ -1157,9 +1167,9 @@ Comprehensive noise simulation documentation is available:
 
 - **User Guide**: [`docs/NOISE_MODEL_GUIDE.md`](docs/NOISE_MODEL_GUIDE.md) - 600+ line comprehensive guide
 - **Examples**: 
-  - `examples/noisy_circuit_demo.py` - All noise models demonstration
-  - `examples/noisy_circuit_simple_api.py` - API usage examples
-  - `examples/noisy_sampling_comparison.py` - Monte Carlo vs exact simulation
+  - `examples/algorithms/noisy_circuit_demo.py` - All noise models demonstration
+  - `examples/algorithms/noisy_circuit_simple_api.py` - API usage examples
+  - `examples/algorithms/noisy_sampling_comparison.py` - Monte Carlo vs exact simulation
 - **API Reference**: Docstrings in `Circuit.with_noise()` method
 - **Technical Details**: `src/tyxonq/devices/simulators/noise/channels.py`
 
@@ -1547,7 +1557,7 @@ The model helpers contain no provider, device or submission state. Physical layo
 
 #### 4.4.5 Layered Validation and Experiment Provenance
 
-The `examples/qd/` benchmarks treat scientific validation as a sequence of separate gates rather than inferring correctness from a successful device call:
+The `examples/quantum_dynamics/qd/` benchmarks treat scientific validation as a sequence of separate gates rather than inferring correctness from a successful device call:
 
 | Layer | Evidence and acceptance role |
 |-------|------------------------------|
@@ -1566,8 +1576,8 @@ Two available QPUs were used to exercise this provider-neutral workflow. They ar
 
 | Case | Raw observation | Interpretation boundary |
 |------|-----------------|-------------------------|
-| Single-qubit Rabi pairing (`examples/qd/q9_lqcloud_rabi_benchmark.py`) | 101 circuits and 10,100 shots; hardware–independent-experiment RMSE `0.113036`, calibrated-classical–experiment RMSE `0.097581`; preregistered `0.075` validation gate failed | The classical reference was fitted on a separate experimental repetition, and single-qubit Rabi dynamics is classically trivial. This is not a general quantum-versus-classical capability ranking |
-| 20-qubit Floquet Ising pairing (`examples/qd/q10_qz03_floquet_dtc.py`) | 8 pilot circuits plus 264 batch circuits/26,400 shots over 24 independent disorder seeds and cycles 0–10; raw hardware–experiment RMSE `0.6543865137` | Odd/even sign structure remains, but amplitude decays strongly: cycle 10 is `0.080208` on hardware versus `0.609263` in the public curve. Experimental agreement is not claimed |
+| Single-qubit Rabi pairing (`examples/quantum_dynamics/qd/q9_lqcloud_rabi_benchmark.py`) | 101 circuits and 10,100 shots; hardware–independent-experiment RMSE `0.113036`, calibrated-classical–experiment RMSE `0.097581`; preregistered `0.075` validation gate failed | The classical reference was fitted on a separate experimental repetition, and single-qubit Rabi dynamics is classically trivial. This is not a general quantum-versus-classical capability ranking |
+| 20-qubit Floquet Ising pairing (`examples/quantum_dynamics/qd/q10_qz03_floquet_dtc.py`) | 8 pilot circuits plus 264 batch circuits/26,400 shots over 24 independent disorder seeds and cycles 0–10; raw hardware–experiment RMSE `0.6543865137` | Odd/even sign structure remains, but amplitude decays strongly: cycle 10 is `0.080208` on hardware versus `0.609263` in the public curve. Experimental agreement is not claimed |
 
 The public Rabi and Floquet records have documented licenses and source hashes. In particular, the Floquet archive provides a processed Fig. 3a curve rather than original experimental counts, disorder seeds or per-instance circuits; Q10 is therefore a same-model, same-observable independent pairing, not a circuit-by-circuit replay. Neither case used error mitigation, readout correction, post-hoc tuning or window selection. The 20-qubit one-dimensional Floquet run is not a quantum-advantage demonstration and cannot establish or refute a discrete-time-crystal phase; the 20-qubit same-disorder classical reference and the prospective 35-qubit two-dimensional extension have not been run. Full raw evidence is preserved in the [Rabi report](data/qd_benchmarks/electron_rabi_figshare_14871087/MQ02_RABI_RAW_REPORT.md) and [many-body dynamics report](data/qd_benchmarks/floquet_dtc_zenodo_5570676/QZ03_MANY_BODY_DYNAMICS_REPORT.md).
 
@@ -2219,27 +2229,27 @@ Comprehensive pulse programming documentation:
 - [`PULSE_PROGRAMMING_SUMMARY.md`](PULSE_PROGRAMMING_SUMMARY.md) - 412-line technical summary with QuTiP-qip validation
 
 **Examples** (66 total, 8 pulse-specific):
-- `examples/pulse_basic_tutorial.py` - Beginner's guide (407 lines, 5 demos)
-- `examples/pulse_gate_calibration.py` - Custom calibrations and Virtual-Z
-- `examples/pulse_waveforms.py` - All 10+ waveform types demonstrated
-- `examples/pulse_three_level.py` - 3-level system simulation
-- `examples/pulse_cloud_submission_e2e.py` - End-to-end cloud workflow
-- `examples/pulse_compilation_modes.py` - Mode A vs Mode B comparison
-- `examples/pulse_optimization_advanced.py` - PyTorch autograd optimization
-- `examples/pure_pulse_programming.py` - Direct Hamiltonian mode
+- `examples/pulse/pulse_basic_tutorial.py` - Beginner's guide (407 lines, 5 demos)
+- `examples/pulse/pulse_gate_calibration.py` - Custom calibrations and Virtual-Z
+- `examples/pulse/pulse_waveforms.py` - All 10+ waveform types demonstrated
+- `examples/pulse/pulse_three_level.py` - 3-level system simulation
+- `examples/pulse/pulse_cloud_submission_e2e.py` - End-to-end cloud workflow
+- `examples/pulse/pulse_compilation_modes.py` - Mode A vs Mode B comparison
+- `examples/pulse/pulse_optimization_advanced.py` - PyTorch autograd optimization
+- `examples/pulse/pure_pulse_programming.py` - Direct Hamiltonian mode
 
-**Tests** (43 test files, 8 pulse-related):
-- `tests_core_module/test_pulse_compiler.py` - Gate→pulse compiler (16 tests)
-- `tests_core_module/test_pulse_simulation.py` - Physics simulation (18 tests)
-- `tests_core_module/test_pulse_ir.py` - IR structure validation
-- `tests_core_module/test_pulse_autograd.py` - PyTorch gradient tests
-- `tests_core_module/test_pulse_complete_chain.py` - End-to-end workflow
-- `tests_core_module/test_pulse_e2e_bell_state.py` - Bell state validation
-- `tests_core_module/test_pulse_inline_three_level.py` - 3-level leakage tests (7 tests)
-- `tests_core_module/test_pulse_inline_tqasm_three_level.py` - TQASM export tests
+**Tests** (69 test files in `tests/`; 8 pulse-domain files):
+- `tests/pulse/test_pulse_compiler.py` - Gate→pulse compiler and smart mode inference
+- `tests/pulse/test_simulation.py` - Physics simulation and PyTorch autograd
+- `tests/pulse/test_waveforms.py` - Waveform IR, public imports and serialization
+- `tests/pulse/test_complete_chain.py` - End-to-end workflow
+- `tests/pulse/test_pulse_e2e_bell_state.py` - Bell state validation
+- `tests/pulse/test_three_level.py` - Three-level leakage and inline TQASM integration
+- `tests/pulse/test_tqasm.py` - TQASM export and defcal validation
+- `tests/pulse/test_lqwave.py` - Offline LQCloud waveform adaptation
 
 **API References**:
-- `src/tyxonq/waveforms.py` - Waveform library (10+ types)
+- `src/tyxonq/core/ir/waveforms.py` - Waveform IR library (10+ types)
 - `src/tyxonq/core/ir/pulse.py` - Pulse IR definition
 - `src/tyxonq/compiler/pulse_compile_engine/` - Pulse compiler implementation
 - `src/tyxonq/libs/quantum_library/pulse_simulation.py` - Physics simulation engine
@@ -2315,15 +2325,6 @@ The Quantum AIDD application stack demonstrates how domain-specific optimization
 Looking forward, TyxonQ's modular architecture and clear separation of concerns position it well for the evolving quantum computing landscape. As hardware capabilities expand and new algorithms emerge, the framework's pluggable design ensures that innovations can be rapidly integrated without disrupting existing workflows. The recent additions of comprehensive noise simulation, complete autograd support, and advanced gradient optimization exemplify this design philosophy — major feature additions that required zero changes to the core IR or compiler architecture.
 
 The framework's emphasis on **reproducibility, portability, performance, and hardware realism** makes it particularly valuable for the quantum computing community as it transitions from experimental research to practical applications in drug discovery and pharmaceutical research. TyxonQ's contributions to measurement optimization, execution model design, automatic differentiation, noise simulation, and cross-platform compatibility establish new standards for quantum software engineering that will benefit the entire ecosystem.
-
-In addition, the cloud-local hybrid classical acceleration introduced for quantum chemistry strengthens these conclusions by providing practical, engineering-level advantages without disturbing the core programming model:
-
-- **Selective offloading, full local control**: Only heavy PySCF kernels (HF/post-HF) are offloaded; the VQE loop remains local for debuggability and research agility.
-- **Artifact-based reproducibility**: HF `chkfile` artifacts (base64) enable exact SCF-state restoration locally, avoiding redundant recomputation (integrals/RDM) and ensuring reproducible pipelines.
-- **GPU-first with graceful fallback**: A unified client and lightweight server route to GPU when available and fall back to CPU otherwise, delivering performance portability with a single API.
-- **Stable, language-agnostic interface**: Plain-JSON requests and responses, with numeric arrays serialized to lists and artifacts encoded as strings, simplify integration and long-term maintenance.
-- **Consistency and validation**: Unified total-energy conventions and golden tests ensure local/cloud equivalence, aligning with TyxonQ's dual-path semantic consistency.
-- **Minimal user friction**: Users only set `classical_provider`/`classical_device`, and can pass PySCF-style molecule parameters directly; default behavior remains local.
 
 **Impact Summary**:
 - ✅ **Complete autograd support** enabling hybrid quantum-classical training
@@ -2842,27 +2843,27 @@ Comprehensive pulse programming documentation:
 - [`PULSE_PROGRAMMING_SUMMARY.md`](PULSE_PROGRAMMING_SUMMARY.md) - 412-line technical summary with QuTiP-qip validation
 
 **Examples** (66 total, 8 pulse-specific):
-- `examples/pulse_basic_tutorial.py` - Beginner's guide (407 lines, 5 demos)
-- `examples/pulse_gate_calibration.py` - Custom calibrations and Virtual-Z
-- `examples/pulse_waveforms.py` - All 10+ waveform types demonstrated
-- `examples/pulse_three_level.py` - 3-level system simulation
-- `examples/pulse_cloud_submission_e2e.py` - End-to-end cloud workflow
-- `examples/pulse_compilation_modes.py` - Mode A vs Mode B comparison
-- `examples/pulse_optimization_advanced.py` - PyTorch autograd optimization
-- `examples/pure_pulse_programming.py` - Direct Hamiltonian mode
+- `examples/pulse/pulse_basic_tutorial.py` - Beginner's guide (407 lines, 5 demos)
+- `examples/pulse/pulse_gate_calibration.py` - Custom calibrations and Virtual-Z
+- `examples/pulse/pulse_waveforms.py` - All 10+ waveform types demonstrated
+- `examples/pulse/pulse_three_level.py` - 3-level system simulation
+- `examples/pulse/pulse_cloud_submission_e2e.py` - End-to-end cloud workflow
+- `examples/pulse/pulse_compilation_modes.py` - Mode A vs Mode B comparison
+- `examples/pulse/pulse_optimization_advanced.py` - PyTorch autograd optimization
+- `examples/pulse/pure_pulse_programming.py` - Direct Hamiltonian mode
 
-**Tests** (43 test files, 8 pulse-related):
-- `tests_core_module/test_pulse_compiler.py` - Gate→pulse compiler (16 tests)
-- `tests_core_module/test_pulse_simulation.py` - Physics simulation (18 tests)
-- `tests_core_module/test_pulse_ir.py` - IR structure validation
-- `tests_core_module/test_pulse_autograd.py` - PyTorch gradient tests
-- `tests_core_module/test_pulse_complete_chain.py` - End-to-end workflow
-- `tests_core_module/test_pulse_e2e_bell_state.py` - Bell state validation
-- `tests_core_module/test_pulse_inline_three_level.py` - 3-level leakage tests (7 tests)
-- `tests_core_module/test_pulse_inline_tqasm_three_level.py` - TQASM export tests
+**Tests** (69 test files in `tests/`; 8 pulse-domain files):
+- `tests/pulse/test_pulse_compiler.py` - Gate→pulse compiler and smart mode inference
+- `tests/pulse/test_simulation.py` - Physics simulation and PyTorch autograd
+- `tests/pulse/test_waveforms.py` - Waveform IR, public imports and serialization
+- `tests/pulse/test_complete_chain.py` - End-to-end workflow
+- `tests/pulse/test_pulse_e2e_bell_state.py` - Bell state validation
+- `tests/pulse/test_three_level.py` - Three-level leakage and inline TQASM integration
+- `tests/pulse/test_tqasm.py` - TQASM export and defcal validation
+- `tests/pulse/test_lqwave.py` - Offline LQCloud waveform adaptation
 
 **API References**:
-- `src/tyxonq/waveforms.py` - Waveform library (10+ types)
+- `src/tyxonq/core/ir/waveforms.py` - Waveform IR library (10+ types)
 - `src/tyxonq/core/ir/pulse.py` - Pulse IR definition
 - `src/tyxonq/compiler/pulse_compile_engine/` - Pulse compiler implementation
 - `src/tyxonq/libs/quantum_library/pulse_simulation.py` - Physics simulation engine
@@ -2938,15 +2939,6 @@ The Quantum AIDD application stack demonstrates how domain-specific optimization
 Looking forward, TyxonQ's modular architecture and clear separation of concerns position it well for the evolving quantum computing landscape. As hardware capabilities expand and new algorithms emerge, the framework's pluggable design ensures that innovations can be rapidly integrated without disrupting existing workflows. The recent additions of comprehensive noise simulation, complete autograd support, and advanced gradient optimization exemplify this design philosophy — major feature additions that required zero changes to the core IR or compiler architecture.
 
 The framework's emphasis on **reproducibility, portability, performance, and hardware realism** makes it particularly valuable for the quantum computing community as it transitions from experimental research to practical applications in drug discovery and pharmaceutical research. TyxonQ's contributions to measurement optimization, execution model design, automatic differentiation, noise simulation, and cross-platform compatibility establish new standards for quantum software engineering that will benefit the entire ecosystem.
-
-In addition, the cloud-local hybrid classical acceleration introduced for quantum chemistry strengthens these conclusions by providing practical, engineering-level advantages without disturbing the core programming model:
-
-- **Selective offloading, full local control**: Only heavy PySCF kernels (HF/post-HF) are offloaded; the VQE loop remains local for debuggability and research agility.
-- **Artifact-based reproducibility**: HF `chkfile` artifacts (base64) enable exact SCF-state restoration locally, avoiding redundant recomputation (integrals/RDM) and ensuring reproducible pipelines.
-- **GPU-first with graceful fallback**: A unified client and lightweight server route to GPU when available and fall back to CPU otherwise, delivering performance portability with a single API.
-- **Stable, language-agnostic interface**: Plain-JSON requests and responses, with numeric arrays serialized to lists and artifacts encoded as strings, simplify integration and long-term maintenance.
-- **Consistency and validation**: Unified total-energy conventions and golden tests ensure local/cloud equivalence, aligning with TyxonQ's dual-path semantic consistency.
-- **Minimal user friction**: Users only set `classical_provider`/`classical_device`, and can pass PySCF-style molecule parameters directly; default behavior remains local.
 
 **Impact Summary**:
 - ✅ **Complete autograd support** enabling hybrid quantum-classical training

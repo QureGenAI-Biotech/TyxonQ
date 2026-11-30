@@ -2,12 +2,12 @@
 
 编译器需要设备耦合图才能做布局 / 路由，但耦合图只能运行期向 provider 询问（一次
 网络请求）。本模块把「问一次、存一天」的策略集中在这里，各 provider 只负责实现
-「怎么问」（``fetch_topology`` 分派到 ``compiler.platforms.<provider>.get_topology``）。
+「怎么问」（``fetch_topology`` 委托到 ``tyxonq.platforms`` 的拓扑能力）。
 
 缓存分两级，**两级都遵守 ``max_age_days``**：
   1. **会话内内存缓存**：按 ``(provider, device)`` 命中，同一进程内不重复读盘 / 联网；
      条目仍带 ``fetched_at``，故调用方收紧 TTL 时不会被内存缓存绕过。
-  2. **磁盘持久化缓存**：``devices/hardware/<provider>/.topology_cache.json``（已
+  2. **磁盘持久化缓存**：``devices/hardware/cache/<provider>/.topology_cache.json``（已
      gitignore），结构::
 
          {"<device>": {"num_qubits": 101,
@@ -57,7 +57,7 @@ def _provider_dir(provider: str) -> Path:
     root = os.environ.get(CACHE_DIR_ENV)
     if root:
         return Path(root).expanduser() / str(provider)
-    return Path(__file__).resolve().parent / str(provider)
+    return Path(__file__).resolve().parent / "cache" / str(provider)
 
 
 def cache_path(provider: str) -> Path:
@@ -164,17 +164,17 @@ def _copy_rule(rule: Dict[str, Any]) -> Dict[str, Any]:
 def fetch_topology(
     provider: str, device: str, token: Optional[str] = None, **opts: Any
 ) -> Optional[Dict[str, Any]]:
-    """按 provider 分派拓扑抓取；未实现的 provider 返回 ``None``（表示不路由）。
+    """委托平台拓扑实现；无能力或未注册的平台返回 ``None``（表示不路由）。"""
 
-    目前只有 lqcloud 落地（``compiler.platforms.lqcloud.get_topology``）；guodun /
-    quafu / qcos / tyxonq / ibm 的抓取列为后续增量。
-    """
-    prov = str(provider or "").lower()
-    if prov == "lqcloud":
-        from ...compiler.platforms.lqcloud import get_topology
+    from ...platforms import get_topology
 
-        return get_topology(device, token=token, **opts)
-    return None
+    try:
+        topology_provider = get_topology(str(provider or "").lower())
+    except ValueError:
+        return None
+    if topology_provider is None:
+        return None
+    return topology_provider(device, token=token, **opts)
 
 
 def get_device_rule(
@@ -184,6 +184,7 @@ def get_device_rule(
     *,
     max_age_days: float = DEFAULT_MAX_AGE_DAYS,
     force_refresh: bool = False,
+    **opts: Any,
 ) -> "DeviceRule":
     """取得设备拓扑规则（内存缓存 → 磁盘 TTL 缓存 → 联网抓取）。
 
@@ -224,7 +225,7 @@ def get_device_rule(
     error: Optional[BaseException] = None
     topology: Optional[Dict[str, Any]] = None
     try:
-        topology = fetch_topology(prov, name, token=token)
+        topology = fetch_topology(prov, name, token=token, **opts)
     except Exception as exc:  # 无网络 / 无凭证 / SDK 缺失 / 设备不存在
         error = exc
         logger.warning("%s::%s 拓扑抓取失败：%s", prov, name, exc)

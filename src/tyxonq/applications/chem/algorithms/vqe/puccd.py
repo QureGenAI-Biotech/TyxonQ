@@ -41,8 +41,6 @@ class PUCCD(UCC):
         mo_coeff: np.ndarray | None = None,
         numeric_engine: str | None = None,
         run_fci: bool = False,
-        classical_provider: str = 'local',
-        classical_device: str = 'auto',
         # Optional PySCF-style direct molecule construction
         atom: object | None = None,
         basis: str = "sto-3g",
@@ -57,7 +55,6 @@ class PUCCD(UCC):
             active_orbital_indices=active_orbital_indices, mo_coeff=mo_coeff,
             mode="hcb", numeric_engine=numeric_engine, run_fci=run_fci,
             atom=atom, basis=basis, unit=unit, charge=charge, spin=spin,
-            classical_provider=classical_provider, classical_device=classical_device,
             **kwargs
         )
         self.ex_ops, self.param_ids, self.init_guess = self.get_ex_ops(self.t1, self.t2)

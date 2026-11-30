@@ -2,10 +2,9 @@
 Examples
 ========
 
-.. note::
-   Content under construction.
-
-Code examples organized by category.
+Runnable examples are organized by category under ``examples/``; see
+``examples/README.md`` for the full map. Hardware examples are offline by
+default and require explicit credentials or ``--run-online`` to submit.
 
 .. toctree::
    :maxdepth: 2

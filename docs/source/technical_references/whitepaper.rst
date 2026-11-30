@@ -10,7 +10,7 @@ Overview
 
 This section provides a structured reference to the **TyxonQ Technical Whitepaper**, which details the framework's architectural innovations and design principles.
 
-**Full Whitepaper Location**: ``TYXONQ_TECHNICAL_WHITEPAPER.md`` (project root)
+**Full Whitepaper**: ``TYXONQ_TECHNICAL_WHITEPAPER.md``
 
 Core Architectural Innovations
 ==============================
@@ -92,7 +92,7 @@ TyxonQ introduces five key architectural innovations that address critical chall
 5. Single Numeric Backend Abstraction
 --------------------------------------
 
-**ArrayBackend Protocol**: Unified interface for NumPy/PyTorch/CuPyNumeric
+**ArrayBackend Protocol**: Unified interface for NumPy/PyTorch/CuPy
 
 **Capabilities**:
 
@@ -104,7 +104,7 @@ TyxonQ introduces five key architectural innovations that address critical chall
 
 - Development with NumPy
 - ML integration with PyTorch  
-- GPU acceleration with CuPyNumeric
+- GPU acceleration with CuPy
 
 System Architecture
 ===================
@@ -153,11 +153,11 @@ All quantum chemistry algorithms (HEA, UCC/UCCSD, k-UpCCGSD, pUCCD) expose consi
    from tyxonq.applications.chem import HEA, UCCSD
    
    # Device path - optimized for hardware
-   hea = HEA(n_qubits=4, layers=2, hamiltonian=H, runtime="device")
+   hea = HEA(n_qubits=4, layers=2, hamiltonian=H)
    energy = hea.energy(shots=4096, provider="ibm", device="ibm_quebec")
    
    # Numeric path - exact computation with autograd
-   uccsd = UCCSD(n_qubits=4, hamiltonian=H, runtime="numeric")
+   uccsd = UCCSD(n_qubits=4, hamiltonian=H)
    energy = uccsd.energy()  # Exact, supports gradient
 
 **PySCF Integration**:
@@ -473,4 +473,4 @@ Bibliography
      url = {https://doi.org/10.1088/2058-9565/ab8ebc}
    }
 
-TyxonQ Technical Whitepaper documentation will be added soon.
+Full whitepaper: ``TYXONQ_TECHNICAL_WHITEPAPER.md`` in the repository root.

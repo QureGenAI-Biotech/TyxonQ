@@ -92,14 +92,10 @@ HEA is designed specifically for near-term quantum devices (NISQ era), using a s
 .. code-block:: python
 
    # Create HEA with 3 layers
-   hea = HEA(
-       molecule=molecule,
-       layers=3,
-       runtime="device"
-   )
-   
-   # Run optimization
-   energy = hea.kernel(method="COBYLA")
+   hea = HEA(molecule=molecule, layers=3)
+
+   # Run optimization with circuit sampling
+   energy = hea.kernel(shots=2048)
    print(f"Ground state energy: {energy:.6f} Hartree")
 
 k-UpCCGSD Algorithm
@@ -200,61 +196,24 @@ Algorithm Comparison
      - High
      - Strong correlation, reduced qubits
 
-Execution Runtimes
-==================
+Execution Control
+=================
 
-TyxonQ supports two execution modes for all quantum chemistry algorithms:
-
-Device Runtime
---------------
-
-Executes circuits on real quantum devices or high-fidelity simulators using shot-based measurements.
-
-**Characteristics**:
-
-- Circuit compilation and optimization
-- Shot-based sampling (default: 2048 shots)
-- Noise modeling (when available)
-- Real device execution support
-
-**When to use**:
-
-- Testing algorithms on actual quantum hardware
-- Studying the impact of noise and errors
-- Validating circuit compilation strategies
-
-Numeric Runtime
----------------
-
-Uses exact numerical methods (statevector or tensor network simulation) for fast, noiseless calculations.
-
-**Characteristics**:
-
-- Exact expectation values (no shot noise)
-- Fast gradient computation
-- Efficient for small to medium systems
-- Multiple backends: statevector, tensornetwork
-
-**When to use**:
-
-- Algorithm development and debugging
-- Obtaining baseline results without noise
-- Rapid prototyping and testing
-
-**Example Usage**:
+Concrete HEA/UCC algorithms select execution per call. ``shots=0`` performs
+direct numerical evaluation; positive shots performs grouped circuit
+measurement with ``provider`` and ``device``. There is no VQE runtime layer.
 
 .. code-block:: python
 
-   # Device runtime (with shots)
-   hea_device = HEA(molecule=mol, runtime="device")
-   energy_device = hea_device.kernel(shots=2048, provider="local")
-   
-   # Numeric runtime (exact)
-   hea_numeric = HEA(molecule=mol, runtime="numeric", numeric_engine="statevector")
-   energy_numeric = hea_numeric.kernel()
-   
-   print(f"Device energy: {energy_device:.6f} Hartree")
+   hea = HEA(molecule=mol, numeric_engine="statevector")
+   energy_numeric = hea.kernel(shots=0)
+   energy_sampled = hea.kernel(shots=2048, provider="local")
+
    print(f"Numeric energy: {energy_numeric:.6f} Hartree")
+   print(f"Sampled energy: {energy_sampled:.6f} Hartree")
+
+Hardware providers require positive shots. Circuit-only noise/readout options
+are rejected with ``shots=0`` to prevent ambiguous or accidental execution.
 
 Best Practices
 ==============
@@ -330,8 +289,8 @@ Optimizer Configuration
 
 **Optimizer Recommendations**:
 
-- **L-BFGS-B**: Best for numeric runtime with exact gradients
-- **COBYLA**: Robust for noisy gradients (device runtime)
+- **L-BFGS-B**: Best for shots=0 with exact gradients
+- **COBYLA**: Robust for noisy positive-shot measurements
 - **SLSQP**: Good balance with constraints
 
 Active Space Selection
@@ -374,12 +333,12 @@ Practical Example Workflow
    )
    
    # 2. Quick estimation with HEA (numeric runtime)
-   hea = HEA(molecule=h2o, layers=2, runtime="numeric")
+   hea = HEA(molecule=h2o, layers=2)
    e_hea = hea.kernel()
    print(f"HEA energy: {e_hea:.6f} Hartree")
    
    # 3. High-accuracy calculation with UCCSD
-   uccsd = UCCSD(molecule=h2o, init_method="mp2", runtime="numeric")
+   uccsd = UCCSD(molecule=h2o, init_method="mp2")
    e_uccsd = uccsd.kernel(method="BFGS")
    print(f"UCCSD energy: {e_uccsd:.6f} Hartree")
    
