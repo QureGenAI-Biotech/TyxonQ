@@ -36,7 +36,7 @@ This is the simplest quantum chemistry calculation - finding the ground state en
    mol.build()
 
    # Run UCCSD calculation
-   uccsd = UCCSD(molecule=mol, init_method="mp2")
+   uccsd = UCCSD(mol=mol, init_method="mp2")
    energy = uccsd.kernel()
    
    print(f"Ground state energy: {energy:.8f} Hartree")
@@ -113,7 +113,7 @@ Example 3: Different Ways to Define Molecules
    mol.spin = 0
    mol.build()
 
-   uccsd = UCCSD(molecule=mol)
+   uccsd = UCCSD(mol=mol)
 
 **Method 2: Direct Parameters**
 
@@ -166,7 +166,7 @@ Let's compare UCCSD, HEA, and PUCCD on the same molecule.
    # UCCSD - High accuracy
    print("\n=== UCCSD ===")
    t0 = time.time()
-   uccsd = UCCSD(molecule=mol, init_method="mp2")
+   uccsd = UCCSD(mol=mol, init_method="mp2")
    e_uccsd = uccsd.kernel()
    t_uccsd = time.time() - t0
    print(f"Energy: {e_uccsd:.8f} Hartree")
@@ -186,7 +186,7 @@ Let's compare UCCSD, HEA, and PUCCD on the same molecule.
    # PUCCD - Paired electrons
    print("\n=== PUCCD ===")
    t0 = time.time()
-   puccd = PUCCD(molecule=mol, init_method="mp2")
+   puccd = PUCCD(mol=mol, init_method="mp2")
    e_puccd = puccd.kernel()
    t_puccd = time.time() - t0
    print(f"Energy: {e_puccd:.8f} Hartree")
@@ -468,7 +468,7 @@ Calculate energy at different bond lengths (dissociation curve).
        mol.basis = 'sto-3g'
        mol.build()
        
-       uccsd = UCCSD(molecule=mol, init_method="mp2")
+       uccsd = UCCSD(mol=mol, init_method="mp2")
        e = uccsd.kernel()
        
        energies_uccsd.append(e)
@@ -510,7 +510,7 @@ Calculate dipole moment from RDMs.
    mol.build()
 
    # Run UCCSD
-   uccsd = UCCSD(molecule=mol, active_space=(4, 4))
+   uccsd = UCCSD(mol=mol, active_space=(4, 4))
    energy = uccsd.kernel()
    
    # Get 1-RDM

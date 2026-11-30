@@ -3,7 +3,7 @@
 
 .. automodule:: tyxonq.libs
 
-   
+
 .. rubric:: Modules
 
 .. autosummary::

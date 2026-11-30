@@ -62,11 +62,11 @@ This approximation is justified by:
 
 .. code-block:: python
 
-   from tyxonq.applications.chem import Molecule
+   from pyscf import M as Molecule
    
    # Define molecular geometry (fixed nuclear coordinates)
    h2o = Molecule(
-       atoms=[
+       atom=[
            ["O", [0.0, 0.0, 0.0]],
            ["H", [0.757, 0.586, 0.0]],
            ["H", [-0.757, 0.586, 0.0]]
@@ -117,9 +117,9 @@ In quantum chemistry calculations, molecular orbitals are represented as linear 
 
    # Compare accuracy of different basis sets
    molecules = {
-       "sto-3g": Molecule(atoms=[["H", [0, 0, 0]], ["H", [0, 0, 0.74]]], basis="sto-3g"),
-       "6-31g": Molecule(atoms=[["H", [0, 0, 0]], ["H", [0, 0, 0.74]]], basis="6-31g"),
-       "cc-pvdz": Molecule(atoms=[["H", [0, 0, 0]], ["H", [0, 0, 0.74]]], basis="cc-pvdz")
+       "sto-3g": Molecule(atom=[["H", [0, 0, 0]], ["H", [0, 0, 0.74]]], basis="sto-3g"),
+       "6-31g": Molecule(atom=[["H", [0, 0, 0]], ["H", [0, 0, 0.74]]], basis="6-31g"),
+       "cc-pvdz": Molecule(atom=[["H", [0, 0, 0]], ["H", [0, 0, 0.74]]], basis="cc-pvdz")
    }
    
    for basis, mol in molecules.items():
@@ -376,7 +376,7 @@ Hydrogen Molecule Dissociation
    
    for d in distances:
        h2 = Molecule(
-           atoms=[["H", [0, 0, 0]], ["H", [0, 0, d]]],
+           atom=[["H", [0, 0, 0]], ["H", [0, 0, d]]],
            basis="sto-3g"
        )
        
@@ -407,7 +407,7 @@ Water Molecule Ground State
    from tyxonq.applications.chem import UCCSD
    
    h2o = Molecule(
-       atoms=[
+       atom=[
            ["O", [0.0, 0.0, 0.0]],
            ["H", [0.757, 0.586, 0.0]],
            ["H", [-0.757, 0.586, 0.0]]
@@ -416,7 +416,7 @@ Water Molecule Ground State
    )
    
    # Use UCCSD method
-   uccsd = UCCSD(molecule=h2o, init_method="mp2")
+   uccsd = UCCSD(mol=h2o, init_method="mp2")
    
    print(f"Molecular Information:")
    print(f"  Electrons: {h2o.n_electrons}")

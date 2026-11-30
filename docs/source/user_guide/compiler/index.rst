@@ -2,245 +2,124 @@
 Compiler Pipeline
 ==================
 
-The TyxonQ compiler transforms high-level quantum circuits into low-level representations that can execute on target devices. Through multi-stage optimization and transformation, the compiler ensures circuits run efficiently on various quantum devices.
+The TyxonQ compiler turns a high-level :class:`tyxonq.Circuit` into an IR,
+source string or hardware dialect through one typed entry point. Platform-specific
+lowering lives in ``tyxonq.compiler.platforms``; measurement grouping and shot
+planning are separate libraries/runtime options, not compiler pass names.
 
 .. contents:: Contents
    :depth: 2
    :local:
 
-Overview
-========
+Entry points
+============
 
-The TyxonQ compiler uses a multi-stage pipeline architecture, with each stage responsible for specific optimization and transformation tasks:
-
-- **Decomposition Stage**: Decomposes high-level quantum gates into basic gate sets
-- **Rewriting Stage**: Optimizes circuit structure and measurement strategies
-- **Simplification Stage**: Eliminates redundant operations and reduces circuit complexity
-- **Scheduling Stage**: Manages measurement allocation and shot budgets
-- **Gradient Processing**: Generates parameter shift circuits for gradient optimization
-
-Compiler Architecture
-=====================
-
-Pipeline Framework
-------------------
-
-.. mermaid::
-
-   graph LR
-       A[Source Circuit] --> B[Decomposition Stage]
-       B --> C[Rewriting Stage]
-       C --> D[Simplification Stage]
-       D --> E[Scheduling Stage]
-       E --> F[Gradient Processing]
-       F --> G[Target Code]
-
-Compiler Engines
-----------------
-
-TyxonQ supports multiple compiler engines:
-
-.. list-table:: Compiler Engine Comparison
-   :header-rows: 1
-   :widths: 20 25 30 25
-
-   * - Engine Name
-     - Target Format
-     - Use Cases
-     - Features
-   * - native
-     - TyxonQ IR
-     - Native simulators
-     - Complete optimization pipeline
-   * - qiskit
-     - Qiskit QuantumCircuit
-     - IBM hardware/Qiskit integration
-     - Qiskit ecosystem compatibility
-   * - openqasm
-     - OpenQASM 2.0
-     - Universal quantum hardware
-     - Cross-platform compatibility
-
-Usage Examples
---------------
+- :func:`tyxonq.compiler.api.compile` returns a ``CompileResult`` dictionary.
+- :meth:`tyxonq.Circuit.compile` forwards the same typed arguments and supports
+  chaining. With no explicit arguments it is a no-op.
 
 .. code-block:: python
 
    import tyxonq as tq
-   
+   from tyxonq.compiler.api import compile
+
    circuit = tq.Circuit(2).h(0).cx(0, 1)
-   
-   # Use default compiler (Circuit.compile() 返回 self)
-   compiled = circuit.compile()
-   print(f"Compiled source: {compiled._compiled_source}")
-   
-   # Specify compiler engine
-   compiled = circuit.compile(compile_engine='qiskit')
-   
-   # Set optimization level
-   compiled = circuit.compile(
-       compile_engine='native',
-       options={'optimization_level': 2}
-   )
-   
-   print(f"Original circuit gates: {len(circuit.ops)}")
-   print(f"Compiled gates: {len(compiled.ops)}")
 
-Compilation Stages
-==================
+   result = compile(circuit, platform="tyxonq", output="ir", optimize=2)
+   compiled = result["circuit"]
 
-Decomposition Stage
--------------------
-
-**Purpose**: Decompose high-level quantum gates into basic gate sets supported by the target device.
-
-**Supported Decompositions**
-
-.. code-block:: python
-
-   # RX gate decomposition: RX(θ) = H · RZ(θ) · H
-   circuit = tq.Circuit(1).rx(0, 0.5)
-   compiled = circuit.compile()  # 返回 Circuit 对象
-   decomposed_ir = compiled
-   
-   # RY gate decomposition: RY(θ) = S† · H · RZ(θ) · H · S
-   circuit = tq.Circuit(1).ry(0, 0.5)
-   compiled = circuit.compile()  # 返回 Circuit 对象
-   decomposed_ir = compiled
-   
-   # RZZ gate decomposition: RZZ(θ) = CNOT · RZ(θ) · CNOT
-   circuit = tq.Circuit(2).rzz(0, 1, 0.5)
-   compiled = circuit.compile()  # 返回 Circuit 对象
-   decomposed_ir = compiled
-
-Rewriting Stage
----------------
-
-**Purpose**: Optimize circuit structure and measurement strategies.
-
-**Main Rewriting Rules**
-
-1. **Measurement Optimization**: Automatically group compatible measurements
-2. **Gate Transformation**: Standardize gate representation and apply algebraic identities
-3. **Auto-Measurement Insertion**: Add measurements to circuits lacking them
-4. **Gate Merging and Pruning**: Merge adjacent gates and remove redundant operations
-
-.. code-block:: python
-
-   # Gate merging example
-   circuit = (
+   chained = (
        tq.Circuit(2)
-       .rz(0, 0.1).rz(0, 0.2)  # Mergeable RZ gates
-       .x(1).x(1)              # Canceling X gates
+       .h(0)
+       .cx(0, 1)
+       .compile(platform="tyxonq", optimize=2, simplify=True)
+       .device(provider="simulator", device="statevector", shots=1024)
+       .run()
    )
-   
-   compiled = circuit.compile()
-   print(f"Optimized gate count: {len(compiled.ops)}")
 
-Simplification Stage
---------------------
-
-**Light Cone Simplification**
-
-Light cone simplification removes operations that don't affect measurement results through backward analysis:
-
-.. code-block:: python
-
-   # Circuit with redundant operations
-   circuit = (
-       tq.Circuit(4)
-       .h(0).h(1).h(2).h(3)        # Apply H gates to all qubits
-       .cnot(0, 1).cnot(2, 3)       # Entangling operations
-       .measure_z(0).measure_z(1)   # Only measure first two qubits
-   )
-   
-   # Compilation automatically applies light cone simplification
-   simplified = circuit.compile()
-   
-   print(f"Original circuit gates: {len(circuit.ops)}")
-   print(f"Simplified gates: {len(simplified.ops)}")
-   # Expected to remove operations related to qubits 2, 3
-
-Scheduling Stage
-----------------
-
-**Shot Scheduler**
-
-The shot scheduler manages measurement allocation and execution planning:
-
-.. code-block:: python
-
-   # Circuit with measurement grouping
-   circuit = (
-       tq.Circuit(3)
-       .h(0).cx(0, 1).cx(1, 2)
-       .measure_z(0).measure_z(1).measure_z(2)
-   )
-   
-   # Automatic scheduling during execution
-   result = circuit.run(shots=1000)
-   # result 是 list of unified results
-
-Gradient Processing Stage
--------------------------
-
-**Parameter Shift Rule**
-
-The parameter shift rule computes gradients through finite differences:
-
-.. code-block:: python
-
-   import numpy as np
-   
-   # Parameterized circuit
-   theta = np.array([0.1, 0.2, 0.3])
-   circuit = (
-       tq.Circuit(2)
-       .ry(0, theta[0])
-       .cnot(0, 1)
-       .rz(1, theta[1])
-       .ry(1, theta[2])
-   )
-   
-   # Gradient computation is automatically handled during optimization
-
-Best Practices
+Typed controls
 ==============
 
-Compilation Options
--------------------
+.. list-table:: Common compile arguments
+   :header-rows: 1
+   :widths: 20 35 45
 
-1. **Choose Appropriate Optimization Level**
+   * - Argument
+     - Meaning
+     - Typical use
+   * - ``platform``
+     - Target compiler/platform
+     - ``tyxonq``, ``pulse``, ``lqcloud``, ``guodun``, ``qiskit``
+   * - ``output``
+     - Output representation
+     - ``ir``, ``qasm2``, ``qasm3``, ``qiskit``, platform dialect
+   * - ``basis_gates``
+     - Native gate set
+     - Decomposition target
+   * - ``decompose``
+     - Enable or configure decomposition
+     - ``True``, ``False``, ``DecomposeSpec``
+   * - ``route``
+     - Enable or configure routing
+     - ``True``, ``False``, ``RoutingSpec``
+   * - ``optimize``
+     - Optimization level 0–3
+     - ``0`` for debugging, higher for production
+   * - ``simplify``
+     - Light-cone simplification
+     - Sparse-measurement circuits
+   * - ``device_rule``
+     - Device capabilities
+     - Coupling map and qubit count
+   * - ``options``
+     - Platform-specific options
+     - Dialect-specific parameters
 
-   .. code-block:: python
+Platforms and dialects
+======================
 
-      # Debugging phase: low optimization
-      debug_compiled = circuit.compile(options={'optimization_level': 0})
-      
-      # Production environment: high optimization
-      prod_compiled = circuit.compile(options={'optimization_level': 3})
+Core compilation stays device-agnostic. Hardware-facing code lives under
+``tyxonq.compiler.platforms.<vendor>`` and translates the common compilation
+result into each provider's native dialect. Do not add hardware-specific passes
+to ``gate_compiler`` or ``pulse_compiler``.
 
-2. **Target Device Adaptation**
-
-   .. code-block:: python
-
-      # Optimize for specific device
-      ibm_compiled = circuit.compile(
-          compile_engine='qiskit',
-          target='ibm_cairo'
-      )
-
-Performance Optimization
-------------------------
-
-1. **Compilation Caching**: Reuse compilation results
-2. **Batch Compilation**: Compile multiple similar circuits at once
-3. **Incremental Optimization**: Start debugging from low optimization levels
-
-Related Resources
+Pulse compilation
 =================
 
-- :doc:`/api/compiler/index` - Compiler API Reference
-- :doc:`../devices/index` - Device Execution Guide
-- :doc:`../core/index` - Core Module Introduction
-- :doc:`/examples/optimization_examples` - Optimization Examples
+Select pulse compilation with ``platform="pulse"`` or use
+:func:`tyxonq.compiler.api.compile_pulse`. Pulse output can be ``pulse_ir``,
+``tqasm`` or OpenQASM 3 with ``defcal`` blocks.
+
+Measurement grouping
+====================
+
+Pauli-term grouping is available through
+:mod:`tyxonq.libs.hamiltonian_encoding.hamiltonian_grouping`:
+
+.. code-block:: python
+
+   from tyxonq.libs.hamiltonian_encoding.hamiltonian_grouping import (
+       group_qubit_operator_terms,
+   )
+
+   constant, groups = group_qubit_operator_terms(qop, num_qubits)
+
+Runtime shot counts belong to device execution, for example
+``.device(..., shots=4096).run()``. There is no ``shot_scheduler`` compile pass.
+
+Best practices
+==============
+
+1. Start with ``compile(optimize=0)`` while debugging.
+2. Validate physical qubit mappings before hardware submission.
+3. Use platform dialects only through ``tyxonq.compiler.platforms``.
+4. Profile complete workloads before enabling extra transforms.
+5. Reuse compiled results when the circuit and options are unchanged.
+
+Related resources
+=================
+
+- :doc:`/api/compiler/index` - Compiler API reference
+- :doc:`../devices/index` - Device execution guide
+- :doc:`/api/core/index` - Core API
+- :doc:`/technical_references/performance_leadership` - Current performance snapshot

@@ -1,9 +1,9 @@
-tyxonq.core.ir
+﻿tyxonq.core.ir
 ==============
 
 .. automodule:: tyxonq.core.ir
 
-   
+
 .. rubric:: Modules
 
 .. autosummary::
@@ -12,3 +12,4 @@ tyxonq.core.ir
 
    circuit
    pulse
+   waveforms

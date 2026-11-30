@@ -50,11 +50,12 @@ Quick Start Example
 
 .. code-block:: python
 
-   from tyxonq.applications.chem import Molecule, UCCSD, HEA
+   from pyscf import M as Molecule
+   from tyxonq.applications.chem import UCCSD, HEA
    
    # Define water molecule
    h2o = Molecule(
-       atoms=[
+       atom=[
            ["O", [0.0, 0.0, 0.0]],
            ["H", [0.757, 0.586, 0.0]],
            ["H", [-0.757, 0.586, 0.0]]
@@ -63,7 +64,7 @@ Quick Start Example
    )
    
    # Method 1: UCCSD algorithm
-   uccsd = UCCSD(molecule=h2o, init_method="mp2")
+   uccsd = UCCSD(mol=h2o, init_method="mp2")
    uccsd_energy = uccsd.kernel(method="BFGS")
    
    # Method 2: HEA algorithm

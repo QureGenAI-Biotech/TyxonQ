@@ -94,7 +94,7 @@ TyxonQ's signature chain API makes execution flow explicit:
     # Chain execution: compile → device → run
     result = (
         circuit
-        .compile(passes=["measurement_rewrite", "shot_scheduler"])
+        .compile(optimize=2, simplify=True)
         .device(provider="simulator", device="statevector", shots=1024)
         .run()
     )
@@ -398,7 +398,7 @@ Configuration
     
     # Device defaults
     tq.device(provider="simulator", device="statevector", shots=2048)
-    tq.compile(compile_engine="native")
+    tq.compile(platform="tyxonq")
     
     # Use defaults
     result = tq.Circuit(2).h(0).cx(0, 1).run()

@@ -54,7 +54,7 @@ Method Chaining
        .h(0)
        .cx(0, 1)
        .cx(1, 2)
-       .compile(optimization_level=2)
+       .compile(optimize=2)
        .device(provider="local", device="statevector", shots=0)
        .run()
    )

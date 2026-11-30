@@ -3,7 +3,7 @@ tyxonq.libs.quantum\_library
 
 .. automodule:: tyxonq.libs.quantum_library
 
-   
+
 .. rubric:: Modules
 
 .. autosummary::
@@ -12,3 +12,8 @@ tyxonq.libs.quantum\_library
 
    dynamics
    measurement
+   noise
+   pulse
+   pulse_physics
+   pulse_simulation
+   three_level_system

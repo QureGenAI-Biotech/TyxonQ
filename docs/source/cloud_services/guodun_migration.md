@@ -78,7 +78,7 @@ shots。`gd_sim1` 和 `gd_qc1` 提交前会校验禁用比特、禁用耦合器�
 
 ### `src/tyxonq/compiler/api.py`
 
-注册 `compile_engine="guodun"`，输出格式为 `qcis`。
+注册 `platform="guodun"`，输出格式为 `qcis`。
 
 ### `src/tyxonq/core/ir/circuit.py`
 

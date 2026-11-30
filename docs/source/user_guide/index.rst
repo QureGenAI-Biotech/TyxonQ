@@ -100,7 +100,7 @@ Quantum Algorithm Development
    )
    
    # 2. Compiler: Optimize for target device
-   optimized = circuit.compile(optimization_level=2)
+   optimized = circuit.compile(optimize=2)
    
    # 3. Device: Execute on simulator
    result = optimized.device('statevector').run(shots=1000)

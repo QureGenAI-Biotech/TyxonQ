@@ -361,7 +361,7 @@ API: build_ucc_circuit
 .. code-block:: python
 
    from tyxonq.libs.circuits_library import build_ucc_circuit
-   from tyxonq.applications.chem import Molecule
+   from pyscf import M as Molecule
    import numpy as np
 
    # Define H2 molecule

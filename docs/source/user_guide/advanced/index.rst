@@ -395,7 +395,7 @@ Domain-Specific Applications
 
 .. code-block:: python
 
-   from tyxonq.applications.chem import Molecule
+   from pyscf import M as Molecule
    import tyxonq as tq
    
    class CustomChemistryApp:

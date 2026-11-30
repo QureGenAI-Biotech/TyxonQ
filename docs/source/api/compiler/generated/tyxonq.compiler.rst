@@ -3,7 +3,7 @@
 
 .. automodule:: tyxonq.compiler
 
-   
+
 .. rubric:: Modules
 
 .. autosummary::
@@ -11,4 +11,3 @@
    :recursive:
 
    api
-   stages

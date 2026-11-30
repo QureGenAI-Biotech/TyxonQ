@@ -433,7 +433,7 @@ Let's see how grouping reduces measurements for a realistic VQE problem.
 
 .. code-block:: python
 
-   from tyxonq.applications.chem import Molecule
+   from pyscf import M as Molecule
    from tyxonq.libs.hamiltonian_encoding import group_hamiltonian_pauli_terms
 
    # Create H2 molecule
@@ -658,7 +658,7 @@ This example demonstrates the full workflow from molecule definition to Hamilton
 .. code-block:: python
 
    import tyxonq as tq
-   from tyxonq.applications.chem import Molecule
+   from pyscf import M as Molecule
    from tyxonq.libs.hamiltonian_encoding import (
        fop_to_qop,
        group_hamiltonian_pauli_terms

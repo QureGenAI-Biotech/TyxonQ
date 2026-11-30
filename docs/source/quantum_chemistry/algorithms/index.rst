@@ -66,7 +66,7 @@ UCCSD (Unitary Coupled Cluster Singles and Doubles) is one of the most accurate 
 
    from tyxonq.applications.chem import UCCSD
    
-   uccsd = UCCSD(molecule=molecule, init_method="mp2")
+   uccsd = UCCSD(mol=molecule, init_method="mp2")
    result = uccsd.kernel(method="BFGS")
 
 Hardware Efficient Ansatz (HEA)
@@ -320,11 +320,12 @@ Practical Example Workflow
 
 .. code-block:: python
 
-   from tyxonq.applications.chem import Molecule, UCCSD, HEA
+   from pyscf import M as Molecule
+   from tyxonq.applications.chem import UCCSD, HEA
    
    # 1. Define molecule
    h2o = Molecule(
-       atoms=[
+       atom=[
            ["O", [0.0, 0.0, 0.0]],
            ["H", [0.757, 0.586, 0.0]],
            ["H", [-0.757, 0.586, 0.0]]
@@ -338,7 +339,7 @@ Practical Example Workflow
    print(f"HEA energy: {e_hea:.6f} Hartree")
    
    # 3. High-accuracy calculation with UCCSD
-   uccsd = UCCSD(molecule=h2o, init_method="mp2")
+   uccsd = UCCSD(mol=h2o, init_method="mp2")
    e_uccsd = uccsd.kernel(method="BFGS")
    print(f"UCCSD energy: {e_uccsd:.6f} Hartree")
    

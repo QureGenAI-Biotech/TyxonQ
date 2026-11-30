@@ -251,7 +251,7 @@ Your First Molecule: H₂
    print(f"Total electrons: {mol.nelectron}")
    
    # Step 2: Create quantum chemistry solver
-   uccsd = UCCSD(molecule=mol, init_method="mp2")
+   uccsd = UCCSD(mol=mol, init_method="mp2")
    
    print(f"Qubits needed: {uccsd.n_qubits}")
    print(f"Parameters: {uccsd.n_params}")
@@ -285,9 +285,9 @@ Comparing Different Algorithms
    mol.build()
    
    algorithms = {
-       'UCCSD': lambda: UCCSD(molecule=mol, init_method="mp2"),
+       'UCCSD': lambda: UCCSD(mol=mol, init_method="mp2"),
        'HEA': lambda: HEA(molecule=mol, layers=3),
-       'PUCCD': lambda: PUCCD(molecule=mol, init_method="mp2")
+       'PUCCD': lambda: PUCCD(mol=mol, init_method="mp2")
    }
    
    print("Algorithm Comparison (LiH):")

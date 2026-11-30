@@ -35,11 +35,11 @@ The most straightforward way to define a molecule is by specifying atomic symbol
 
 .. code-block:: python
 
-   from tyxonq.applications.chem import Molecule
+   from pyscf import M as Molecule
    
    # Water molecule (H2O)
    h2o = Molecule(
-       atoms=[
+       atom=[
            ["O", [0.0, 0.0, 0.0]],
            ["H", [0.757, 0.586, 0.0]],
            ["H", [-0.757, 0.586, 0.0]]
@@ -50,7 +50,7 @@ The most straightforward way to define a molecule is by specifying atomic symbol
    
    # Hydrogen molecule (H2)
    h2 = Molecule(
-       atoms=[
+       atom=[
            ["H", [0.0, 0.0, 0.0]],
            ["H", [0.0, 0.0, 0.74]]
        ],
@@ -97,7 +97,7 @@ With Charge and Spin
 
    # H3+ ion (charge = +1)
    h3_plus = Molecule(
-       atoms=[
+       atom=[
            ["H", [0.0, 0.0, 0.0]],
            ["H", [0.0, 0.0, 0.8]],
            ["H", [0.0, 0.0, 1.6]]
@@ -109,7 +109,7 @@ With Charge and Spin
    
    # Oxygen atom (triplet state)
    o_atom = Molecule(
-       atoms=[["O", [0.0, 0.0, 0.0]]],
+       atom=[["O", [0.0, 0.0, 0.0]]],
        charge=0,
        spin=2,  # Triplet (2 unpaired electrons)
        basis="6-31g"
@@ -159,13 +159,13 @@ TyxonQ supports all PySCF basis sets:
 .. code-block:: python
 
    # Minimal basis - fastest
-   mol_minimal = Molecule(atoms=[["H", [0, 0, 0]], ["H", [0, 0, 0.74]]], basis="sto-3g")
+   mol_minimal = Molecule(atom=[["H", [0, 0, 0]], ["H", [0, 0, 0.74]]], basis="sto-3g")
    
    # Polarized basis - better accuracy
-   mol_polarized = Molecule(atoms=[["H", [0, 0, 0]], ["H", [0, 0, 0.74]]], basis="6-31g*")
+   mol_polarized = Molecule(atom=[["H", [0, 0, 0]], ["H", [0, 0, 0.74]]], basis="6-31g*")
    
    # Correlation-consistent - high accuracy
-   mol_ccpvdz = Molecule(atoms=[["H", [0, 0, 0]], ["H", [0, 0, 0.74]]], basis="cc-pvdz")
+   mol_ccpvdz = Molecule(atom=[["H", [0, 0, 0]], ["H", [0, 0, 0.74]]], basis="cc-pvdz")
 
 Molecular Properties
 ====================
@@ -176,7 +176,7 @@ Basic Properties
 .. code-block:: python
 
    h2o = Molecule(
-       atoms=[
+       atom=[
            ["O", [0.0, 0.0, 0.0]],
            ["H", [0.757, 0.586, 0.0]],
            ["H", [-0.757, 0.586, 0.0]]
@@ -289,10 +289,10 @@ For large molecules, use active space to reduce computational cost:
 .. code-block:: python
 
    # Large molecule example
-   from tyxonq.applications.chem import Molecule
+   from pyscf import M as Molecule
    
    benzene = Molecule(
-       atoms=[
+       atom=[
            ["C", [0.0, 1.398, 0.0]],
            ["C", [1.210, 0.699, 0.0]],
            ["C", [1.210, -0.699, 0.0]],
@@ -321,11 +321,12 @@ Direct Usage with VQE
 
 .. code-block:: python
 
-   from tyxonq.applications.chem import Molecule, HEA, UCCSD
+   from pyscf import M as Molecule
+   from tyxonq.applications.chem import HEA, UCCSD
    
    # Define molecule
    h2 = Molecule(
-       atoms=[["H", [0, 0, 0]], ["H", [0, 0, 0.74]]],
+       atom=[["H", [0, 0, 0]], ["H", [0, 0, 0.74]]],
        basis="sto-3g"
    )
    
@@ -334,7 +335,7 @@ Direct Usage with VQE
    e_hea = hea.kernel()
    
    # Use with UCCSD
-   uccsd = UCCSD(molecule=h2, init_method="mp2")
+   uccsd = UCCSD(mol=h2, init_method="mp2")
    e_uccsd = uccsd.kernel()
    
    print(f"HF energy:    {h2.hf_energy:.6f} Hartree")
@@ -355,7 +356,7 @@ Potential Energy Surfaces
    
    for d in distances:
        h2 = Molecule(
-           atoms=[["H", [0, 0, 0]], ["H", [0, 0, d]]],
+           atom=[["H", [0, 0, 0]], ["H", [0, 0, d]]],
            basis="6-31g"
        )
        
@@ -409,11 +410,12 @@ Quick Energy Calculation
 
 .. code-block:: python
 
-   from tyxonq.applications.chem import Molecule, UCCSD
+   from pyscf import M as Molecule
+   from tyxonq.applications.chem import UCCSD
    
    # Step 1: Define molecule
    mol = Molecule(
-       atoms=[
+       atom=[
            ["O", [0.0, 0.0, 0.0]],
            ["H", [0.757, 0.586, 0.0]],
            ["H", [-0.757, 0.586, 0.0]]
@@ -425,7 +427,7 @@ Quick Energy Calculation
    print(f"HF energy: {mol.hf_energy:.6f} Hartree")
    
    # Step 3: Run VQE-UCCSD
-   uccsd = UCCSD(molecule=mol, init_method="mp2")
+   uccsd = UCCSD(mol=mol, init_method="mp2")
    vqe_energy = uccsd.kernel()
    
    # Step 4: Compare results
@@ -437,12 +439,12 @@ Error Handling
 
 .. code-block:: python
 
-   from tyxonq.applications.chem import Molecule
+   from pyscf import M as Molecule
    
    try:
        # Invalid geometry (atoms too close)
        bad_mol = Molecule(
-           atoms=[["H", [0, 0, 0]], ["H", [0, 0, 0.01]]],  # Too close!
+           atom=[["H", [0, 0, 0]], ["H", [0, 0, 0.01]]],  # Too close!
            basis="sto-3g"
        )
    except Exception as e:
@@ -451,7 +453,7 @@ Error Handling
    try:
        # Invalid basis set
        bad_basis = Molecule(
-           atoms=[["H", [0, 0, 0]], ["H", [0, 0, 0.74]]],
+           atom=[["H", [0, 0, 0]], ["H", [0, 0, 0.74]]],
            basis="invalid-basis"
        )
    except ValueError as e:
@@ -460,7 +462,7 @@ Error Handling
    try:
        # Invalid charge/spin combination
        bad_spin = Molecule(
-           atoms=[["H", [0, 0, 0]], ["H", [0, 0, 0.74]]],
+           atom=[["H", [0, 0, 0]], ["H", [0, 0, 0.74]]],
            charge=0,
            spin=1  # Odd spin with even electrons!
        )

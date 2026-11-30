@@ -1,20 +1,22 @@
+========================
 Performance Optimization
 ========================
 
-=========================
-Performance Optimization
-=========================
-
-This document provides practical guidance for optimizing TyxonQ applications across different execution paths and use cases.
+This document provides practical guidance for optimizing current TyxonQ
+workloads. Measured point-in-time results are in :doc:`performance_leadership`.
 
 General Optimization Principles
 ================================
 
-1. **Choose the Right Path**: Device path for hardware validation, numeric path for fast iteration
-2. **Leverage Measurement Grouping**: Reduce circuit executions through compiler-driven grouping
-3. **Select Appropriate Backend**: NumPy for development, PyTorch for gradients, CuPy for GPU
-4. **Minimize Circuit Depth**: Use compiler passes for gate reduction
-5. **Optimize Shot Allocation**: Variance-weighted scheduling for efficient sampling
+1. Choose device execution for hardware validation and the numeric path for
+   fast iteration.
+2. Group commuting Pauli terms with
+   :mod:`tyxonq.libs.hamiltonian_encoding.hamiltonian_grouping` before sampling.
+3. Select the backend by workload: NumPy for deterministic small cases, PyTorch
+   for gradients, CuPy/MLX where supported.
+4. Use typed ``compile`` controls such as ``optimize``, ``simplify``, ``decompose``,
+   ``route`` and ``basis_gates``.
+5. Set shot counts at execution time with ``.device(..., shots=...)``.
 
 Device Path Optimization
 ========================
@@ -22,64 +24,41 @@ Device Path Optimization
 1. Measurement Grouping
 -----------------------
 
-**Problem**: Hamiltonian with N Pauli terms requires N separate circuit executions
-
-**Solution**: Compiler groups commuting terms for simultaneous measurement
-
-**Example**:
+Pauli-term grouping is a Hamiltonian-encoding utility, not a compile pass.
 
 .. code-block:: python
 
-   import tyxonq as tq
-   
-   # Build circuit
-   c = tq.Circuit(4).h(0).cx(0,1).cx(1,2).cx(2,3)
-   
-   # Enable measurement grouping
-   compiled = c.compile(passes=["measurement_rewrite"])
-   
-   # Inspect grouping metadata
-   print(compiled.metadata["measurement_groups"])
-   # Output: Fewer groups than original Pauli terms
+   from tyxonq.libs.hamiltonian_encoding.hamiltonian_grouping import (
+       group_qubit_operator_terms,
+   )
 
-**Effect**: fewer circuit executions through commutativity-aware grouping; measure on the target Hamiltonian.
+   constant, groups = group_qubit_operator_terms(qop, n_qubits)
 
-2. Shot Scheduling
+Group compatible terms before building measurement circuits so fewer circuit
+executions are needed for the same Hamiltonian.
+
+2. Shot Allocation
 ------------------
 
-**Problem**: Uniform shot allocation wastes resources on low-variance terms
-
-**Solution**: Variance-weighted shot scheduling
-
-**Example**:
+Shot counts are runtime settings. There is no ``shot_scheduler`` compile pass.
 
 .. code-block:: python
 
-   # Automatic shot scheduling
-   compiled = c.compile(passes=["measurement_rewrite", "shot_scheduler"])
-   
-   # Inspect shot plan
-   print(compiled.metadata["shot_plan"])
-   # Output: Higher shots for high-variance groups
-
-**Effect**: fewer total shots through variance-aware scheduling while preserving target accuracy.
+   result = (
+       circuit
+       .compile(optimize=2)
+       .device(provider="simulator", device="statevector", shots=4096)
+       .run()
+   )
 
 3. Light-cone Simplification
 ----------------------------
 
-**Problem**: Gates outside measurement light-cone waste resources
-
-**Solution**: Compiler prunes unnecessary gates
-
-**Example**:
+Use ``simplify=True`` to prune operations that do not affect measurements.
 
 .. code-block:: python
 
-   compiled = c.compile(passes=["lightcone"])
-   print(f"Original ops: {len(c.ops)}")
-   print(f"Simplified ops: {len(compiled.circuit.ops)}")
-
-**Effect**: lower gate count for sparse measurement patterns.
+   simplified = circuit.compile(simplify=True)
 
 4. Hardware-Specific Compilation
 ---------------------------------
@@ -90,9 +69,9 @@ Device Path Optimization
 
    # Use Qiskit transpiler for hardware-specific optimization
    compiled = c.compile(
-       engine="qiskit",
+       platform="qiskit",
        output="qasm",
-       optimization_level=3
+       optimize=3
    )
 
 **Performance Gain**: Hardware-specific gate set, connectivity-aware routing
@@ -358,7 +337,7 @@ Benchmarking and Profiling
    
    # Staging time (compilation, setup)
    start = time.time()
-   compiled = c.compile(passes=["measurement_rewrite", "shot_scheduler"])
+   compiled = c.compile(optimize=2)
    staging_time = time.time() - start
    
    # Execution time (circuit running)
@@ -422,7 +401,7 @@ Performance Best Practices
 1. **Start with numeric path**: Fast iteration for algorithm development
 2. **Validate with device path**: Ensure hardware-realistic behavior
 3. **Use appropriate backend**: NumPy → PyTorch → CuPy as needed
-4. **Enable all compiler passes**: Measurement grouping, shot scheduling, simplification
+4. **Use the right optimization tools**: Hamiltonian grouping, runtime shot counts, typed compile simplification
 5. **Profile before optimizing**: Measure, don't guess
 6. **Batch circuit execution**: Amortize overhead
 7. **Monitor memory usage**: Avoid OOM with MPS or active space
@@ -432,7 +411,7 @@ Conclusion
 
 TyxonQ's architecture provides multiple optimization levers:
 
-- **Compiler-driven**: Measurement grouping, shot scheduling
+- **Hamiltonian- and runtime-aware**: Pauli grouping and shot allocation
 - **Execution flexibility**: Device vs. numeric paths
 - **Backend selection**: NumPy/PyTorch/CuPy/MLX
 - **Domain-specific**: Active space, ansatz selection, cloud offloading

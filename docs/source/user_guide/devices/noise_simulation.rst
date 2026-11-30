@@ -263,7 +263,7 @@ Noise configuration chains seamlessly with other TyxonQ features:
    # Combine noise with compilation and postprocessing
    result = (
        circuit.with_noise("depolarizing", p=0.05)
-              .compile(optimization_level=2)
+              .compile(optimize=2)
               .device(shots=4096)
               .postprocessing(method="readout_mitigation")
               .run()

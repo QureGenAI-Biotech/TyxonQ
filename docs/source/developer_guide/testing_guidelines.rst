@@ -290,7 +290,7 @@ Workflow Testing
             
             # Test with specific passes
             compiled_circuit = circuit.compile(
-                passes=["measurement_rewrite", "shot_scheduler"]
+                optimize=2, simplify=True
             )
             self.assertIsNotNone(compiled_circuit)
 
@@ -766,7 +766,7 @@ Workflow Testing
             
             # Define molecule
             molecule = tq.chemistry.Molecule(
-                atoms=['H', 'H'],
+                atom=['H', 'H'],
                 coordinates=[[0, 0, 0], [0, 0, 0.74]],
                 basis='sto-3g'
             )

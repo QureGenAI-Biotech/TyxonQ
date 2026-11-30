@@ -1,13 +1,13 @@
-tyxonq.devices.base
+﻿tyxonq.devices.base
 ===================
 
 .. automodule:: tyxonq.devices.base
 
-   
+
    .. rubric:: Functions
 
    .. autosummary::
-   
+
       device_descriptor
       enable_noise
       expval
@@ -19,13 +19,12 @@ tyxonq.devices.base
       remove_task
       resolve_driver
       run
-   
+
    .. rubric:: Classes
 
    .. autosummary::
-   
+
       Device
       DeviceRule
       DeviceTask
       RunResult
-   

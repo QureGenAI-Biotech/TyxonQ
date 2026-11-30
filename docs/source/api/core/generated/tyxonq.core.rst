@@ -3,7 +3,7 @@
 
 .. automodule:: tyxonq.core
 
-   
+
 .. rubric:: Modules
 
 .. autosummary::
@@ -12,6 +12,4 @@
 
    errors
    ir
-   measurements
-   operations
    types

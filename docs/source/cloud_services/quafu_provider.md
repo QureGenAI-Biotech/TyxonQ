@@ -56,7 +56,7 @@ import tyxonq as tq
 
 c = tq.Circuit(2)
 c.h(0).cx(0, 1).measure_z(0).measure_z(1)
-c.compile(compile_engine="qiskit", output="qasm2")  # required
+c.compile(platform="qiskit", output="qasm2")  # required
 
 results = (
     c.compile()
@@ -66,7 +66,7 @@ results = (
 )
 ```
 
-The first `c.compile(compile_engine="qiskit", output="qasm2")` populates
+The first `c.compile(platform="qiskit", output="qasm2")` populates
 `_compiled_source` with a QASM2 string. The chained `.compile()` then sees
 the cached source and skips recompilation, letting `.run()` pass the QASM
 straight to the driver.

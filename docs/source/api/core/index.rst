@@ -112,7 +112,7 @@ The Circuit class is the primary interface for building and executing quantum ci
    # Run with configuration
    result = (
        circuit
-       .compile(optimization_level=2)
+       .compile(optimize=2)
        .device(provider="local", device="statevector", shots=1024)
        .run()
    )

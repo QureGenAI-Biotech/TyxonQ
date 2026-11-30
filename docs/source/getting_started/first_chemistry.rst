@@ -35,11 +35,11 @@ Use TyxonQ's :class:`Molecule` class to define molecules:
 
 .. code-block:: python
 
-   from tyxonq.applications.chem import Molecule
+   from pyscf import M as Molecule
    
    # Define hydrogen molecule (H2)
    h2_molecule = Molecule(
-       atoms=[
+       atom=[
            ["H", [0.0, 0.0, 0.0]],      # First hydrogen atom
            ["H", [0.0, 0.0, 0.74]]      # Second hydrogen atom, distance 0.74 Angstrom
        ],
@@ -61,7 +61,7 @@ Creating a water molecule (H2O):
 
    # Water molecule with optimized geometry
    h2o_molecule = Molecule(
-       atoms=[
+       atom=[
            ["O", [0.0, 0.0, 0.0]],
            ["H", [0.757, 0.586, 0.0]],
            ["H", [-0.757, 0.586, 0.0]]
@@ -170,7 +170,8 @@ Here's a complete H2 molecule VQE calculation example:
 .. code-block:: python
 
    import tyxonq as tq
-   from tyxonq.applications.chem import Molecule, HEA
+   from pyscf import M as Molecule
+   from tyxonq.applications.chem import HEA
    import numpy as np
    
    def h2_vqe_calculation():
@@ -179,7 +180,7 @@ Here's a complete H2 molecule VQE calculation example:
        # Step 1: Define molecule
        print("Step 1: Creating hydrogen molecule...")
        h2 = Molecule(
-           atoms=[
+           atom=[
                ["H", [0.0, 0.0, 0.0]],
                ["H", [0.0, 0.0, 0.74]]
            ],

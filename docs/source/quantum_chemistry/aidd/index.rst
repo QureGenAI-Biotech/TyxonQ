@@ -37,7 +37,8 @@ Use quantum chemistry to predict critical pharmaceutical properties:
 
 .. code-block:: python
 
-   from tyxonq.applications.chem import Molecule, UCCSD
+   from pyscf import M as Molecule
+   from tyxonq.applications.chem import UCCSD
    import numpy as np
    
    # Drug-target interaction energy
@@ -45,13 +46,13 @@ Use quantum chemistry to predict critical pharmaceutical properties:
        """Calculate binding energy: E_bind = E_complex - E_drug - E_target"""
        
        # Calculate energies using VQE-UCCSD
-       uccsd_drug = UCCSD(molecule=drug_mol, init_method="mp2")
+       uccsd_drug = UCCSD(mol=drug_mol, init_method="mp2")
        e_drug = uccsd_drug.kernel()
        
-       uccsd_target = UCCSD(molecule=target_mol, init_method="mp2")
+       uccsd_target = UCCSD(mol=target_mol, init_method="mp2")
        e_target = uccsd_target.kernel()
        
-       uccsd_complex = UCCSD(molecule=complex_mol, init_method="mp2")
+       uccsd_complex = UCCSD(mol=complex_mol, init_method="mp2")
        e_complex = uccsd_complex.kernel()
        
        # Binding energy (negative = favorable binding)
@@ -60,9 +61,9 @@ Use quantum chemistry to predict critical pharmaceutical properties:
        return binding_energy
    
    # Example: Small molecule binding
-   drug = Molecule(atoms=drug_structure, basis="6-31g")
-   target = Molecule(atoms=target_structure, basis="6-31g")
-   complex_mol = Molecule(atoms=complex_structure, basis="6-31g")
+   drug = Molecule(atom=drug_structure, basis="6-31g")
+   target = Molecule(atom=target_structure, basis="6-31g")
+   complex_mol = Molecule(atom=complex_structure, basis="6-31g")
    
    e_bind = calculate_binding_energy(drug, target, complex_mol)
    print(f"Binding energy: {e_bind:.4f} Hartree ({e_bind * 627.5:.2f} kcal/mol)")
@@ -96,7 +97,7 @@ Use quantum chemistry to predict critical pharmaceutical properties:
    
    # Analyze candidate drug molecule
    drug_mol = Molecule(
-       atoms=[
+       atom=[
            ["C", [0.0, 0.0, 0.0]],
            ["N", [1.5, 0.0, 0.0]],
            # ... more atoms
@@ -115,7 +116,8 @@ Screen large libraries of molecules for desired properties:
 
 .. code-block:: python
 
-   from tyxonq.applications.chem import Molecule, HEA
+   from pyscf import M as Molecule
+   from tyxonq.applications.chem import HEA
    import pandas as pd
    
    def screen_molecule_library(smiles_list, energy_threshold=-75.0):
@@ -129,7 +131,7 @@ Screen large libraries of molecules for desired properties:
            
            try:
                # Create TyxonQ molecule
-               mol = Molecule(atoms=mol_structure, basis="sto-3g")
+               mol = Molecule(atom=mol_structure, basis="sto-3g")
                
                # Fast screening with HEA
                hea = HEA(molecule=mol, layers=2)
@@ -189,7 +191,7 @@ Find optimal molecular conformations using quantum chemistry:
            atoms_new = [[symbols[i], coords_3d[i]] for i in range(len(symbols))]
            
            try:
-               mol = Molecule(atoms=atoms_new, basis=basis)
+               mol = Molecule(atom=atoms_new, basis=basis)
                hea = HEA(molecule=mol, layers=1)
                energy = hea.kernel()
                return energy
@@ -246,7 +248,7 @@ Combine machine learning for pre-screening with quantum calculations for validat
        y_train = []  # Quantum energies
        
        for i, (desc, struct) in enumerate(zip(molecule_descriptors[:100], molecule_structures[:100])):
-           mol = Molecule(atoms=struct, basis="sto-3g")
+           mol = Molecule(atom=struct, basis="sto-3g")
            hea = HEA(molecule=mol, layers=2)
            energy = hea.kernel()
            
@@ -273,8 +275,8 @@ Combine machine learning for pre-screening with quantum calculations for validat
        validated_results = []
        
        for idx in top_indices:
-           mol = Molecule(atoms=molecule_structures[idx], basis="6-31g")  # Better basis
-           uccsd = UCCSD(molecule=mol, init_method="mp2")
+           mol = Molecule(atom=molecule_structures[idx], basis="6-31g")  # Better basis
+           uccsd = UCCSD(mol=mol, init_method="mp2")
            accurate_energy = uccsd.kernel()
            
            validated_results.append({
@@ -310,7 +312,7 @@ Active Learning Loop
            
            # Step 2: Evaluate with quantum chemistry
            for mol_struct in candidates:
-               mol = Molecule(atoms=mol_struct, basis="sto-3g")
+               mol = Molecule(atom=mol_struct, basis="sto-3g")
                hea = HEA(molecule=mol, layers=2)
                energy = hea.kernel()
                
@@ -348,7 +350,7 @@ Lead Optimization
            modified_structure = modify_structure(lead_structure, structure_params)
            
            # Calculate quantum properties
-           mol = Molecule(atoms=modified_structure, basis="6-31g")
+           mol = Molecule(atom=modified_structure, basis="6-31g")
            hea = HEA(molecule=mol, layers=2)
            energy = hea.kernel()
            gap = mol.homo_lumo_gap
@@ -383,7 +385,7 @@ Similarity-Based Discovery
        """Find structurally similar molecules with improved quantum properties"""
        
        # Calculate quantum properties of reference
-       ref_tyxonq = Molecule(atoms=reference_mol, basis="sto-3g")
+       ref_tyxonq = Molecule(atom=reference_mol, basis="sto-3g")
        ref_energy = ref_tyxonq.hf_energy
        ref_gap = ref_tyxonq.homo_lumo_gap
        
@@ -395,7 +397,7 @@ Similarity-Based Discovery
            
            if similarity > 0.7:  # Similar structures
                # Evaluate with quantum chemistry
-               cand_mol = Molecule(atoms=candidate, basis="sto-3g")
+               cand_mol = Molecule(atom=candidate, basis="sto-3g")
                cand_energy = cand_mol.hf_energy
                cand_gap = cand_mol.homo_lumo_gap
                
@@ -432,7 +434,7 @@ Computational Efficiency
        # Level 2: HEA with medium basis
        candidates_l2 = []
        for mol_struct in candidates_l1:
-           mol = Molecule(atoms=mol_struct, basis="6-31g")
+           mol = Molecule(atom=mol_struct, basis="6-31g")
            hea = HEA(molecule=mol, layers=2)
            if hea.kernel() < threshold_2:
                candidates_l2.append(mol_struct)
@@ -440,8 +442,8 @@ Computational Efficiency
        # Level 3: UCCSD with large basis
        final_candidates = []
        for mol_struct in candidates_l2:
-           mol = Molecule(atoms=mol_struct, basis="cc-pvdz")
-           uccsd = UCCSD(molecule=mol, init_method="mp2")
+           mol = Molecule(atom=mol_struct, basis="cc-pvdz")
+           uccsd = UCCSD(mol=mol, init_method="mp2")
            if uccsd.kernel() < threshold_3:
                final_candidates.append(mol_struct)
        
@@ -479,7 +481,8 @@ Example: Complete AIDD Pipeline
 
 .. code-block:: python
 
-   from tyxonq.applications.chem import Molecule, HEA, UCCSD
+   from pyscf import M as Molecule
+   from tyxonq.applications.chem import HEA, UCCSD
    
    def complete_aidd_pipeline(target_protein, ligand_library):
        """Complete AI-driven drug discovery pipeline"""
@@ -492,7 +495,7 @@ Example: Complete AIDD Pipeline
        print("\n[Stage 1] Pre-screening with HF...")
        prescreened = []
        for lig in ligand_library:
-           mol = Molecule(atoms=lig, basis="sto-3g")
+           mol = Molecule(atom=lig, basis="sto-3g")
            if mol.hf_energy < -50.0:  # Energy threshold
                prescreened.append(lig)
        print(f"Pre-screened: {len(prescreened)}/{len(ligand_library)} candidates")
@@ -501,7 +504,7 @@ Example: Complete AIDD Pipeline
        print("\n[Stage 2] Quantum screening with HEA...")
        hea_screened = []
        for lig in prescreened:
-           mol = Molecule(atoms=lig, basis="6-31g")
+           mol = Molecule(atom=lig, basis="6-31g")
            hea = HEA(molecule=mol, layers=2)
            energy = hea.kernel()
            if energy < -55.0:
@@ -512,8 +515,8 @@ Example: Complete AIDD Pipeline
        print("\n[Stage 3] High-accuracy validation with UCCSD...")
        validated = []
        for lig, _ in hea_screened:
-           mol = Molecule(atoms=lig, basis="6-31g")
-           uccsd = UCCSD(molecule=mol, init_method="mp2")
+           mol = Molecule(atom=lig, basis="6-31g")
+           uccsd = UCCSD(mol=mol, init_method="mp2")
            accurate_energy = uccsd.kernel()
            gap = mol.homo_lumo_gap * 27.2114
            

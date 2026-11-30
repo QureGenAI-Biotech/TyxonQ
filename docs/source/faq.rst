@@ -143,7 +143,7 @@ TyxonQ supports two compilation backends:
    compiled = c.compile()
    
    # Qiskit compiler (requires Qiskit)
-   compiled = c.compile(engine="qiskit", optimization_level=3)
+   compiled = c.compile(platform="qiskit", optimize=3)
 
 See :doc:`user_guide/compiler` for compilation details.
 

@@ -3,7 +3,7 @@
 
 .. automodule:: tyxonq.devices
 
-   
+
 .. rubric:: Modules
 
 .. autosummary::
@@ -12,4 +12,3 @@
 
    base
    hardware
-   session

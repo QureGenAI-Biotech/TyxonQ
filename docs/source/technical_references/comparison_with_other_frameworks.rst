@@ -142,7 +142,7 @@ TyxonQ Approach
    print(c.ops)         # Operation sequence
    
    # Compilation generates metadata without modifying IR structure
-   compiled = c.compile(passes=["measurement_rewrite"])
+   compiled = c.compile(optimize=2)
    print(compiled.metadata)  # Compiler-generated grouping info
 
 **Advantages**:
@@ -189,39 +189,39 @@ PennyLane Approach
 TyxonQ Approach
 ~~~~~~~~~~~~~~~
 
-**Location**: **Compiler-layer metadata generation**
+**Location**: Hamiltonian encoding and runtime execution
 
 **Design**:
 
-- Measurement grouping is a **compiler pass**
-- Generates grouping metadata attached to IR
-- Shot scheduling based on variance weights
-- Deterministic and reproducible
+- Pauli-term grouping is provided by
+  :mod:`tyxonq.libs.hamiltonian_encoding.hamiltonian_grouping`.
+- Shot counts are execution-time settings on the device chain.
+- Compiler options control decomposition, routing, optimization and simplification.
 
 **Example**:
 
 .. code-block:: python
 
    import tyxonq as tq
-   
-   c = tq.Circuit(4).h(0).cx(0,1).cx(1,2).cx(2,3)
-   
-   # Measurement grouping as compiler pass
-   compiled = c.compile(passes=["measurement_rewrite", "shot_scheduler"])
-   
-   # Inspect grouping metadata before execution
-   print(compiled.metadata["measurement_groups"])
-   # Output: Grouped Pauli terms with basis rotations
-   
-   print(compiled.metadata["shot_plan"])  
-   # Output: Deterministic shot allocation per group
+   from tyxonq.libs.hamiltonian_encoding.hamiltonian_grouping import (
+       group_qubit_operator_terms,
+   )
+
+   constant, groups = group_qubit_operator_terms(qop, n_qubits)
+
+   result = (
+       tq.Circuit(4)
+       .h(0).cx(0, 1).cx(1, 2).cx(2, 3)
+       .compile(optimize=2)
+       .device(provider="simulator", device="statevector", shots=4096)
+       .run()
+   )
 
 **Advantages**:
 
-- ✅ **Deterministic**: Same circuit → same grouping
-- ✅ **Inspectable**: Users can see grouping before execution
-- ✅ **Portable**: Same grouping metadata works for all devices
-- ✅ **Reproducible**: Enables result verification
+- Grouping is explicit and inspectable.
+- Shot allocation is a runtime choice rather than hidden compiler metadata.
+- The same grouping utility can be used across devices.
 
 3. Dual-Path Execution Model
 -----------------------------
@@ -530,15 +530,15 @@ TyxonQ Pluggable Compilers
    
    # Native compiler
    compiled_native = c.compile(
-       engine="tyxonq",
-       passes=["measurement_rewrite", "shot_scheduler"]
+       platform="tyxonq",
+       optimize=2
    )
    
    # Qiskit transpiler
    compiled_qiskit = c.compile(
-       engine="qiskit",
+       platform="qiskit",
        output="qasm",
-       optimization_level=3
+       optimize=3
    )
 
 **Advantages**:

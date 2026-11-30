@@ -207,7 +207,7 @@ Design Patterns
 
    result = (
        circuit
-       .compile(passes=[...])
+       .compile(optimize=2, simplify=True)
        .device(provider=..., device=..., shots=...)
        .postprocessing(method=...)
        .run()

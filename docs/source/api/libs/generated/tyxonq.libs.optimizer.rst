@@ -3,7 +3,7 @@ tyxonq.libs.optimizer
 
 .. automodule:: tyxonq.libs.optimizer
 
-   
+
 .. rubric:: Modules
 
 .. autosummary::
@@ -11,4 +11,5 @@ tyxonq.libs.optimizer
    :recursive:
 
    interop
+   qng
    soap

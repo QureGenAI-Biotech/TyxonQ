@@ -3,11 +3,11 @@ tyxonq.cloud.api
 
 .. automodule:: tyxonq.cloud.api
 
-   
+
    .. rubric:: Functions
 
    .. autosummary::
-   
+
       cancel
       device
       get_task_details
@@ -17,4 +17,3 @@ tyxonq.cloud.api
       set_default
       set_token
       submit_task
-   
