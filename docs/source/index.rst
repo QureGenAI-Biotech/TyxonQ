@@ -1,11 +1,16 @@
-============================================
-TyxonQ: Hardware-Realistic Quantum Computing
-============================================
+====================================================
+TyxonQ: Quantum Computing Chemistry on Real Hardware
+====================================================
 
-**TyxonQ** is an industrial-ready quantum computing framework for building,
-compiling and executing quantum programs against real devices. It provides one
-chain API from circuit construction to counts, a typed two-layer compiler,
-canonical provider drivers, and counts-first postprocessing.
+**TyxonQ** is an industrial-ready framework for **Quantum Computing Chemistry
+(QCC)** and **Quantum AIDD** on real quantum hardware. It provides one chain
+API from circuit construction to counts, a typed two-layer compiler, canonical
+provider drivers, and counts-first postprocessing.
+
+The framework is built around two coupled goals: realistic molecular
+electronic structure on current devices, and chemistry data workflows that can
+feed AI-driven drug discovery. The same circuit and Hamiltonian contracts are
+used for exact numerical validation, sampled simulation and real hardware.
 
 The design goal is not only to simulate circuits. It is to keep the same
 algorithm code valid while moving from a local statevector to a vendor dialect,
@@ -13,6 +18,21 @@ a queued hardware task and a normalized result.
 
 Why TyxonQ
 ==========
+
+**Quantum Computing Chemistry (QCC)**
+   Molecular Hamiltonians, UCCSD/HEA/KUPCCGSD/PUCCD ansatzes, LUCJ
+   initialization, SQD selected-CI, and counts-first energy evaluation live in
+   one application stack.
+
+**Quantum AIDD**
+   Quantum chemistry energies, RDMs, occupancies and sampled observables are
+   produced with explicit provenance so they can be used as microscopic data
+   for AI-driven drug discovery workflows.
+
+**Hardware is a first-class target**
+   Provider ids, dialects, credentials, topology, shots and task state are
+   explicit. Drivers own submission, query and normalization; the compiler core
+   stays device-independent.
 
 **One execution chain**
    Build a circuit, bind a device, run, and postprocess without rewriting the
@@ -24,23 +44,13 @@ Why TyxonQ
 
 **Two-layer compiler**
    Device-independent decomposition and optimization are separated from the
-   vendor dialect. ``Circuit.compile`` now takes typed options such as
-   ``platform``, ``output``, ``basis_gates``, ``route``, ``optimize`` and
-   ``device_rule``.
+   vendor dialect. ``Circuit.compile`` uses typed options such as ``platform``,
+   ``output``, ``basis_gates``, ``route``, ``optimize`` and ``device_rule``.
 
-**Canonical device runtime**
-   Provider names come from one registry. Drivers own submission, query,
-   cancellation and result normalization; the compiler core stays
-   device-independent.
-
-**Counts-first postprocessing**
-   Hardware results are sampled counts with status and metadata. Readout
-   correction, expectation values and other analyses operate on those counts
-   rather than on invented state vectors.
-
-**Hardware-aware numerics**
-   ArrayBackend, native SBD, SQD GPU backends, pulse IR and reproducible
-   dynamics connect numerical workloads to realistic execution constraints.
+**QMMM and quantum dynamics**
+   TyxonQ plugs correlated electronic solvers into molecular-dynamics engines
+   through QM/MM scanners, and provides a validated ladder for Trotter, pulse,
+   spectral and nonadiabatic quantum dynamics.
 
 A single workflow
 =================
@@ -119,6 +129,12 @@ Documentation map
 
 .. toctree::
    :maxdepth: 2
+   :caption: Quantum computing chemistry
+
+   quantum_chemistry/index
+
+.. toctree::
+   :maxdepth: 2
    :caption: User guide
 
    user_guide/index
@@ -151,7 +167,6 @@ Documentation map
    :maxdepth: 1
    :hidden:
 
-   quantum_chemistry/index
    libraries/index
    examples/index
    faq

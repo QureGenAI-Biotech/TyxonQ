@@ -97,9 +97,12 @@ Each tutorial is accompanied by executable code examples:
 Reference Documentation
 -----------------------
 
+- :doc:`../quantum_chemistry/index` - Quantum Computing Chemistry (QCC) chapter
+- :doc:`../quantum_chemistry/qmmm` - QM/MM and molecular dynamics
+- :doc:`../quantum_chemistry/dynamics` - Quantum dynamics validation ladder
+- :doc:`../hardware/index` - Real-hardware providers and execution
 - :doc:`../user_guide/index` - Complete feature guide
 - :doc:`../api/index` - API reference
-- :doc:`../quantum_chemistry/index` - Chemistry-specific documentation
 
 Support
 

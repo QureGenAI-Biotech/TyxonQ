@@ -55,7 +55,9 @@ Related documentation
 =====================
 
 - :doc:`../hardware/index` - canonical providers, credentials and live execution
-- :doc:`../quantum_chemistry/index` - chemistry ansatzes and algorithms
+- :doc:`../quantum_chemistry/index` - Quantum Computing Chemistry (QCC) and Quantum AIDD
+- :doc:`../quantum_chemistry/qmmm` - QM/MM and molecular dynamics
+- :doc:`../quantum_chemistry/dynamics` - quantum dynamics validation ladder
 - :doc:`../tutorials/index` - step-by-step examples
 - :doc:`../api/index` - generated API reference
 - :doc:`../libraries/index` - reusable circuit, encoding and optimizer libraries

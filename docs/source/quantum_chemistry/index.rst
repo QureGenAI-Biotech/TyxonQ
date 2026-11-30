@@ -2,81 +2,71 @@
 Quantum Chemistry
 ==================
 
-Quantum chemistry applications and algorithms for molecular electronic structure calculations.
+This chapter is the first-level home for **Quantum Computing Chemistry (QCC)**
+in TyxonQ. It covers molecular electronic structure, **Quantum AIDD**, QM/MM
+coupling to molecular dynamics, and validated quantum dynamics workflows.
+Hardware execution is treated as part of the chemistry stack, not as an
+afterthought.
 
-.. contents:: Contents
-   :depth: 2
-   :local:
+What this chapter covers
+========================
 
-Overview
-========
+**Quantum Computing Chemistry (QCC)**
+   Build molecular Hamiltonians, prepare correlated ansatzes, evaluate energies
+   and RDMs, and move the same problem from exact numerics to sampled hardware.
 
-The TyxonQ quantum chemistry module provides a comprehensive framework for solving molecular electronic structure problems on quantum computers. It includes:
+**Quantum AIDD**
+   Produce quantum-derived microscopic data with explicit circuits, shots,
+   backends and metadata for AI-driven drug discovery pipelines.
 
-- **Variational Algorithms**: VQE-based methods for ground and excited states
-- **Ansatz Libraries**: UCCSD, HEA, k-UpCCGSD, PUCCD implementations  
-- **Molecule Class**: Interface to classical quantum chemistry codes
-- **Runtime Systems**: Device and numeric execution backends
-- **AIDD Applications**: AI-driven drug discovery workflows
+**QM/MM and molecular dynamics**
+   Use TyxonQ electronic solvers as the QM region inside ASE, OpenMM, i-PI,
+   LAMMPS and MDI workflows, with electrostatic embedding and analytic forces.
 
-Key Features
-============
+**Quantum dynamics**
+   Validate Trotter, pulse, spectral and nonadiabatic dynamics against exact
+   references before finite-shot or hardware pilots.
 
-Molecular Hamiltonian Construction
-----------------------------------
-
-- Support for arbitrary molecules and basis sets
-- Integration with PySCF for classical computations
-- Multiple fermion-to-qubit mappings (Jordan-Wigner, Bravyi-Kitaev, Parity)
-- Efficient Hamiltonian term grouping and measurement scheduling
-
-Quantum Algorithms
-------------------
-
-- **UCCSD**: Unitary Coupled Cluster Singles and Doubles
-- **HEA**: Hardware Efficient Ansatz with customizable layers
-- **k-UpCCGSD**: k-layer Unitary Product Coupled Cluster
-- **PUCCD**: Paired Unitary Coupled Cluster Doubles
-
-Execution Control
------------------
-
-- **shots=0**: Direct deterministic numerical evaluation
-- **shots>0**: Grouped circuit measurement on simulators or selected hardware
-- **Hybrid Workflows**: Optimize numerically, then evaluate the same parameters with sampling
-
-Quick Start Example
-===================
+Quick start: molecular energy
+=============================
 
 .. code-block:: python
 
-   from pyscf import M as Molecule
+   import tyxonq as tq
    from tyxonq.applications.chem import UCCSD, HEA
-   
-   # Define water molecule
-   h2o = Molecule(
-       atom=[
-           ["O", [0.0, 0.0, 0.0]],
-           ["H", [0.757, 0.586, 0.0]],
-           ["H", [-0.757, 0.586, 0.0]]
-       ],
-       basis="sto-3g"
-   )
-   
-   # Method 1: UCCSD algorithm
-   uccsd = UCCSD(mol=h2o, init_method="mp2")
-   uccsd_energy = uccsd.kernel(method="BFGS")
-   
-   # Method 2: HEA algorithm
-   hea = HEA(molecule=h2o, layers=2)
-   hea_energy = hea.kernel(method="COBYLA")
-   
-   print(f"HF energy:    {h2o.hf_energy:.6f} Hartree")
-   print(f"UCCSD energy: {uccsd_energy:.6f} Hartree")
-   print(f"HEA energy:   {hea_energy:.6f} Hartree")
+   from tyxonq.applications.chem.molecule import h2
 
-Documentation Structure
-=======================
+   uccsd = UCCSD(mol=h2, run_fci=True)
+   energy = uccsd.kernel(shots=0)
+
+   hea = HEA(molecule=h2, layers=2)
+   hea_energy = hea.kernel(shots=0)
+
+   print(f"UCCSD: {energy:.8f} Ha")
+   print(f"HEA:   {hea_energy:.8f} Ha")
+
+``shots=0`` is the deterministic numeric path. Positive shots use device
+sampling and preserve counts metadata.
+
+From chemistry to hardware
+==========================
+
+The chemistry algorithms accept runtime execution options. Use canonical
+provider ids and explicit credentials when moving to a real device:
+
+.. code-block:: python
+
+   uccsd.kernel(
+       shots=2048,
+       provider="tyxonq",
+       device="homebrew_s2",
+   )
+
+See :doc:`/hardware/index` for provider status and
+:doc:`/hardware/execution_workflow` for the shared submit/query/result model.
+
+Chapter map
+===========
 
 .. toctree::
    :maxdepth: 2
@@ -86,11 +76,14 @@ Documentation Structure
    molecule/index
    runtimes/index
    aidd/index
+   qmmm
+   dynamics
    lucj_sqd
 
-Related Resources
+Related resources
 =================
 
-- :doc:`/api/applications/index` - Applications API Reference
-- :doc:`/examples/chemistry_examples` - Quantum Chemistry Examples
-- :doc:`/user_guide/numerics/index` - Numerics Backend Guide
+- :doc:`/api/applications/index` - applications API
+- :doc:`/examples/chemistry_examples` - chemistry examples
+- :doc:`/tutorials/advanced/qmmm_md_integration` - full QM/MM tutorial
+- :doc:`/technical_references/performance_leadership` - current measurements
