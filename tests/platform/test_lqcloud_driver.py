@@ -8,7 +8,7 @@ from unittest.mock import MagicMock
 import pytest
 
 from tyxonq.devices import base
-from tyxonq.devices.hardware import config as hwcfg
+from tyxonq.devices.hardware import session as hwsess
 from tyxonq.platforms.lqcloud import driver
 
 
@@ -79,7 +79,7 @@ class _FakeProvider:
 
 @pytest.fixture(autouse=True)
 def clean_credentials(monkeypatch):
-    hwcfg._TOKENS.clear()
+    hwsess._TOKENS.clear()
     _FakeProvider.instances.clear()
     for name in (
         "TYXONQ_API_KEY",
@@ -88,7 +88,7 @@ def clean_credentials(monkeypatch):
     ):
         monkeypatch.delenv(name, raising=False)
     yield
-    hwcfg._TOKENS.clear()
+    hwsess._TOKENS.clear()
 
 
 @pytest.fixture
@@ -103,16 +103,16 @@ def fake_sdk(monkeypatch):
 def test_api_key_precedence(monkeypatch):
     monkeypatch.setenv("TYXONQ_LQCLOUD_API_KEY", "tyxonq-env")
     monkeypatch.setenv("LQCLOUD_API_KEY", "upstream-env")
-    hwcfg.set_token("stored", provider="lqcloud")
+    hwsess.set_token("stored", provider="lqcloud")
     opts = {"api_key": "explicit"}
     assert driver._resolve_api_key("token", opts) == "explicit"
     assert opts == {}
 
 
 def test_set_token_then_namespaced_and_upstream_env(monkeypatch):
-    hwcfg.set_token("stored", provider="lqcloud")
+    hwsess.set_token("stored", provider="lqcloud")
     assert driver._resolve_api_key(None, {}) == "stored"
-    hwcfg._TOKENS.clear()
+    hwsess._TOKENS.clear()
     monkeypatch.setenv("TYXONQ_LQCLOUD_API_KEY", "tyxonq-env")
     assert driver._resolve_api_key(None, {}) == "tyxonq-env"
     monkeypatch.delenv("TYXONQ_LQCLOUD_API_KEY")

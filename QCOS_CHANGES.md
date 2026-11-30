@@ -1,117 +1,65 @@
 # TyxonQ QCOS Integration - Change Log
 
-Connects TyxonQ directly to quantum hardware on China Mobile ecloud via `wuyue.plugin.runner.Runner`.
-No local QCOS Docker required.
+Connects TyxonQ to China Mobile WuYue quantum cloud through the official
+WuYueSDK package `wuyue`. No local QCOS Docker is required.
 
----
+## SDK naming
 
-## New Files
+- Official project: **WuYueSDK**.
+- pip package: `wuyue` (recommended 1.2.0).
+- Python import namespace: `wuyue`.
+- Cloud entry: `wuyue.plugin.runner.Runner`.
 
-### `src/tyxonq/devices/hardware/qcos/__init__.py`
+Release notes for WuYueSDK v1.1.0 state that the former standalone
+`WuYue-Plugin` was merged into the SDK. TyxonQ therefore uses
+`wuyue.plugin.runner.Runner` directly. The alternative `wy-qcos-client` /
+JWT-login route is not used by this provider.
 
-Module init, exports the driver.
+## Main components
 
-### `src/tyxonq/devices/hardware/qcos/driver.py`
-
-QCOS driver that uses `wuyue.plugin.runner.Runner` internally.
-
-Key components:
+`src/tyxonq/platforms/qcos/driver.py`:
 
 | Component | Description |
 |-----------|-------------|
-| `_get_credentials()` | Extracts `access_key`, `secret_key` from opts or env vars |
-| `QCOSTask` | Task wrapper with `id`, `device`, `status`, `wuyue_result`, `async_result` |
-| `run()` | Receives a Qiskit QuantumCircuit, submits via `Runner.run()` |
-| `get_task_details()` | Returns unified result dict from WuYue `Result` object |
-| `list_devices()` | Returns a static catalog of known WuYue device IDs |
+| `_get_credentials()` | Resolves AK/SK or `WUYUE_ENDPOINT` NO_AUTH mode |
+| `_coerce_runner_circuit()` | Converts OpenQASM 2 strings to Qiskit circuits for the Runner |
+| `QCOSTask` | Task wrapper with `id`, `device`, `status`, `async_result` |
+| `run()` | Submits a Qiskit circuit via `Runner.run()` |
+| `get_task_details()` | Maps WuYueSDK `Result` and numeric task status to TyxonQ's unified shape |
+| `list_devices()` | Returns the console-published static device catalog |
 
-> **Migration note (2026-04):** China Mobile removed `sdk_code` and
-> `License.init_license(...)`; authenticate with `access_key` + `secret_key` only.
->
-> **Migration note (2026-05):** The two-package layout (`wuyue_open` +
-> `wuyue_plugin`) was replaced by a single unified `wuyue` whl. Importing
-> `wuyue_plugin` will fail; the driver now imports from `wuyue.plugin.runner`.
-> `Runner.get_eng_list()` was also removed, so `list_devices()` returns a
-> static catalog. Install the new whl with
-> `pip install wuyue-1.0-py3-none-any.whl`. The new whl pins
-> `qiskit==1.4.3`; use `pip install ... --no-deps` or a dedicated env if you
-> need a newer qiskit for other code.
+`src/tyxonq/platforms/qcos/manifest.py`:
 
----
+- Optional dependency: `wuyue>=1.1,<2`.
+- `core_output="qiskit"`: TyxonQ compiles hardware circuits to Qiskit objects;
+  WuYueSDK Runner converts them to OpenQASM 2 internally.
+- `cancellation=False`: the official Runner exposes submit/query but no cancel.
 
-## Modified Files
+## Migration notes
 
-### `src/tyxonq/devices/base.py`
+### From standalone WuYue-Plugin / 1.0 wheel
 
-Added `"qcos"` provider to `resolve_driver()`:
+Older builds used a separately downloaded `wuyue_plugin` package or a
+`wuyue-1.0-py3-none-any.whl`. Install the maintained `wuyue` package instead:
 
-```python
-if provider == "qcos":
-    from .hardware.qcos import driver as drv
-    return drv
+```bash
+pip install 'wuyue>=1.1,<2'
+# or from source: pip install ./dist/wuyue-1.2.0-py3-none-any.whl
 ```
 
-### `src/tyxonq/devices/hardware/config.py`
+Python 3.11 is recommended. WuYueSDK pins `qiskit==1.4.3`; use a dedicated
+environment if other projects need a different Qiskit version.
 
-Added QCOS endpoint to `ENDPOINTS`:
+`access_key` / `secret_key` remain the normal credentials. `sdk_code` is no
+longer supported. For deployments using the SDK's NO_AUTH endpoint mode, set
+`WUYUE_ENDPOINT` (and optionally `WUYUE_USER_ID` / `WUYUE_CUSTOMER_ID` /
+`WUYUE_SOURCE`) instead.
 
-```python
-"qcos": {
-    "base_url": "https://ecloud.10086.cn",
-},
-```
+### From the abandoned wy-qcos-client draft
 
-### `src/tyxonq/core/ir/circuit.py`
-
-Two changes in the `run()` method:
-
-1. **Fixed parameter priority bug**: Explicit `provider`/`device`/`shots` now correctly override `_device_opts` defaults.
-
-2. **Added QCOS compilation path**: When `provider="qcos"`, converts TyxonQ IR directly to a Qiskit QuantumCircuit via `to_qiskit()` and passes it to the driver.
-
----
-
-## Architecture
-
-```
-TyxonQ Circuit
-     |  to_qiskit(circuit)
-     v
-Qiskit QuantumCircuit
-     |  wuyue.plugin.runner.Runner.run(qc, ...)
-     v
-China Mobile ecloud API (ecloud.10086.cn)
-     |
-     v
-Quantum hardware
-```
-
----
-
-## Installation
-
-To use wuyue and connect to quantum hardware on China Mobile ecloud, install the
-unified `wuyue` SDK. Due to the WuYue SDK requirements, use Python 3.11.
-
-Firstly go to [China Mobile ecloud console](https://ecloud.10086.cn/api/page/wyqcloud/web/console/#/overview_home),
-setup your China Mobile ecloud account. Then go to 编程框架本地部署 (Deploy SDK locally),
-download the WuYue SDK and install the single whl:
-
-```
-pip install wuyue-1.0-py3-none-any.whl
-```
-
-The previous two-package layout (`wuyue_open-0.5` + `wuyue_plugin-1.0`) is no
-longer published; both names are gone in the 2026-05 release.
-
-Then prepare your access key and secret key from the China Mobile console.
-
-`wuyue==1.0` hard-pins `qiskit==1.4.3`. If you need a newer qiskit for other
-work in the same environment, either keep a dedicated env for QCOS or install
-with `--no-deps` and pick a qiskit version yourself.
-
-In case of package conflict, we recommend reinstalling tyxonq from source after
-installing the wuyue whl.
+The QCOS Client package uses a different REST/JSON-RPC protocol, JWT tokens,
+UUID job IDs and string statuses. It is not the cloud path exposed by
+WuYueSDK's official Runner and is intentionally not used here.
 
 ## Usage
 
@@ -127,26 +75,48 @@ results = c.run(
     shots=100,
     access_key="your_access_key",
     secret_key="your_secret_key",
-    timeout=100,          # seconds, 0 for async
+    timeout=100,          # seconds, 0 for async, max 3600
     wait_async_result=True,
+    calculate_type=1,
 )
 
 print(results[0]["result"])  # e.g. {"00": 52, "11": 48}
 ```
 
-Credentials can also be set via environment variables instead of passing them every time:
-
-```bash
-export QCOS_ACCESS_KEY="your_access_key"
-export QCOS_SECRET_KEY="your_secret_key"
-```
+Endpoint override:
 
 ```python
 results = c.run(
     provider="qcos",
     device="WuYue-QPUSim-FullAmpSim",
-    shots=100,
-    timeout=100,
-    wait_async_result=True,
+    endpoint="https://your-qcos-endpoint",
+    ...
 )
 ```
+
+Or rely on WuYueSDK's NO_AUTH mode:
+
+```bash
+export WUYUE_ENDPOINT="https://your-qcos-endpoint"
+export WUYUE_USER_ID="your_user_id"
+export WUYUE_CUSTOMER_ID="your_customer_id"
+```
+
+## Architecture
+
+```
+TyxonQ Circuit
+     | compiler(api) -> Qiskit QuantumCircuit
+     v
+wuyue.plugin.runner.Runner.run()
+     | Runner.convert_qasm() -> OpenQASM 2
+     v
+WuyueClient.submit_task()
+     v
+China Mobile WuYue quantum cloud
+```
+
+## Verification
+
+All repository tests use a fake `wuyue.plugin.runner.Runner`. No live hardware
+submission or credential upload is part of the automated suite.

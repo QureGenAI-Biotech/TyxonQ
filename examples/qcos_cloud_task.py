@@ -3,18 +3,19 @@ QCOS cloud task demo: submit a Bell-state circuit to a China Mobile WuYue
 device through the TyxonQ `qcos` provider.
 
 Setup:
-    1. Create a Python 3.11 env.
-    2. Download the unified WuYue SDK whl from the ecloud console
-       (编程框架本地部署 / "Deploy SDK locally") and install:
-           pip install wuyue-1.0-py3-none-any.whl
-    3. Reinstall tyxonq (e.g. `pip install -e .`) so it picks up the new SDK.
-    4. Export your credentials:
+    1. Create a Python 3.11 environment.
+    2. Install the official WuYueSDK package (`pip install 'wuyue>=1.1,<2'`;
+       1.2.0 is recommended). WuYueSDK pins qiskit==1.4.3, so a dedicated
+       environment is strongly recommended.
+    3. Export your credentials:
            export QCOS_ACCESS_KEY=...
            export QCOS_SECRET_KEY=...
-       (Or pass `access_key=` / `secret_key=` directly to `run()`.)
+       or set WUYUE_ENDPOINT/WUYUE_USER_ID/WUYUE_CUSTOMER_ID for the SDK's
+       NO_AUTH mode.
 
-Note: The new wuyue==1.0 whl pins `qiskit==1.4.3`. Use a dedicated env if you
-need a newer qiskit elsewhere.
+The official cloud entry point is `wuyue.plugin.runner.Runner`. TyxonQ passes
+a Qiskit QuantumCircuit to it; the Runner converts the circuit to OpenQASM 2
+internally.
 """
 
 from __future__ import annotations
@@ -26,10 +27,14 @@ import tyxonq as tq
 
 
 def main() -> None:
-    if not os.getenv("QCOS_ACCESS_KEY") or not os.getenv("QCOS_SECRET_KEY"):
+    ak = os.getenv("QCOS_ACCESS_KEY")
+    sk = os.getenv("QCOS_SECRET_KEY")
+    endpoint = os.getenv("WUYUE_ENDPOINT")
+    if not endpoint and not (ak and sk):
         raise SystemExit(
             "Set QCOS_ACCESS_KEY and QCOS_SECRET_KEY (from the China Mobile "
-            "ecloud console) before running this example."
+            "ecloud console), or set WUYUE_ENDPOINT for NO_AUTH mode, before "
+            "running this example."
         )
 
     devices = tq.api.list_devices(provider="qcos") if hasattr(tq, "api") else []
@@ -41,18 +46,24 @@ def main() -> None:
     # Submit synchronously: timeout > 0 makes the WuYue Runner poll until
     # the task finishes (or until timeout seconds elapse, max 3600).
     #
-    # calculate_type is REQUIRED by the WuYue simulators (1=单点/single-node,
-    # 2=分布式/distributed — distributed only supported by the Single-Amp and
-    # Full-Amp simulators). Omitting it makes the server reject the task with
-    # "未设置计算类型[calculatType]!".
-    results = c.run(
-        provider="qcos",
-        device="WuYue-QPUSim-FullAmpSim",
-        shots=100,
-        timeout=100,
-        wait_async_result=True,
-        calculate_type=1,
-    )
+    # calculate_type is commonly required by the WuYue simulators
+    # (1=single-node, 2=distributed; distributed only supported by the
+    # Single-Amp and Full-Amp simulators).
+    run_options = {
+        "provider": "qcos",
+        "device": "WuYue-QPUSim-FullAmpSim",
+        "shots": 100,
+        "timeout": 100,
+        "wait_async_result": True,
+        "calculate_type": 1,
+    }
+    if endpoint:
+        run_options["endpoint"] = endpoint
+    if ak and sk and not endpoint:
+        run_options["access_key"] = ak
+        run_options["secret_key"] = sk
+
+    results = c.run(**run_options)
 
     print("result:", json.dumps(results, indent=2, ensure_ascii=False, default=str))
 

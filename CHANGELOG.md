@@ -14,6 +14,7 @@ and this project adheres to Semantic Versioning (https://semver.org/spec/v2.0.0.
 - **CompiledProgram boundary**: strong-typed native programs with explicit layout, measurement and credential-free runtime metadata; unified validation, submission, query and cancellation in `platforms/execution.py`.
 
 ### Changed
+- **QCOS provider**: aligned with the official WuYueSDK 1.1+/1.2 `wuyue.plugin.runner.Runner` contract; added `endpoint`/`WUYUE_ENDPOINT` support, SDK NO_AUTH mode, official `task_name` argument, SDK timeout validation and the corrected static device catalog. The abandoned `wy-qcos-client` route is not used.
 - `compiler/api.py` remains the sole two-layer compilation orchestrator: optional common IR compilation followed by hardware-aware dialect compilation backed by `GateCompiler`.
 - `Circuit.run()` uses the same two-layer compiler and unified execution for every hardware provider; public `CompileResult`, task lists and counts-first results remain unchanged.
 - Waveform definitions moved to `core/ir/waveforms.py`; established package-root imports remain aliases to that module.

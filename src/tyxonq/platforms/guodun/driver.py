@@ -11,7 +11,7 @@ from importlib.metadata import PackageNotFoundError, version
 from types import MethodType
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Union
 
-from ...devices.hardware.config import get_token as _hw_get_token
+from ...devices.hardware.session import get_token as _hw_get_token
 
 
 logger = logging.getLogger(__name__)

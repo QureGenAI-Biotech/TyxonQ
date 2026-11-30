@@ -12,12 +12,12 @@ from unittest.mock import MagicMock, patch
 def _reset_quafu_state(monkeypatch):
     """Clear singleton + env vars + in-memory tokens around each test."""
     from tyxonq.platforms.quafu.vendor_client import Task
-    from tyxonq.devices.hardware import config as hwcfg
+    from tyxonq.devices.hardware import session as hwsess
 
     def _cleanup():
         if hasattr(Task, "instance"):
             del Task.instance
-        hwcfg._TOKENS.clear()
+        hwsess._TOKENS.clear()
 
     _cleanup()
     for var in ("TYXONQ_API_KEY", "TYXONQ_QUAFU_TOKEN", "QPU_API_TOKEN"):

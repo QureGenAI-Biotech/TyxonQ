@@ -113,10 +113,9 @@ pip install tyxonq
 uv build && uv pip install dist/tyxonq-*.whl
 
 # For China Mobile QCOS integration (requires Python 3.11)
-# Download the unified WuYue SDK whl from the ecloud console
-# (Programming Framework -> SDK Local Deployment) and install it:
-pip install wuyue-1.0-py3-none-any.whl
-# Then reinstall tyxonq from source
+# Install the official WuYueSDK package (1.2.0 recommended). WuYueSDK pins
+# qiskit==1.4.3, so a dedicated environment is recommended:
+pip install 'wuyue>=1.1,<2'
 ```
 
 ## 🔑 Quantum Hardware Setup
@@ -142,13 +141,17 @@ tq.set_token(API_KEY) # Get from https://www.tyxonq.com
 # Credentials can be set via environment variables:
 # export QCOS_ACCESS_KEY="your_access_key"
 # export QCOS_SECRET_KEY="your_secret_key"
+# Or use WuYueSDK NO_AUTH endpoint mode:
+# export WUYUE_ENDPOINT="https://your-qcos-endpoint"
+# export WUYUE_USER_ID="your_user_id"
+# export WUYUE_CUSTOMER_ID="your_customer_id"
 ```
 
 ### Supported Hardware Providers
 | Provider | Device Type | Access Method |
 |----------|-------------|---------------|
 | **TyxonQ** | `homebrew_s2` | Direct API access |
-| **QCOS** | `WuYue-*` series | China Mobile ecloud plugin |
+| **QCOS** | `WuYue-*` series | China Mobile WuYueSDK (`wuyue.plugin.runner.Runner`) |
 | **Quafu** | `Dongling`, `Baihua`, ... | BAQIS Quafu superconducting cloud. Token from https://quafu-sqc.baqis.ac.cn/. See [docs/quafu_provider.md](docs/quafu_provider.md). |
 | **LQCloud** | Account-visible devices | LogicalQubit cloud via the official `lqcloud` SDK. See [docs/lqcloud_provider.md](docs/lqcloud_provider.md). |
 | **Guodun** | `gd_*` series | QuantumCTek cloud via QCIS and `cqlib`. See [docs/guodun_provider.md](docs/guodun_provider.md). |

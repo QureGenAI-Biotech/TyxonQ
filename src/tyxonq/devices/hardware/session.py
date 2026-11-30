@@ -1,27 +1,22 @@
 from __future__ import annotations
 
-from typing import Dict, Optional
+"""Runtime session state for cloud hardware execution.
+
+This module centralizes provider/device defaults and in-memory token state.
+Cloud facades should delegate here instead of duplicating token resolution.
+"""
+
 import os
+from typing import Dict, Optional
 
 
 _TOKENS: Dict[str, str] = {}
 _DEFAULTS: Dict[str, str] = {"provider": "tyxonq", "device": "tyxonq::simulator:mps"}
-_AUTH_FILE = os.path.join(os.path.expanduser("~"), ".tyxonq.auth.json")
-
-ENDPOINTS: Dict[str, Dict[str, str]] = {
-    "tyxonq": {
-        "base_url": os.getenv("TYXONQ_BASE_URL", "https://api.tyxonq.com/qau-cloud/tyxonq/"),
-        "api_version": os.getenv("TYXONQ_API_VERSION", "v1"),
-    },
-    "qcos": {
-        "base_url": "https://ecloud.10086.cn",
-    },
-}
 
 
-
-
-def set_token(token: str, *, provider: Optional[str] = None, device: Optional[str] = None) -> Dict[str, str]:
+def set_token(
+    token: str, *, provider: Optional[str] = None, device: Optional[str] = None
+) -> Dict[str, str]:
     prov = (provider or _DEFAULTS.get("provider") or "tyxonq").lower()
     # Store both device-scoped and provider-scoped entries for flexibility
     key_device = prov + "::" + (device or "")
@@ -66,12 +61,9 @@ def get_default_device() -> str:
 
 
 __all__ = [
-    "ENDPOINTS",
     "set_token",
     "get_token",
     "set_default",
     "get_default_provider",
     "get_default_device",
 ]
-
-

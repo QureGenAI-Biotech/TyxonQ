@@ -29,11 +29,11 @@ from unittest.mock import MagicMock, patch
 @pytest.fixture(autouse=True)
 def _reset_quafu_state(monkeypatch):
     from tyxonq.platforms.quafu.vendor_client import Task
-    from tyxonq.devices.hardware import config as hwcfg
+    from tyxonq.devices.hardware import session as hwsess
 
     if hasattr(Task, "instance"):
         del Task.instance
-    hwcfg._TOKENS.clear()
+    hwsess._TOKENS.clear()
     for var in ("TYXONQ_API_KEY", "TYXONQ_QUAFU_TOKEN", "QPU_API_TOKEN"):
         monkeypatch.delenv(var, raising=False)
     monkeypatch.setenv("TYXONQ_QUAFU_TOKEN", "test-token")

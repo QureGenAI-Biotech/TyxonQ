@@ -6,7 +6,8 @@ from uuid import uuid4
 
 import requests
 
-from ...devices.hardware.config import ENDPOINTS, get_token
+from ...devices.hardware.session import get_token
+from .manifest import API_VERSION, BASE_URL
 
 
 @dataclass
@@ -43,8 +44,8 @@ class TyxonQTask:
 
 
 def _endpoint(cmd: str) -> str:
-    base = ENDPOINTS["tyxonq"]["base_url"]
-    ver = ENDPOINTS["tyxonq"]["api_version"]
+    base = BASE_URL
+    ver = API_VERSION
     return f"{base}api/{ver}/{cmd}"
 
 

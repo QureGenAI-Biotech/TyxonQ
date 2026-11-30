@@ -5,7 +5,7 @@
 
 - 路由引擎：``stages/layout/routing.py`` 借 ``qiskit.transpile``（SABRE）做布局布线；
 - 电路工具：``core/ir/circuit.py`` 的 ``draw()``/``depth()``；
-- qcos 提交：wuyue/qcos SDK 原生接收 qiskit ``QuantumCircuit``；
+- qcos 提交：WuYueSDK 的 ``wuyue.plugin.runner.Runner`` 接收 qiskit ``QuantumCircuit``，内部转 QASM2；
 - 模拟器驱动：``devices/simulators/driver.py`` 解析 QASM2 字符串回 IR。
 
 其中 ``ir_to_qasm`` 已改为委托**纯 QASM2 exporter**（零 qiskit 依赖），仅 ``qasm_to_ir``

@@ -7,7 +7,7 @@ MANIFEST = ProviderManifest(
     name="qcos",
     module="tyxonq.platforms.qcos",
     driver="driver",
-    optional_dependencies=("wuyue>=1.0",),
+    optional_dependencies=("wuyue>=1.1,<2",),
     capabilities=ProviderCapabilities(
         local_compilation=True,
         asynchronous=True,

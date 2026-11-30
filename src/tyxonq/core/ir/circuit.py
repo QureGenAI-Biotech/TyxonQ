@@ -1017,9 +1017,9 @@ class Circuit:
         dev_str = str(dev)
         prov = (dev_str.split("::", 1)[0]) if "::" in dev_str else "simulator"
         from ...devices.base import resolve_driver
-        from ...devices.hardware import config as hwcfg
+        from ...devices.hardware import session as hwsess
 
-        tok = hwcfg.get_token(provider=prov, device=dev_str)
+        tok = hwsess.get_token(provider=prov, device=dev_str)
         drv = resolve_driver(prov, dev_str)
         if hasattr(drv, "remove_task"):
             return drv.remove_task(task, tok)
@@ -2020,9 +2020,9 @@ def get_task_details(task: Any, *, prettify: bool = False) -> Dict[str, Any]:
     dev_str = str(dev)
     prov = (dev_str.split("::", 1)[0]) if "::" in dev_str else "simulator"
     from ...devices.base import resolve_driver
-    from ...devices.hardware import config as hwcfg
+    from ...devices.hardware import session as hwsess
 
-    tok = hwcfg.get_token(provider=prov, device=dev_str)
+    tok = hwsess.get_token(provider=prov, device=dev_str)
     drv = resolve_driver(prov, dev_str)
     return drv.get_task_details(task, tok)
 
@@ -2034,9 +2034,9 @@ def cancel_task(task: Any) -> Any:
     dev_str = str(dev)
     prov = (dev_str.split("::", 1)[0]) if "::" in dev_str else "simulator"
     from ...devices.base import resolve_driver
-    from ...devices.hardware import config as hwcfg
+    from ...devices.hardware import session as hwsess
 
-    tok = hwcfg.get_token(provider=prov, device=dev_str)
+    tok = hwsess.get_token(provider=prov, device=dev_str)
     drv = resolve_driver(prov, dev_str)
     if hasattr(drv, "remove_task"):
         return drv.remove_task(task, tok)

@@ -8,7 +8,7 @@ import os
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional, Sequence, Union
 
-from ...devices.hardware.config import get_token as _hw_get_token
+from ...devices.hardware.session import get_token as _hw_get_token
 
 
 logger = logging.getLogger(__name__)

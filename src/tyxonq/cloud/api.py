@@ -15,16 +15,16 @@ Drivers live under devices.hardware.<vendor>.driver and are selected by provider
 
 from typing import Any, Dict, List, Optional, Sequence, Union
 
-from ..devices.hardware import config as hwcfg
+from ..devices.hardware import session as hwsess
 from ..devices.base import device_descriptor as _device_descriptor, resolve_driver as _resolve_driver, list_all_devices as _list_all_devices
 
 
 def set_token(token: str, *, provider: Optional[str] = None, device: Optional[str] = None) -> Dict[str, str]:
-    return hwcfg.set_token(token, provider=provider, device=device)
+    return hwsess.set_token(token, provider=provider, device=device)
 
 
 def set_default(*, provider: Optional[str] = None, device: Optional[str] = None) -> None:
-    hwcfg.set_default(provider=provider, device=device)
+    hwsess.set_default(provider=provider, device=device)
 
 
 def device(name: Union[str, None] = None, *, provider: Optional[str] = None, id: Optional[str] = None, shots: Optional[int] = None) -> Dict[str, Any]:

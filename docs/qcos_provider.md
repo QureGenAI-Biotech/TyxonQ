@@ -1,85 +1,98 @@
 <!-- docs/qcos_provider.md -->
-# QCOS / 移动云 (WuYue) Provider
+# QCOS / 中国移动五岳量子云 Provider
 
-TyxonQ ships a `qcos` provider that submits circuits to **China Mobile's
-WuYue (五岳) Quantum Cloud Platform** via the official `wuyue_plugin`
-SDK. Both real superconducting hardware and full-amplitude simulators are
-exposed through the same interface.
+TyxonQ 的 `qcos` provider 通过 **WuYueSDK** 把线路提交到中国移动五岳量子云平台。官方项目名为 `WuYueSDK`，pip 包名和 Python import 命名空间均为 `wuyue`；自 WuYueSDK 1.1.0 起，原来的独立 `WuYue-Plugin` 已合并进 SDK，云任务入口是：
+
+```python
+from wuyue.plugin.runner import Runner
+```
+
+TyxonQ 仍向 Runner 提交 Qiskit `QuantumCircuit`。Runner 内部使用其 `convert_qasm()` 把对象导出为 OpenQASM 2 并提交云平台；TyxonQ 不需要、也不应改成直接提交 QASM 字符串。
 
 ## Prerequisites
 
-Install the WuYue plugin (it is NOT a TyxonQ runtime dependency — it must
-be installed separately):
+推荐 Python 3.11 的独立环境：
 
 ```bash
-pip install wuyue wuyue_open wuyue_plugin
+pip install 'wuyue>=1.1,<2'
+# 官方建议版本：wuyue 1.2.0
 ```
 
-The `qcos` driver lazy-imports `wuyue_plugin.runner.Runner` only when you
-actually submit a job, so simply having TyxonQ installed without the
-plugin will not break.
+也可源码安装：
 
-## Getting credentials
+```bash
+python setup.py bdist_wheel
+pip install ./dist/wuyue-1.2.0-py3-none-any.whl
+```
 
-1. Register at the China Mobile Cloud quantum portal and create an
-   application.
-2. Generate an **access_key** + **secret_key** pair from the portal's
-   credentials page (this replaces the older `sdk_code` flow that was
-   retired in 2026-04 — the driver explicitly rejects `sdk_code` to avoid
-   silent breakage).
-3. Treat the secret_key like a password.
+WuYueSDK 固定了 `qiskit==1.4.3` 等较严格依赖，建议使用专用虚拟环境，避免影响其他项目。官方手册：[Quantum API文档](https://gitee.com/WUYUEQbit/WuYueSDK/blob/master/doc/Quantum%20API文档.md)。
 
-## Configuring credentials
+## 认证方式
 
-Two resolution paths, in order of precedence:
+### 1. Access Key / Secret Key（默认）
+
+从中国移动云控制台的 **accessKey 管理** 获取：
 
 ```python
-import tyxonq as tq
-
-# 1. Explicit kwargs on c.run() / .device() (highest precedence)
 c.run(
     provider="qcos",
     device="WuYue-QPUSim-FullAmpSim",
-    shots=1024,
-    access_key="abc...",
-    secret_key="xyz...",
+    access_key="...",
+    secret_key="...",
 )
-
-# 2. Environment variables (preferred for CI / shells)
-# export QCOS_ACCESS_KEY=abc...
-# export QCOS_SECRET_KEY=xyz...
 ```
 
-If both are missing, the driver raises:
+或设置环境变量：
 
+```bash
+export QCOS_ACCESS_KEY="your_access_key"
+export QCOS_SECRET_KEY="your_secret_key"
 ```
-ValueError: QCOS credentials missing: access_key (or QCOS_ACCESS_KEY env var),
-            secret_key (or QCOS_SECRET_KEY env var)
+
+### 2. WUYUE_ENDPOINT（NO_AUTH）
+
+WuYueSDK 的 `WuyueClient` 在检测到 `WUYUE_ENDPOINT` 时会切换到 NO_AUTH 模式，并从环境变量读取请求头：
+
+```bash
+export WUYUE_ENDPOINT="https://your-qcos-endpoint"
+export WUYUE_USER_ID="your_user_id"
+export WUYUE_CUSTOMER_ID="your_customer_id"
+export WUYUE_SOURCE="plugin"  # 可选
 ```
 
-> Note: the legacy `sdk_code` / `QCOS_SDK_CODE` flow is no longer
-> supported. If you have old code that uses it, the driver raises with a
-> pointer to upgrade `wuyue / wuyue_open / wuyue_plugin` to the post-2026-04
-> release and switch to access_key + secret_key.
+该模式不需要 `access_key`/`secret_key`。注意：SDK 中 `WUYUE_ENDPOINT` 的优先级高于显式 `endpoint=` 参数；同时设置时会以环境变量为准。
 
-## Listing online devices
+旧版 `sdk_code` / `QCOS_SDK_CODE` 不再支持。
+
+## Listing devices
 
 ```python
 import tyxonq as tq
 print(tq.api.list_devices(provider="qcos"))
-# ['qcos::WuYue-QPUSim-FullAmpSim', 'qcos::<chip-id>', ...]
+# ['qcos::WuYue-QPUSim-FullAmpSim', 'qcos::WuYue-QPU-Wukong-001', ...]
 ```
 
-Listing requires credentials (the WuYue API gates the device catalog
-behind authentication). If credentials are absent, `list_devices` returns
-`[]` and logs a warning rather than raising.
+官方 `Runner` / `WuyueClient` 没有设备发现接口，因此 TyxonQ 返回的目录是控制台公布的静态列表；实际可用状态请以移动云控制台为准。
 
-## Submitting a circuit (Chain API)
+结构化目录保存在 `tyxonq.platforms.qcos.catalog.QCOS_DEVICE_CATALOG`，包含设备 ID、展示名、技术路线和 `free_trial` 标记：
 
-Unlike the `quafu` provider, the `qcos` driver accepts a Qiskit
-`QuantumCircuit` object — TyxonQ's compile pipeline handles the
-IR → Qiskit conversion automatically. You can use the chain API with no
-explicit pre-compile:
+| Device ID | 展示名 | 类型 | 免费试用 |
+|---|---|---|---|
+| `WuYue-QPU-Wukong-001` | 悟空180 | superconducting | no |
+| `WuYue-QPU-001` | 天玑M2 | superconducting | no |
+| `WuYue-QPU-002` | 天玑S2 | superconducting | no |
+| `WuYue-QPU-003` | 天璇S2 | superconducting | no |
+| `WuYue-QPU-Baihua` | Baihua | superconducting | yes |
+| `WuYue-QPU-Dongling` | Dongling | superconducting | yes |
+| `WuYue-QPU-Shenglian` | Shenglian | superconducting | yes |
+| `WuYue-QPU-Shishan-002` | 狮山二号 | superconducting | yes |
+| `WuYue-QPU-Qudoor-Q100` | ABAQu100 | ion trap | yes |
+| `WuYue-QPU-Matrix2` | Matrix2 | ion trap | yes |
+| `WuYue-QPU-Hanyuan-01` | 汉原1号 | neutral atom | yes |
+
+可用 `qcos_devices(free_trial=True)` 只取免费试用设备。
+
+## Submitting a circuit
 
 ```python
 import tyxonq as tq
@@ -95,66 +108,56 @@ results = c.run(
     secret_key="xyz...",
     timeout=100,
     wait_async_result=True,
+    calculate_type=1,  # 模拟器常用参数
 )
-
 print(results[0]["result"])
 # {'00': 510, '11': 514}
 ```
+
+设备名可以带 `qcos::` 前缀，driver 会自动剥离。
 
 ## Run options
 
 | Option | Purpose | Default |
 |---|---|---|
-| `device` | Device id, e.g. `"WuYue-QPUSim-FullAmpSim"`. May be `qcos::<id>`. | (required) |
-| `shots` | Per-task shot count. | `1024` |
-| `access_key` / `secret_key` | Credentials; falls back to env vars. | — |
-| `timeout` | Wait timeout in seconds; pass `0` for fully async. | `100` |
-| `auto_retry` | Retry transient failures inside the WuYue runner. | `True` |
-| `task_name` | Human-readable name shown in the WuYue console. | — |
-| `calculate_type` | Device-specific compute mode. | — |
-| `bit_info`, `qmachine_type`, `dry_run`, `initial_mapping`, ... | Forwarded directly to `wuyue_plugin.Runner`. Unknown keys are filtered by `Runner.param_map`, so future plugin params work without driver changes. | — |
+| `device` | 设备 ID，如 `WuYue-QPUSim-FullAmpSim`，可带 `qcos::` 前缀。 | (required) |
+| `shots` | 采样次数；列表形式时取第一个值。 | `1024` |
+| `access_key` / `secret_key` | AK/SK 凭据；可用 `QCOS_ACCESS_KEY` / `QCOS_SECRET_KEY`。 | — |
+| `endpoint` | 显式 endpoint；`WUYUE_ENDPOINT` 存在时由 SDK 优先采用。 | SDK 默认 `https://ecloud.10086.cn` |
+| `auto_retry` | SDK 自动重试。 | `False` |
+| `timeout` | Runner 同步等待秒数；`0` 异步提交，最大 `3600`。 | `100` |
+| `task_name` | 任务名称，传给 Runner 的正式参数。 | SDK 生成 |
+| `qboson_in_data` | 光量子输入数据。 | — |
+| `matrix_type` | 矩阵类型。 | — |
+| `qubits` | 量子比特数；默认从线路对象推导。 | inferred |
+| `calculate_type`, `bit_info`, `qmachine_type`, ... | 设备相关参数，按 WuYueSDK `Runner.param_map` 映射或透传。 | — |
 
-## Async submission
-
-Pass `timeout=0` to submit without waiting for results, then poll later
-via the unified API:
+`timeout > 0` 时 Runner 会按官方退避策略同步等待结果；`timeout=0` 时仅提交并返回排队状态，可由 TyxonQ 统一轮询：
 
 ```python
-tasks = c.run(
-    provider="qcos",
-    device="WuYue-QPUSim-FullAmpSim",
-    shots=1024,
-    timeout=0,                # async submit
-    wait_async_result=False,
-)
-
-# ... do other work ...
-
+tasks = c.run(provider="qcos", device="...", timeout=0, wait_async_result=False)
 details = tq.api.get_task_details(tasks[0])
-print(details["uni_status"])  # "submitted" | "queued" | "running" | "completed" | "failed"
-print(details["result"])      # bitstring → count, populated only on "completed"
 ```
 
 ## Result shape
 
-The driver returns TyxonQ's unified result shape:
-
 ```python
 {
-    "result": {"00": 510, "11": 514},        # bitstring -> count
+    "result": {"00": 510, "11": 514},
     "result_meta": {
-        "task_id": "...",                     # WuYue task id
+        "task_id": "...",
         "device": "WuYue-QPUSim-FullAmpSim",
-        "prob": [...],                        # probabilities, when available
-        "amps": [...],                        # amplitudes, simulator only
-        "raw": {...},                         # full upstream response
+        "status": "计算成功",
+        "prob": {...},
+        "amps": [...],
+        "raw": ...,
     },
     "uni_status": "completed",
     "error": "",
 }
 ```
 
-Status code mapping (from `wuyue_plugin` → TyxonQ unified):
+状态映射来自 WuYueSDK 的 `task_status`：
 
 | Upstream code | Meaning | Unified `uni_status` |
 |---|---|---|
@@ -166,3 +169,8 @@ Status code mapping (from `wuyue_plugin` → TyxonQ unified):
 | 6 | Failed | `failed` |
 | any other | — | `unknown` |
 
+## Limitations
+
+- 官方 Runner 不提供作业取消 API，因此 `qcos` provider 的 `cancellation` 能力为 `False`。
+- 设备列表为静态目录；动态发现需等待官方 SDK 提供接口。
+- 真实硬件提交需要用户自己配置 endpoint 与授权；本仓库测试全部使用 fake SDK。

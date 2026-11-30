@@ -1,6 +1,12 @@
 from __future__ import annotations
 
+import os
+
 from ..capabilities import ProviderCapabilities, ProviderManifest
+
+
+BASE_URL = os.getenv("TYXONQ_BASE_URL", "https://api.tyxonq.com/qau-cloud/tyxonq/")
+API_VERSION = os.getenv("TYXONQ_API_VERSION", "v1")
 
 
 MANIFEST = ProviderManifest(
@@ -20,4 +26,4 @@ MANIFEST = ProviderManifest(
 )
 MANIFESTS = {"tyxonq": MANIFEST}
 
-__all__ = ["MANIFEST", "MANIFESTS"]
+__all__ = ["BASE_URL", "API_VERSION", "MANIFEST", "MANIFESTS"]

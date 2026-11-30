@@ -6,7 +6,7 @@ from unittest.mock import MagicMock, call
 
 import pytest
 
-from tyxonq.devices.hardware import config as hwcfg
+from tyxonq.devices.hardware import session as hwsess
 from tyxonq.platforms.guodun import driver
 
 
@@ -15,15 +15,15 @@ _QCIS = "X2P Q0\nM Q0"
 
 @pytest.fixture(autouse=True)
 def _clear_tokens(monkeypatch):
-    hwcfg._TOKENS.clear()
+    hwsess._TOKENS.clear()
     monkeypatch.delenv("TYXONQ_GUODUN_TOKEN", raising=False)
     monkeypatch.delenv("TYXONQ_API_KEY", raising=False)
     yield
-    hwcfg._TOKENS.clear()
+    hwsess._TOKENS.clear()
 
 
 def test_token_precedence(monkeypatch):
-    hwcfg.set_token("from-set-token", provider="guodun")
+    hwsess.set_token("from-set-token", provider="guodun")
     monkeypatch.setenv("TYXONQ_GUODUN_TOKEN", "from-env")
     assert driver._resolve_token("explicit") == "explicit"
     assert driver._resolve_token(None) == "from-set-token"
