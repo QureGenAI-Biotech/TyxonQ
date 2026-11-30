@@ -501,7 +501,7 @@ The optimal strategy minimizes the variance of the energy estimator:
 
 where :math:`\sigma_g` is the estimated measurement variance for group :math:`g`.
 
-This is implemented in TyxonQ's shot scheduler (see :doc:`../../api/compiler/stages/scheduling`).
+This is implemented in TyxonQ's shot scheduler (see :doc:`../../api/compiler/index`).
 
 Operator Encoding and I/O
 ==========================
@@ -621,7 +621,7 @@ See Also
 - :doc:`../quantum_library/index` - Low-level quantum kernels
 - :doc:`../../user_guide/compiler/index` - Compiler pipeline details
 - :doc:`../../quantum_chemistry/algorithms/index` - VQE and other algorithms
-- :doc:`../../api/libs/hamiltonian_encoding` - Full API reference
+- :doc:`../../api/libs/index` - Full API reference
 
 Further Reading
 ===============

@@ -2,30 +2,21 @@
 Bibliography
 ============
 
-============
-Bibliography
-============
-
 .. note::
-   This section will contain references to research papers, books, and other materials cited in the documentation.
-   For now, please refer to :doc:`technical_references/research_papers` for a comprehensive list of related publications.
+   This section collects references used across the documentation. For the full
+   publication list, see :doc:`technical_references/research_papers`.
 
-Key References
-==============
+Core references
+===============
 
-**TensorCircuit and TenCirChem**:
+- :doc:`technical_references/whitepaper` - current technical architecture report
+- :doc:`technical_references/architecture_design` - architecture design notes
+- :doc:`technical_references/performance_leadership` - measured performance snapshot
 
-For detailed citations of research papers related to TyxonQ's underlying technologies, see:
+External resources
+==================
 
-- :doc:`technical_references/research_papers` - Complete list of research publications
-- :doc:`technical_references/whitepaper` - TyxonQ framework overview
-
-**External Resources**:
-
-- TyxonQ GitHub: https://github.com/QureGenAI-Biotech/TyxonQ
-- TyxonQ Website: https://www.tyxonq.com/
-- Cloud API Documentation: ``docs/source/cloud_services/tyxonq_cloud_api.md``
-- Pulse Programming Guide: ``docs/source/user_guide/pulse/pulse_support_en.md``
-
-.. note::
-   Additional bibliography entries will be added as the documentation evolves.
+- `TyxonQ GitHub <https://github.com/QureGenAI-Biotech/TyxonQ>`_
+- `TyxonQ on PyPI <https://pypi.org/project/tyxonq>`_
+- :doc:`hardware/index` - canonical provider and cloud API entry points
+- :doc:`user_guide/pulse/index` - pulse programming and TQASM 0.2

@@ -548,5 +548,5 @@ Related Topics
 --------------
 
 - :doc:`../pulse/index` - Pulse programming overview
-- :doc:`../../api/compiler` - Compilation API
+- :doc:`../../api/compiler/index` - Compilation API
 - :doc:`../../tutorials/advanced/pulse_defcal_integration` - Integration tutorial with detailed steps

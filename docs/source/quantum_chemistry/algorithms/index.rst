@@ -207,7 +207,7 @@ measurement with ``provider`` and ``device``. There is no VQE runtime layer.
 
    hea = HEA(molecule=mol, numeric_engine="statevector")
    energy_numeric = hea.kernel(shots=0)
-   energy_sampled = hea.kernel(shots=2048, provider="local")
+   energy_sampled = hea.kernel(shots=2048, provider="simulator")
 
    print(f"Numeric energy: {energy_numeric:.6f} Hartree")
    print(f"Sampled energy: {energy_sampled:.6f} Hartree")

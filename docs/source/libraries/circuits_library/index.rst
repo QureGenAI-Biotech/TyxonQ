@@ -286,7 +286,7 @@ QAOA parameters are typically optimized to minimize the cost function expectatio
    def cost_function(params):
        circuit = qaoa_ising(num_qubits, nlayers, pauli_z_terms, 
                            weights, params, mixer='X')
-       result = circuit.compile().device('statevector').run()
+       result = circuit.compile().device(device="statevector").run()
        # Compute expectation value of cost Hamiltonian
        energy = compute_energy(result, pauli_z_terms, weights)
        return energy
@@ -417,8 +417,8 @@ For large molecules, Trotterization can reduce circuit depth at the cost of accu
 
 **See Also**
 
-- :doc:`../../quantum_chemistry/algorithms/uccsd` - Complete UCCSD algorithm documentation
-- :doc:`../../quantum_chemistry/algorithms/kupccgsd` - k-UpCCGSD variant
+- :doc:`../../quantum_chemistry/algorithms/index` - Complete UCCSD algorithm documentation
+- :doc:`../../quantum_chemistry/algorithms/index` - k-UpCCGSD variant
 - :doc:`../hamiltonian_encoding/index` - Fermion-to-qubit mappings
 
 
@@ -706,7 +706,7 @@ See Also
 - :doc:`../../user_guide/compiler/index` - Circuit compilation and optimization
 - :doc:`../../quantum_chemistry/algorithms/index` - Chemistry algorithms using these circuits
 - :doc:`../../examples/optimization_examples` - Practical optimization examples
-- :doc:`../../api/libs/circuits_library` - Complete API reference
+- :doc:`../../api/libs/index` - Complete API reference
 
 Further Reading
 ===============

@@ -31,14 +31,14 @@ From Gates to Pulses
 
 Traditional quantum programming uses abstract gates:
 
-.. code-block:: homebrew_s2
+.. code-block:: python
 
    circuit = tq.Circuit(1)
    circuit.x(0)  # What does this actually do on hardware?
 
 Pulse programming reveals the physical implementation:
 
-.. code-block:: homebrew_s2
+.. code-block:: python
 
    from tyxonq.core.ir.pulse import PulseProgram
    
@@ -72,7 +72,7 @@ What are Variational Algorithms?
 3. 📋 Use classical optimization to adjust parameters
 4. 🔁 Repeat until convergence
 
-.. code-block:: homebrew_s2
+.. code-block:: python
 
    import tyxonq as tq
    import numpy as np
@@ -103,7 +103,7 @@ Your First VQE Algorithm
 
 **Step 1: Define the problem**
 
-.. code-block:: homebrew_s2
+.. code-block:: python
 
    # Simple Hamiltonian: H = 0.5*Z0 + 0.3*Z1 - 0.7*X0*X1
    hamiltonian = [
@@ -114,7 +114,7 @@ Your First VQE Algorithm
 
 **Step 2: Implement energy calculation**
 
-.. code-block:: homebrew_s2
+.. code-block:: python
 
    def calculate_energy(params):
        """Calculate energy expectation value"""
@@ -157,7 +157,7 @@ Your First VQE Algorithm
 
 **Step 3: Run optimization**
 
-.. code-block:: homebrew_s2
+.. code-block:: python
 
    # Optimize using scipy
    initial_params = np.random.uniform(0, 2*np.pi, 4)
@@ -178,7 +178,7 @@ Building Better Ansatz Circuits
 
 **Hardware Efficient Ansatz (HEA)**:
 
-.. code-block:: homebrew_s2
+.. code-block:: python
 
    def create_hea_circuit(params, n_qubits, layers):
        """Hardware-efficient ansatz with multiple layers"""
@@ -234,7 +234,7 @@ Why Quantum Chemistry?
 Your First Molecule: H₂
 -----------------------
 
-.. code-block:: homebrew_s2
+.. code-block:: python
 
    from tyxonq.applications.chem import UCCSD
    from pyscf import gto
@@ -273,7 +273,7 @@ Your First Molecule: H₂
 Comparing Different Algorithms
 ------------------------------
 
-.. code-block:: homebrew_s2
+.. code-block:: python
 
    from tyxonq.applications.chem import HEA, PUCCD
    import time
@@ -308,7 +308,7 @@ Optimization Techniques
 Choosing the Right Optimizer
 ----------------------------
 
-.. code-block:: homebrew_s2
+.. code-block:: python
 
    # Test different optimizers on a simple problem
    def test_function(x):
@@ -333,7 +333,7 @@ Choosing the Right Optimizer
 Parameter-Shift Gradients
 -------------------------
 
-.. code-block:: homebrew_s2
+.. code-block:: python
 
    def parameter_shift_gradient(circuit_func, params, param_idx):
        """Compute gradient using parameter-shift rule"""
@@ -372,7 +372,7 @@ Practical Projects
 Project 1: Custom VQE Implementation
 ------------------------------------
 
-.. code-block:: homebrew_s2
+.. code-block:: python
 
    class MyVQE:
        def __init__(self, hamiltonian, ansatz_func, n_params):

@@ -1,50 +1,58 @@
-# TyxonQ 性能优化指南
+# Performance Guidelines
 
-本页只保留当前推荐做法。带日期的基准数字和实验边界见
-`performance_leadership`，不再保留早期“比某个框架慢/快”的背景叙述。
+This page contains current recommendations only. Dated measurements and
+experiment boundaries are in `performance_leadership`,
+`numerics_optimization_report` and `sbd_metal_optimization`.
 
-## 1. 每次能量评估只执行一次线路
+## Execute a circuit once per energy evaluation
 
-优先构建一次 Hamiltonian，再对同一状态向量计算所有 Pauli 项。不要在循环里对每个
-observable 重复调用 `circuit.expectation()`；那会重复构建或执行线路。
+Build the Hamiltonian once and evaluate all Pauli terms against the same state
+or count distribution. Do not rebuild or rerun a circuit inside an observable
+loop.
 
-推荐顺序：
+Recommended order:
 
-1. 用 `Circuit.compile()` 得到可复用线路或编译结果。
-2. 获取一次 statevector / MPS / counts。
-3. 在结果上批量完成 expectation、后处理和误差缓解。
+1. compile once with the typed options required by the target;
+2. obtain one statevector, MPS result or count distribution;
+3. compute expectations, postprocessing and mitigation from that result.
 
-## 2. 选择合适的执行路径
+Hamiltonian term grouping belongs to
+`tyxonq.libs.hamiltonian_encoding.hamiltonian_grouping`. Shot count is a device
+execution option (`shots=`), not a compiler pass. Do not describe shot scheduling
+as a user-facing compilation stage.
 
-- **算法开发与梯度计算**：优先 numeric/device 路径配合 PyTorch autograd。
-- **无 PyTorch 依赖的部署**：使用 NumPy numeric 路径和框架内置梯度。
-- **真实设备语义验证**：使用 shots > 0 的 device 路径，但不要把它当默认开发循环。
-- **低纠缠大规模状态**：评估 MPS，而不是盲目使用 dense statevector。
-- **Apple Silicon 上的 SBD**：使用原生 Metal 路径；它当前是单设备、混合精度实现。
+## Choose an execution path deliberately
 
-## 3. 让编译器承担线路优化
+- Algorithm development and gradients: numeric or device path with PyTorch
+  autograd.
+- Deployment without PyTorch: NumPy numeric path with built-in gradients.
+- Real-device semantics: device path with `shots > 0`, used after numeric
+  validation.
+- Low-entanglement large states: evaluate MPS rather than dense statevectors.
+- Apple Silicon SBD: use the native Metal path, with its documented precision
+  and single-device limits.
 
-使用 measurement grouping、shot scheduling、simplification / light-cone 等编译 pass
-减少线路执行次数、总 shots 和门数。具体 pass 组合以当前 compiler manifest 和
-`Circuit.compile()` 支持项为准。
+## Let typed compilation handle circuit changes
 
-## 4. 后端选择
+Use `Circuit.compile(platform=..., output=..., basis_gates=..., route=...,
+optimize=...)` for translation and optimization. There is no `passes=` argument and no external optimization-level argument. A
+no-argument `compile()` is a chainable no-op.
 
-- NumPy：依赖少、结果确定，适合小规模与验证。
-- PyTorch：autograd 与批处理，适合 VQE/QAOA 和参数化线路。
-- CuPy：NVIDIA GPU 上用于兼容的 dense/array 工作负载。
-- MLX：Apple Silicon 上原生 SBD/SQD GPU 内核路径。
+## Select a backend with evidence
 
-不要用“小线路一定 NumPy 更快”这类固定结论替代实测；后端选择取决于线路规模、
-精度要求、批大小和是否反向传播。
+- NumPy: few dependencies and deterministic results; useful for validation.
+- PyTorch: autograd and batching; useful for VQE and QAOA.
+- CuPy: NVIDIA GPU array workloads.
+- MLX: native SBD/SQD kernels on Apple Silicon.
 
-## 5. 测量与复现
+Do not assume that small circuits are always faster on NumPy. Backend choice
+depends on circuit size, precision, batch size and whether gradients are needed.
 
-基准与正确性必须分开：
+## Keep measurement and correctness separate
 
-- 正确性由测试和数值 golden 决定，不通过放宽容差换速度。
-- 性能由 `examples/benchmarks/` 下的脚本记录，使用冷启动 + 稳态重复样本。
-- 不在单元测试中写死耗时阈值；性能结论必须带环境、命令和日期。
-
-可复现命令见 `performance_leadership`，历史研究证据见 `numerics_optimization_report`
-和 `sbd_metal_optimization`。
+- Correctness is decided by tests and numerical golden checks, not by relaxed
+  tolerances.
+- Performance comes from scripts under `examples/benchmarks/` with cold-start
+  and steady-state samples.
+- No timing threshold belongs in unit tests.
+- Every performance claim must include the environment, command and date.

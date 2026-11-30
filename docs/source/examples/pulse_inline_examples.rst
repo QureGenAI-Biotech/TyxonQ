@@ -595,7 +595,7 @@ See Also
 - :doc:`../../tutorials/advanced/pulse_inline_three_level` - Detailed tutorial
 - :doc:`../../tutorials/advanced/pulse_three_level` - Three-level system theory
 - :doc:`../../user_guide/pulse/index` - Pulse programming guide
-- :doc:`../../api/libs/three_level_system` - Three-level API reference
+- :doc:`../../api/libs/index` - Three-level API reference
 
 References
 ==========

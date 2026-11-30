@@ -84,7 +84,7 @@ Basic Usage
 Creating ZZ Crosstalk Hamiltonian
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-.. code-block:: homebrew_s2
+.. code-block:: python
 
    from tyxonq.libs.quantum_library.noise import zz_crosstalk_hamiltonian
    import numpy as np
@@ -108,7 +108,7 @@ Creating ZZ Crosstalk Hamiltonian
 Time Evolution with ZZ Crosstalk
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-.. code-block:: homebrew_s2
+.. code-block:: python
 
    import scipy.linalg
    
@@ -143,7 +143,7 @@ Linear Chain Topology
 
 Most basic topology - qubits arranged in a line:
 
-.. code-block:: homebrew_s2
+.. code-block:: python
 
    from tyxonq.libs.quantum_library.pulse_physics import get_qubit_topology
    
@@ -167,7 +167,7 @@ Most basic topology - qubits arranged in a line:
 
 Rectangular grid layout for larger processors:
 
-.. code-block:: homebrew_s2
+.. code-block:: python
 
    # 3×3 grid (9 qubits)
    topo = get_qubit_topology(
@@ -196,7 +196,7 @@ IBM Heavy-Hex Topology
 
 IBM's 27-qubit Eagle/Heron processor topology:
 
-.. code-block:: homebrew_s2
+.. code-block:: python
 
    # IBM Heavy-Hex (27 qubits)
    topo = get_qubit_topology(
@@ -214,7 +214,7 @@ Custom Topology
 
 Define your own connectivity with asymmetric couplings:
 
-.. code-block:: homebrew_s2
+.. code-block:: python
 
    # Triangle topology with different coupling strengths
    edges = [(0, 1), (1, 2), (0, 2)]
@@ -243,7 +243,7 @@ Get Realistic ZZ Couplings
 
 Use experimentally calibrated values from literature:
 
-.. code-block:: homebrew_s2
+.. code-block:: python
 
    from tyxonq.libs.quantum_library.pulse_physics import get_crosstalk_couplings
    
@@ -282,7 +282,7 @@ Parallel Gate Scheduling
 
 ZZ crosstalk constrains which gates can run in parallel:
 
-.. code-block:: homebrew_s2
+.. code-block:: python
 
    topo = get_qubit_topology(4, topology="linear", zz_strength=3e6)
    
@@ -306,7 +306,7 @@ ZZ crosstalk constrains which gates can run in parallel:
 Error Budget Analysis
 ~~~~~~~~~~~~~~~~~~~~~
 
-.. code-block:: homebrew_s2
+.. code-block:: python
 
    # Single-qubit gate parameters
    t_gate = 100e-9  # 100 ns
@@ -339,7 +339,7 @@ Complete Example
 Simulate ZZ Crosstalk in 5-Qubit System
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-.. code-block:: homebrew_s2
+.. code-block:: python
 
    import numpy as np
    import scipy.linalg
@@ -498,7 +498,7 @@ Basic Chain API Example
 
 Enable ZZ crosstalk in device simulation:
 
-.. code-block:: homebrew_s2
+.. code-block:: python
 
    from tyxonq import Circuit, waveforms
    from tyxonq.libs.quantum_library.pulse_physics import get_qubit_topology
@@ -540,7 +540,7 @@ Dual-Mode Simulation
 - **Approximation**: Assumes [H_pulse, H_ZZ] ≈ 0
 - **Use when**: Production simulations, 10+ qubits
 
-.. code-block:: homebrew_s2
+.. code-block:: python
 
    # Local approximation (default, fast)
    result_local = c.device(
@@ -558,7 +558,7 @@ Dual-Mode Simulation
 - **Rigorous**: Captures simultaneous pulse + ZZ evolution
 - **Use when**: Small systems (< 8 qubits), validation, strong ZZ
 
-.. code-block:: homebrew_s2
+.. code-block:: python
 
    # Global exact evolution (slow but exact)
    result_global = c.device(
@@ -601,7 +601,7 @@ ZZ crosstalk causes MEASURABLE differences in quantum states.
 
 **Example: Ramsey Interference Degradation**
 
-.. code-block:: homebrew_s2
+.. code-block:: python
 
    # Ramsey sequence: H - wait - H
    c = Circuit(2)
@@ -643,7 +643,7 @@ ZZ crosstalk causes MEASURABLE differences in quantum states.
 
 **Example: Bell State Fidelity**
 
-.. code-block:: homebrew_s2
+.. code-block:: python
 
    # Create Bell state with pulse
    c = Circuit(2)

@@ -546,7 +546,9 @@ Common Pitfalls
    .. code-block:: python
    
       # WRONG: Statevector doesn't support noise
-      result = circuit.with_noise("depolarizing", p=0.05).device("statevector").run()
+      result = circuit.with_noise("depolarizing", p=0.05).device(
+          device="density_matrix"
+      ).run()
 
 ✅ **Correct: Noise automatically uses density matrix**:
 
@@ -685,7 +687,7 @@ See Also
 - :doc:`index` - Device Abstraction Overview
 - :doc:`../postprocessing/index` - Error Mitigation Techniques
 - :doc:`/examples/index` - Complete Noise Simulation Examples
-- :doc:`/api/devices/noise` - Noise Simulation API Reference
+- :doc:`/api/devices/index` - Devices API Reference
 
 External Resources
 ==================

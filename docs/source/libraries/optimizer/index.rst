@@ -733,7 +733,7 @@ See Also
 - :doc:`../../user_guide/core/index` - Quantum circuits and gates
 - :doc:`../../tutorials/index` - Tutorial: VQE optimization workflow
 - :doc:`../../examples/index` - Complete VQE examples
-- :doc:`../../api/libs/optimizer` - Complete API reference
+- :doc:`../../api/libs/index` - Complete API reference
 
 Further Reading
 ===============

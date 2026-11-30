@@ -462,9 +462,9 @@ Best Practices Summary
 See Also
 --------
 
-- :doc:`../user_guide/pulse/hybrid_mode` - Hybrid mode user guide
-- :doc:`../user_guide/pulse/defcal_library` - DefcalLibrary reference
-- :doc:`../user_guide/pulse/index` - Complete pulse guide
+- :doc:`../../user_guide/pulse/hybrid_mode` - Hybrid mode user guide
+- :doc:`../../user_guide/pulse/defcal_library` - DefcalLibrary reference
+- :doc:`../../user_guide/pulse/index` - Complete pulse guide
 
 Example Files
 ~~~~~~~~~~~~~

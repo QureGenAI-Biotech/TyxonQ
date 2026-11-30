@@ -90,7 +90,7 @@ state()
    **See Also:**
    
    - :meth:`wavefunction`: Alias with clearer quantum physics semantics
-   - :doc:`/tutorials/quantum_state_manipulation`: Comprehensive tutorial on state manipulation
+   - :doc:`/user_guide/core/index`: Comprehensive tutorial on state manipulation
 
 wavefunction()
 ~~~~~~~~~~~~~~
@@ -198,7 +198,7 @@ unitary()
 
    **See Also:**
    
-   - :doc:`/tutorials/custom_gates`: Tutorial on custom gate implementation
+   - :doc:`/api/core/index`: Tutorial on custom gate implementation
    - :mod:`tyxonq.libs.quantum_library.kernels.gates`: Standard gate library
 
 Expectation Values
@@ -234,7 +234,7 @@ expectation()
       each call re-executes the circuit. Instead, use the Hamiltonian matrix
       approach for **10-15x speedup**:
       
-      **❌ SLOW (避免)**:
+      **Avoid repeated execution**:
       
       .. code-block:: python
       
@@ -242,7 +242,7 @@ expectation()
          for i in range(n):
              energy += circuit.expectation((gate_z(), [i]))  # N circuit executions!
       
-      **✅ FAST (推荐)**:
+      **Recommended**:
       
       .. code-block:: python
       
@@ -302,8 +302,8 @@ expectation()
 
    **See Also:**
    
-   - :doc:`/tutorials/expectation_values`: Comprehensive tutorial on expectation value computation
-   - :doc:`/performance/optimization_tips`: Performance optimization guide
+   - :doc:`/user_guide/postprocessing/index`: Comprehensive tutorial on expectation value computation
+   - :doc:`/technical_references/performance_optimization_tips`: Performance optimization guide
 
 Noise and Decoherence
 ---------------------
@@ -327,7 +327,7 @@ kraus()
 
    **Physical interpretation:**
    
-   - **Statevector**: Stochastic unraveling |ψ⟩ → Kᵢ|ψ⟩/||Kᵢ|ψ⟩|| (Monte Carlo)
+   - **Statevector**: Stochastic unraveling ``|psi> -> K_i|psi> / ||K_i|psi>||`` (Monte Carlo)
    - **Density matrix**: Exact evolution ρ → ∑ᵢ KᵢρK†ᵢ
 
    :param qubit: Target qubit index (0-based)
@@ -395,9 +395,9 @@ kraus()
 
    **See Also:**
    
-   - :doc:`/tutorials/advanced/kraus_channels`: Tutorial on Kraus channels
+   - :doc:`/user_guide/devices/noise_simulation`: Tutorial on Kraus channels
    - :mod:`tyxonq.libs.quantum_library.noise`: Standard noise channel library
-   - :doc:`/devices/noise_simulation`: Noise simulation guide
+   - :doc:`/user_guide/devices/noise_simulation`: Noise simulation guide
 
 with_noise()
 ~~~~~~~~~~~~
@@ -472,7 +472,7 @@ with_noise()
    **See Also:**
    
    - :meth:`kraus`: Fine-grained Kraus channel application
-   - :doc:`/devices/noise_simulation`: Complete noise simulation guide
+   - :doc:`/user_guide/devices/noise_simulation`: Complete noise simulation guide
 
 Measurements
 ------------
@@ -577,7 +577,7 @@ measure_reference()
    **See Also:**
    
    - :meth:`measure_z`: Standard measurement instruction
-   - :doc:`/tutorials/advanced/conditional_circuits`: Conditional circuit tutorial
+   - :doc:`/user_guide/core/index`: Conditional circuit tutorial
 
 mid_measurement()
 ~~~~~~~~~~~~~~~~~
@@ -636,7 +636,7 @@ mid_measurement()
    **See Also:**
    
    - :meth:`measure_reference`: Measurement with outcome sampling
-   - :doc:`/tutorials/advanced/mid_circuit_measurement`: Mid-circuit measurement tutorial
+   - :doc:`/user_guide/core/index`: Mid-circuit measurement tutorial
 
 Circuit Transformations
 ------------------------
@@ -691,7 +691,7 @@ inverse()
 
    **See Also:**
    
-   - :doc:`/tutorials/circuit_transformations`: Circuit transformation tutorial
+   - :doc:`/user_guide/compiler/index`: Circuit transformation tutorial
 
 Two-Qubit Interaction Gates
 ---------------------------
@@ -893,14 +893,14 @@ The following are aliases for commonly used methods:
 
    **User Guides:**
    
-   - :doc:`/user_guide/core/circuit_api`: Core circuit API guide
-   - :doc:`/user_guide/devices/simulators`: Simulator usage guide
+   - :doc:`/api/core/index`: Core circuit API guide
+   - :doc:`/user_guide/devices/index`: Simulator usage guide
    
    **Tutorials:**
    
-   - :doc:`/tutorials/custom_gates`: Custom gate implementation
-   - :doc:`/tutorials/quantum_state_manipulation`: State manipulation
-   - :doc:`/tutorials/expectation_values`: Expectation value computation
+   - :doc:`/api/core/index`: Custom gate implementation
+   - :doc:`/user_guide/core/index`: State manipulation
+   - :doc:`/user_guide/postprocessing/index`: Expectation value computation
    
    **API Reference:**
    

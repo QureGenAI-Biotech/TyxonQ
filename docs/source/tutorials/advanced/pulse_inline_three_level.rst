@@ -644,8 +644,8 @@ API Reference
 
 See full API documentation at:
 
-- :doc:`/api/libs/three_level_system` - Three-level compilation functions
-- :doc:`/api/devices/statevector_engine` - StatevectorEngine.run() with three_level parameter
+- :doc:`/api/libs/index` - Three-level compilation functions
+- :doc:`/api/devices/index` - StatevectorEngine.run() with three_level parameter
 
 See Also
 --------
@@ -654,7 +654,7 @@ See Also
 
    - :doc:`pulse_three_level` - Basic three-level system introduction
    - :doc:`pulse_zz_crosstalk` - ZZ crosstalk noise modeling
-   - :doc:`../user_guide/pulse/index` - Pulse programming user guide
+   - :doc:`../../user_guide/pulse/index` - Pulse programming user guide
 
 FAQ
 ---

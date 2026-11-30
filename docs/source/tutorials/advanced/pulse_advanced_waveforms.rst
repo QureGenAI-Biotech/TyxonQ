@@ -35,7 +35,7 @@ Prerequisites
 - Understanding of pulse programming basics
 - Knowledge of quantum gate operations
 
-See :doc:`../beginner/pulse_basics` for foundational material.
+See :doc:`../../user_guide/pulse/index` for foundational material.
 
 Part 1: Understanding Hermite Waveforms
 ---------------------------------------
@@ -685,9 +685,9 @@ Summary
 See Also
 --------
 
-- :doc:`../user_guide/pulse/advanced_waveforms` - API reference
-- :doc:`../user_guide/pulse/defcal_library` - Calibration management
-- :doc:`../user_guide/pulse/hybrid_mode` - Mixing gates and pulses
+- :doc:`../../user_guide/pulse/advanced_waveforms` - API reference
+- :doc:`../../user_guide/pulse/defcal_library` - Calibration management
+- :doc:`../../user_guide/pulse/hybrid_mode` - Mixing gates and pulses
 - Example: `examples/pulse_hermite_blackman_waveforms.py`
    - Optimize parameters for your simulated qubit model
    - **Reality check**: Real hardware often worse than simulation
@@ -756,7 +756,7 @@ Summary
 See Also
 --------
 
-- :doc:`../user_guide/pulse/advanced_waveforms` - API reference
-- :doc:`../user_guide/pulse/defcal_library` - Calibration management
-- :doc:`../user_guide/pulse/hybrid_mode` - Mixing gates and pulses
+- :doc:`../../user_guide/pulse/advanced_waveforms` - API reference
+- :doc:`../../user_guide/pulse/defcal_library` - Calibration management
+- :doc:`../../user_guide/pulse/hybrid_mode` - Mixing gates and pulses
 - Example: `examples/pulse_hermite_blackman_waveforms.py`

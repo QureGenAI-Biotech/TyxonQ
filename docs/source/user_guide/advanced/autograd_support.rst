@@ -428,9 +428,9 @@ See Also
 ========
 
 * :ref:`quantum_natural_gradient` - Advanced gradient optimization
-* :ref:`performance_optimization` - General performance tips
-* :ref:`pytorch_backend` - PyTorch backend API reference
-* :ref:`vqe_tutorial` - Complete VQE tutorial with autograd
+* :doc:`/technical_references/performance_leadership` - Current performance snapshot
+* :doc:`/user_guide/numerics/index` - Numerics backend guide
+* :doc:`/quantum_chemistry/algorithms/index` - Chemistry algorithms
 
 .. note::
    

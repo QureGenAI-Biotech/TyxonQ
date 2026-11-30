@@ -2,193 +2,60 @@
 User Guide
 ==========
 
-Comprehensive guides for using the TyxonQ quantum computing framework. The User Guide covers all major components from basic quantum circuits to advanced optimization techniques, providing both theoretical background and practical examples.
+The User Guide is organized by task: build an intermediate representation,
+compile it for a target, execute it on a simulator or real device, then analyze
+the counts. Hardware-specific setup lives in :doc:`../hardware/index`.
 
-.. contents:: Contents
-   :depth: 2
-   :local:
-
-Overview
+Workflow
 ========
 
-The TyxonQ User Guide is organized into seven main sections, each covering a critical aspect of the framework:
-
-🔧 **Core Module**
-   Fundamental data structures including Circuit IR, type system, and quantum operations
-
-⚙️ **Compiler Pipeline**
-   Multi-stage compilation system transforming high-level circuits to optimized implementations
-
-🌊 **Pulse Programming**
-   Pulse-level quantum control with dual-mode support (chain compilation + direct evolution)
-
-💻 **Device Abstraction**
-   Unified interface for quantum simulators and hardware with transparent execution
-
-🔢 **Numerics Backend**
-   Flexible numerical computation supporting NumPy, PyTorch, and CuPy backends
-
-📊 **Postprocessing**
-   Advanced analysis tools including error mitigation, classical shadows, and metrics
-
-🚀 **Advanced Topics**
-   Performance optimization, custom implementations, and framework extension
-
-.. mermaid::
-
-   graph TB
-       A[User Applications] --> B[Advanced Topics]
-       B --> C[Postprocessing]
-       C --> D[Device Abstraction]
-       D --> E[Compiler Pipeline]
-       E --> F[Core Module]
-       F --> G[Numerics Backend]
-       
-       B1[Performance Tuning] --> B
-       B2[Custom Backends] --> B
-       B3[Framework Extension] --> B
-       
-       C1[Error Mitigation] --> C
-       C2[Classical Shadows] --> C
-       C3[Quantum Metrics] --> C
-       
-       D1[Simulators] --> D
-       D2[Hardware] --> D
-       D3[Session Management] --> D
-       
-       E1[Decomposition] --> E
-       E2[Optimization] --> E
-       E3[Scheduling] --> E
-       
-       F1[Circuit IR] --> F
-       F2[Operations] --> F
-       F3[Type System] --> F
-       
-       G1[NumPy] --> G
-       G2[PyTorch] --> G
-       G3[CuPy] --> G
-
-Quick Start Guide
-=================
-
-For new users, we recommend following this path through the User Guide:
-
-1. **Start with Core Module** - Understand the fundamental Circuit IR and operations
-2. **Learn Device Abstraction** - Run your first quantum circuits on simulators
-3. **Explore Compiler Pipeline** - Optimize circuits for better performance
-4. **Use Numerics Backend** - Choose the right computational backend for your needs
-5. **Apply Postprocessing** - Analyze results with advanced techniques
-6. **Master Advanced Topics** - Customize and extend the framework
-
-Common Workflows
-================
-
-Quantum Algorithm Development
------------------------------
-
-.. code-block:: homebrew_s2
+.. code-block:: python
 
    import tyxonq as tq
-   
-   # 1. Core: Build quantum circuit
-   circuit = (
-       tq.Circuit(3)
-       .h(0)
-       .cnot(0, 1)
-       .cnot(1, 2)
-       .with_metadata(name="GHZ State")
+
+   circuit = tq.Circuit(2)
+   circuit.h(0).cx(0, 1).measure_z(0).measure_z(1)
+
+   results = (
+       circuit.compile()
+       .device(provider="tyxonq", device="homebrew_s2", shots=1024)
+       .postprocessing()
+       .run(wait_async_result=True)
    )
-   
-   # 2. Compiler: Optimize for target device
-   optimized = circuit.compile(optimize=2)
-   
-   # 3. Device: Execute on simulator
-   result = optimized.device('statevector').run(shots=1000)
-   
-   # 4. Postprocessing: Analyze results
-   from tyxonq.postprocessing import counts_to_expval
-   expectation = counts_to_expval(result)
 
-Variational Algorithm Implementation
-------------------------------------
+   counts = results[0]["result"]
+   status = results[0]["uni_status"]
 
-.. code-block:: homebrew_s2
+Use ``device(device="statevector")`` with the same circuit for local verification
+before switching to a hardware provider. ``Circuit.device`` takes keyword
+options; do not pass a positional device string in new code.
 
-   import numpy as np
-   from tyxonq.numerics import set_backend
-   from tyxonq.postprocessing import ReadoutMitigator
-   
-   # 1. Numerics: Enable automatic differentiation
-   set_backend('pytorch')
-   
-   # 2. Core: Parameterized circuit
-   def variational_circuit(params):
-       return (
-           tq.Circuit(4)
-           .ry(0, params[0])
-           .cnot(0, 1)
-           .ry(1, params[1])
-           .cnot(1, 2)
-           .ry(2, params[2])
-           .cnot(2, 3)
-       )
-   
-   # 3. Compiler: Automatic optimization
-   params = np.random.rand(3)
-   circuit = variational_circuit(params)
-   compiled = circuit.compile()
-   
-   # 4. Device: Execute with error mitigation
-   mitigator = ReadoutMitigator(num_qubits=4)
-   raw_result = compiled.run(shots=1000)
-   mitigated_result = mitigator.apply(raw_result)
-
-Best Practices Summary
-======================
-
-Circuit Construction
---------------------
-
-- Use method chaining for readable circuit construction
-- Add meaningful metadata for debugging and documentation
-- Validate circuits early in development
-- Use appropriate abstraction levels (Circuit IR vs direct operations)
-
-Performance Optimization
-------------------------
-
-- Choose the right numerical backend for your use case
-- Apply compiler optimizations appropriate to your target device
-- Use vectorization for parameter sweeps
-- Consider memory constraints for large quantum systems
-
-Error Handling and Debugging
-----------------------------
-
-- Implement proper exception handling for device failures
-- Use statevector simulator for debugging before hardware deployment
-- Apply error mitigation techniques for noisy intermediate-scale quantum (NISQ) devices
-- Validate results with classical shadows for large systems
-
-Sections Overview
-=================
+Sections
+========
 
 .. toctree::
    :maxdepth: 2
+   :caption: Core workflow
 
    core/index
    compiler/index
-   pulse/index
    devices/index
-   numerics/index
    postprocessing/index
+
+.. toctree::
+   :maxdepth: 2
+   :caption: Execution layers
+
+   numerics/index
+   pulse/index
+   qml
    advanced/index
 
-See Also
-========
+Related documentation
+=====================
 
-- :doc:`../getting_started/index` - Getting Started Guide
-- :doc:`../libraries/index` - Libraries Documentation
-- :doc:`../tutorials/index` - Step-by-step Tutorials
-- :doc:`../examples/index` - Complete Examples
-- :doc:`../api/index` - API Reference
+- :doc:`../hardware/index` - canonical providers, credentials and live execution
+- :doc:`../quantum_chemistry/index` - chemistry ansatzes and algorithms
+- :doc:`../tutorials/index` - step-by-step examples
+- :doc:`../api/index` - generated API reference
+- :doc:`../libraries/index` - reusable circuit, encoding and optimizer libraries

@@ -2,284 +2,66 @@
 Postprocessing
 ==============
 
-The Postprocessing module provides tools for analyzing measurement results, including expectation value calculation, error mitigation, classical shadows, and metrics analysis.
+TyxonQ results are counts first. Postprocessing operates on normalized count
+dictionaries rather than pretending that hardware returned a state vector.
 
-.. contents:: Contents
-   :depth: 2
-   :local:
-
-Overview
-========
-
-TyxonQ postprocessing capabilities include:
-
-- **Expectation Values**: Convert measurement counts to expectation values
-- **Error Mitigation**: Readout error correction and noise mitigation
-- **Classical Shadows**: Scalable quantum state tomography
-- **Metrics and Analysis**: Fidelity, entropy, and other quantum metrics
-- **Noise Simulation**: Classical noise modeling on count data
-
-Expectation Value Calculation
-==============================
-
-Basic Usage
------------
-
-.. code-block:: python
-
-   import tyxonq as tq
-   from tyxonq.postprocessing import counts_to_expval
-   
-   # Run circuit and get counts
-   circuit = tq.Circuit(2).h(0).cnot(0, 1)
-   counts = circuit.run(shots=1000)
-   
-   # Calculate expectation value
-   expval = counts_to_expval(counts)
-   print(f"Expectation value: {expval}")
-
-Pauli Observable Expectations
-------------------------------
-
-.. code-block:: python
-
-   from tyxonq.postprocessing import pauli_expval
-   
-   # Define Pauli observable (e.g., Z0*Z1)
-   observable = "ZZ"
-   
-   # Calculate expectation
-   expval = pauli_expval(counts, observable)
-   print(f"<{observable}>: {expval}")
-
-Error Mitigation
-================
-
-Readout Error Mitigation
-------------------------
-
-**Purpose**: Correct systematic errors in qubit readout
-
-.. code-block:: python
-
-   from tyxonq.postprocessing import ReadoutMitigator
-   
-   # Create calibration circuits
-   mitigator = ReadoutMitigator(num_qubits=3)
-   
-   # Run calibration
-   calibration_results = mitigator.calibrate(device='statevector', shots=1000)
-   
-   # Apply mitigation to measurement results
-   raw_counts = circuit.run(shots=1000)
-   mitigated_counts = mitigator.apply(raw_counts)
-   
-   print(f"Raw counts: {raw_counts}")
-   print(f"Mitigated counts: {mitigated_counts}")
-
-**How it works**:
-
-.. mermaid::
-
-   graph LR
-       A[Calibration Circuits] --> B[Measure Error Matrix]
-       B --> C[Construct Inverse Matrix]
-       D[Raw Counts] --> E[Apply Inverse Matrix]
-       C --> E
-       E --> F[Corrected Counts]
-
-Noise-Adaptive Processing
--------------------------
-
-Apply noise models to count data for what-if analysis:
-
-.. code-block:: python
-
-   from tyxonq.postprocessing import apply_bitflip_counts, apply_depolarizing_counts
-   
-   # Simulate bit-flip noise
-   noisy_counts_bitflip = apply_bitflip_counts(counts, p_flip=0.01)
-   
-   # Simulate depolarizing noise
-   noisy_counts_depol = apply_depolarizing_counts(counts, p_depol=0.05)
-   
-   print(f"Original: {counts}")
-   print(f"With bit-flip: {noisy_counts_bitflip}")
-   print(f"With depolarizing: {noisy_counts_depol}")
-
-Classical Shadows
-=================
-
-**Purpose**: Efficient quantum state property estimation without full tomography
-
-Basic Workflow
---------------
-
-.. code-block:: python
-
-   from tyxonq.postprocessing import random_pauli_basis, estimate_expectation_pauli_product
-   
-   # Generate random measurement bases
-   num_shots = 1000
-   bases = random_pauli_basis(num_qubits=3, num_shots=num_shots)
-   
-   # Measure circuit in random bases
-   results = []
-   for basis in bases:
-       # Apply basis rotation and measure
-       measured_circuit = circuit.copy().rotate_to_basis(basis).measure_all()
-       result = measured_circuit.run(shots=1)
-       results.append(result)
-   
-   # Estimate expectation of target observable
-   target_observable = "ZZI"  # Z_0 * Z_1 * I_2
-   expval_estimate = estimate_expectation_pauli_product(
-       results, bases, target_observable
-   )
-   
-   print(f"Estimated <{target_observable}>: {expval_estimate}")
-
-Advantages
-----------
-
-- **Scalability**: Works for large systems
-- **Sample efficiency**: Fewer measurements for low-weight observables
-- **Unbiased**: Provides unbiased estimates
-- **Flexible**: Can estimate many observables from same data
-
-Metrics and Analysis
-====================
-
-Fidelity Calculation
---------------------
-
-.. code-block:: python
-
-   from tyxonq.postprocessing import state_fidelity
-   
-   # Calculate fidelity between two states
-   state1 = circuit1.device('statevector').run()
-   state2 = circuit2.device('statevector').run()
-   
-   fidelity = state_fidelity(state1, state2)
-   print(f"Fidelity: {fidelity}")
-
-Entropy Measures
-----------------
-
-.. code-block:: python
-
-   from tyxonq.postprocessing import von_neumann_entropy
-   
-   # Calculate von Neumann entropy
-   density_matrix = circuit.device('density_matrix').run()
-   entropy = von_neumann_entropy(density_matrix)
-   
-   print(f"Entropy: {entropy}")
-
-Count Statistics
-----------------
-
-.. code-block:: python
-
-   from tyxonq.postprocessing import counts_statistics
-   
-   counts = circuit.run(shots=10000)
-   stats = counts_statistics(counts)
-   
-   print(f"Total shots: {stats['total_shots']}")
-   print(f"Unique outcomes: {stats['num_outcomes']}")
-   print(f"Most probable: {stats['most_probable']}")
-   print(f"Entropy: {stats['shannon_entropy']}")
-
-Advanced Techniques
+Counts expectations
 ===================
 
-Zero-Noise Extrapolation
-------------------------
+.. code-block:: python
+
+   from tyxonq.postprocessing.counts_expval import expval_pauli_terms
+
+   values = expval_pauli_terms(counts, terms)
+
+Build the term list once and evaluate all terms against the same counts. Avoid
+rerunning a circuit for each Pauli term.
+
+Readout mitigation
+==================
+
+Configure postprocessing on the circuit before execution:
 
 .. code-block:: python
 
-   from tyxonq.postprocessing import zero_noise_extrapolation
-   
-   # Run at different noise levels
-   noise_levels = [0.0, 0.01, 0.02, 0.03]
-   expvals = []
-   
-   for noise in noise_levels:
-       result = circuit.device(
-           'density_matrix',
-           noise_model={'depolarizing': {'p': noise}}
-       ).run(shots=1000)
-       expval = counts_to_expval(result)
-       expvals.append(expval)
-   
-   # Extrapolate to zero noise
-   zne_expval = zero_noise_extrapolation(noise_levels, expvals)
-   print(f"Zero-noise extrapolated value: {zne_expval}")
+   results = (
+       circuit.postprocessing(method="readout_mitigation")
+       .device(provider="tyxonq", device="homebrew_s2", shots=4096)
+       .run(wait_async_result=True)
+   )
+   print(results[0]["postprocessing"])
 
-Probabilistic Error Cancellation
----------------------------------
+The configured output is stored beside raw counts and metadata; raw counts are
+not discarded.
+
+Hamiltonian grouping
+====================
 
 .. code-block:: python
 
-   from tyxonq.postprocessing import probabilistic_error_cancellation
-   
-   # Define ideal and noisy operations
-   ideal_circuit = tq.Circuit(2).h(0).cnot(0, 1)
-   noisy_circuit = ideal_circuit.device(
-       'density_matrix',
-       noise_model={'depolarizing': {'p': 0.01}}
-   )
-   
-   # Apply PEC
-   mitigated_result = probabilistic_error_cancellation(
-       noisy_circuit,
-       num_samples=1000
+   from tyxonq.libs.hamiltonian_encoding.hamiltonian_grouping import (
+       group_qubit_operator_terms,
    )
 
-Best Practices
-==============
+   constant, groups = group_qubit_operator_terms(qop, num_qubits)
 
-Error Mitigation Guidelines
----------------------------
+Grouping is a library utility. Shot count is a device runtime option.
 
-1. **Calibrate regularly**: Readout errors drift over time
-2. **Use appropriate shots**: More shots for better mitigation
-3. **Validate mitigation**: Compare with ideal simulations
-4. **Combine techniques**: Use multiple mitigation methods together
+Precision and bit order
+=======================
 
-Performance Tips
-----------------
+- Check that counts sum to the requested shot count.
+- Use ``result_meta`` to confirm measurement order before interpreting bitstrings.
+- Do not reverse bitstrings without that metadata.
+- Statistical error scales approximately as ``1 / sqrt(shots)``.
 
-1. **Batch processing**:
+Generated references
+====================
 
-   .. code-block:: python
+.. toctree::
+   :maxdepth: 1
 
-      # Process multiple count dictionaries efficiently
-      all_expvals = [counts_to_expval(c) for c in count_list]
-
-2. **Caching calibration**:
-
-   .. code-block:: python
-
-      # Save and load calibration data
-      mitigator.save_calibration('calibration.json')
-      mitigator.load_calibration('calibration.json')
-
-3. **Parallel processing**:
-
-   .. code-block:: python
-
-      from concurrent.futures import ProcessPoolExecutor
-      
-      with ProcessPoolExecutor() as executor:
-          results = list(executor.map(process_counts, count_list))
-
-Related Resources
-=================
-
-- :doc:`/api/postprocessing/index` - Postprocessing API Reference
-- :doc:`../devices/index` - Device Execution Guide
-- :doc:`/examples/readout_mitigation` - Error Mitigation Examples
-- :doc:`/examples/noise_controls_demo` - Noise Modeling Examples
+   ../../api/postprocessing/generated/tyxonq.postprocessing.rst
+   ../../api/postprocessing/generated/tyxonq.postprocessing.counts_expval.rst
+   ../../api/postprocessing/generated/tyxonq.postprocessing.error_mitigation.rst
+   ../../api/postprocessing/generated/tyxonq.postprocessing.readout.rst

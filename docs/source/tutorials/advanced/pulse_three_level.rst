@@ -84,7 +84,7 @@ Basic Usage
 Import Required Modules
 ~~~~~~~~~~~~~~~~~~~~~~~
 
-.. code-block:: homebrew_s2
+.. code-block:: python
 
    import numpy as np
    import tyxonq as tq
@@ -100,7 +100,7 @@ Example 1: Basic Three-Level Evolution
 
 Demonstrate how to use ``evolve_three_level_pulse()`` to simulate pulse evolution:
 
-.. code-block:: homebrew_s2
+.. code-block:: python
 
    # Physical parameters (typical Transmon)
    qubit_freq = 5.0e9      # 5 GHz qubit frequency
@@ -131,7 +131,7 @@ Example 2: DRAG Pulse Leakage Suppression
 
 Compare leakage between Gaussian and DRAG pulses:
 
-.. code-block:: homebrew_s2
+.. code-block:: python
 
    # Use stronger drive to observe leakage
    rabi_freq = 50e6  # 50 MHz
@@ -165,7 +165,7 @@ Example 3: Optimal Beta Parameter Calculation
 
 Calculate theoretical optimal DRAG beta value based on anharmonicity:
 
-.. code-block:: homebrew_s2
+.. code-block:: python
 
    from tyxonq.libs.quantum_library.three_level_system import optimal_drag_beta
 
@@ -183,7 +183,7 @@ Example 4: Beta Parameter Scan
 
 Test the effect of different beta values on leakage to find the optimal value:
 
-.. code-block:: homebrew_s2
+.. code-block:: python
 
    beta_values = [0.0, 0.05, 0.1, 0.15, 0.2, 0.3]
    leakages = []
@@ -222,7 +222,7 @@ Unitary Compilation (Chain API Preparation)
 
 Compile pulse to 3×3 unitary matrix for future integration with StatevectorEngine:
 
-.. code-block:: homebrew_s2
+.. code-block:: python
 
    from tyxonq.libs.quantum_library.three_level_system import compile_three_level_unitary
 
@@ -249,7 +249,7 @@ Detuning Effects
 
 Demonstrate the effect of drive frequency detuning on evolution:
 
-.. code-block:: homebrew_s2
+.. code-block:: python
 
    pulse = waveforms.Drag(amp=1.0, duration=160, sigma=40, beta=0.1)
    qubit_freq = 5.0e9
@@ -290,7 +290,7 @@ Path B (Numerical Method) - Implemented ✅
 
 **Local high-precision numerical simulation** for fast parameter optimization and verification:
 
-.. code-block:: homebrew_s2
+.. code-block:: python
 
    # Quickly test different pulse parameters locally
    for beta in [0.0, 0.1, 0.2, 0.5]:
@@ -311,7 +311,7 @@ Path A (Hardware Simulation) - Pending Integration ⚠️
 
 **Cloud hardware verification** for final validation on actual hardware:
 
-.. code-block:: homebrew_s2
+.. code-block:: python
 
    # Submit to real quantum processor with optimal parameters
    from tyxonq.core.ir.pulse import PulseProgram
@@ -322,7 +322,9 @@ Path A (Hardware Simulation) - Pending Integration ⚠️
    tqasm = compile_pulse(prog, output="tqasm", three_level=True)
    
    # TODO: Submit to cloud hardware (requires StatevectorEngine integration)
-   # result = prog.device("homebrew_s2").run()
+   # result = prog.device(
+   #     provider="tyxonq", device="homebrew_s2", shots=1024
+   # ).run(wait_async_result=True)
 
 **To be completed**:
 
@@ -338,7 +340,7 @@ Application 1: Quantify Real Hardware Gate Fidelity
 
 **Problem**: Ideal two-level model **overestimates** gate fidelity.
 
-.. code-block:: homebrew_s2
+.. code-block:: python
 
    # Incorrect assessment (two-level assumption)
    circuit = tq.Circuit(1)
@@ -365,14 +367,14 @@ Application 2: Guide Cloud Hardware Experiments
 
 1. **Local optimization** (Path B): Quickly scan parameter space
 
-   .. code-block:: homebrew_s2
+   .. code-block:: python
    
       # Test 100 parameter combinations locally (~10 seconds)
       best_params = optimize_pulse_params_locally()
 
 2. **Cloud verification** (Path A): Verify with optimal parameters
 
-   .. code-block:: homebrew_s2
+   .. code-block:: python
    
       # Submit only 1 hardware experiment (save 99% cloud time)
       result = submit_to_cloud(best_params)
@@ -384,7 +386,7 @@ Application 3: Pulse VQE/QAOA (P1.4 to be implemented)
 
 Combine three-level simulation for pulse-level variational quantum algorithms:
 
-.. code-block:: homebrew_s2
+.. code-block:: python
 
    # Pseudocode: Joint optimization of pulse + VQE parameters
    for epoch in range(100):
@@ -494,7 +496,7 @@ Basic Device Simulation
 
 Enable three-level leakage modeling in ``device()`` call:
 
-.. code-block:: homebrew_s2
+.. code-block:: python
 
    import tyxonq as tq
    from tyxonq import waveforms
@@ -533,7 +535,7 @@ Comparing 2-Level vs 3-Level
 
 Demonstrate the difference between ideal and realistic simulations:
 
-.. code-block:: homebrew_s2
+.. code-block:: python
 
    # Ideal 2-level simulation (no leakage)
    result_2level = c.device(
@@ -573,7 +575,7 @@ DRAG Pulse Verification
 
 Verify DRAG pulse leakage suppression in device simulation:
 
-.. code-block:: homebrew_s2
+.. code-block:: python
 
    # Gaussian vs DRAG comparison
    pulse_gauss = waveforms.Gaussian(duration=160, amp=1.0, sigma=40)
@@ -617,7 +619,7 @@ Parameter Optimization
 
 Find optimal DRAG beta parameter:
 
-.. code-block:: homebrew_s2
+.. code-block:: python
 
    # Scan beta values
    beta_values = [0.0, 0.05, 0.1, 0.15, 0.2, 0.25]
@@ -664,7 +666,7 @@ Anharmonicity Impact
 
 Test how anharmonicity affects leakage:
 
-.. code-block:: homebrew_s2
+.. code-block:: python
 
    configs = [
        (-200e6, "Weak anharmonicity"),
@@ -712,9 +714,9 @@ See Also
 
 .. seealso::
 
-   - :doc:`../beginner/pulse_programming` - Pulse programming introduction
+   - :doc:`../../user_guide/pulse/index` - Pulse programming introduction
    - :doc:`quantum_natural_gradient` - Quantum natural gradient
-   - :doc:`/api/libs/pulse_simulation` - Pulse simulation API
+   - :doc:`/api/libs/index` - Pulse simulation API
 
 Next Steps
 ----------

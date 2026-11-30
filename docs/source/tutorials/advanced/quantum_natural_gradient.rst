@@ -139,7 +139,7 @@ small cases.
 Scope and reproducibility
 =========================
 
-- QNG lives in ``tyxonq.libs.optimizer``; it is not a ``compiler.stages`` API.
+- QNG lives in ``tyxonq.libs.optimizer``; it is not a compiler-stage API.
 - ``qng_metric`` computes a numerical Jacobian. Cost grows with parameter count
   and state dimension.
 - It depends only on NumPy, but accepts PyTorch tensors through array conversion.
@@ -150,5 +150,5 @@ See Also
 ========
 
 * :ref:`autograd_support` - Automatic differentiation basics
-* :ref:`vqe_advanced` - Advanced VQE techniques
+* :doc:`/quantum_chemistry/algorithms/index` - Chemistry algorithms
 * :doc:`/technical_references/performance_leadership` - Current performance snapshot

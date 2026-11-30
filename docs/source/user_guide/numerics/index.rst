@@ -2,209 +2,67 @@
 Numerics Backend
 ================
 
-The Numerics Backend system provides a unified array interface across different computational frameworks, enabling seamless switching between NumPy, PyTorch, CuPy, and other backends for quantum simulations.
+TyxonQ provides an ``ArrayBackend`` interface for numerical work in simulators,
+general kernels and new numerical code. It does not force every SciPy, PySCF or
+vendor-SDK boundary through the same abstraction.
 
-.. contents:: Contents
-   :depth: 2
-   :local:
+Choose a backend by workload, precision and reproducibility needs:
 
-Overview
-========
-
-The TyxonQ numerics backend system offers:
-
-- **Unified Interface**: ArrayBackend protocol for framework-agnostic code
-- **Multiple Backends**: Support for NumPy (CPU), PyTorch (GPU/autodiff), CuPy (GPU)
-- **Context Management**: Easy backend switching with context managers
-- **Device resolution**: Deterministic CUDA/MPS/Metal selection with memory helpers
-- **Type Safety**: Runtime type checking and validation
-
-Available Backends
-==================
-
-NumPy Backend
--------------
-
-**Purpose**: Default CPU-based numerical computations
-
-.. code-block:: python
-
-   import tyxonq as tq
-   from tyxonq.numerics import set_backend
-   
-   # Set NumPy backend (default)
-   set_backend('numpy')
-   
-   # Run simulation
-   circuit = tq.Circuit(2).h(0).cnot(0, 1)
-   result = circuit.run()
-
-**Features:**
-- Stable and reliable
-- No additional dependencies
-- Good for small to medium circuits
-- Widely compatible
-
-PyTorch Backend
----------------
-
-**Purpose**: GPU acceleration and automatic differentiation
-
-.. code-block:: python
-
-   from tyxonq.numerics import set_backend
-   
-   # Set PyTorch backend
-   set_backend('pytorch')
-   
-   # Enable GPU if available
-   import torch
-   if torch.cuda.is_available():
-       set_backend('pytorch', device='cuda')
-   
-   # Run simulation with automatic differentiation
-   circuit = tq.Circuit(2).ry(0, theta).cnot(0, 1)
-   result = circuit.run()
-
-**Features:**
-- GPU acceleration
-- Automatic differentiation
-- Integration with PyTorch ecosystem
-- Ideal for variational algorithms
-
-CuPy Backend
-------------
-
-**Purpose**: High-performance GPU computations
-
-.. code-block:: python
-
-   from tyxonq.numerics import set_backend
-   
-   # Set CuPy backend for GPU acceleration
-   set_backend('cupy')
-   
-   # Run large-scale simulation
-   circuit = tq.Circuit(25).h(range(25))
-   result = circuit.run()
-
-**Features:**
-- Maximum GPU performance
-- NumPy-compatible API
-- Large-scale simulations
-- Optimized for NVIDIA GPUs
-
-Context Management
-==================
-
-Temporary Backend Switching
----------------------------
-
-.. code-block:: python
-
-   from tyxonq.numerics import backend_context
-   
-   # Default backend (NumPy)
-   result1 = circuit1.run()
-   
-   # Temporarily use PyTorch
-   with backend_context('pytorch'):
-       result2 = circuit2.run()
-   
-   # Back to NumPy
-   result3 = circuit3.run()
-
-Global Backend Configuration
-----------------------------
-
-.. code-block:: python
-
-   from tyxonq.numerics import set_backend, get_backend
-   
-   # Check current backend
-   current = get_backend()
-   print(f"Current backend: {current}")
-   
-   # Set global backend
-   set_backend('pytorch')
-   
-   # All subsequent computations use PyTorch
-   result = circuit.run()
-
-Device Selection
-================
-
-``tyxonq.numerics.accelerator`` resolves local CUDA/MPS/Metal accelerators deterministically and
-provides synchronization and memory helpers. The former ``vectorize_or_fallback``
-and ``VectorizationPolicy`` APIs were removed: production code never used them.
-See :doc:`backend_policy` for the current backend policy.
-
-Best Practices
-==============
-
-Choosing the Right Backend
---------------------------
-
-.. list-table:: Backend Selection Guide
+.. list-table::
    :header-rows: 1
-   :widths: 25 25 25 25
+   :widths: 24 34 42
 
-   * - Use Case
-     - Recommended Backend
-     - Reason
-     - Considerations
-   * - Small circuits (<20 qubits)
-     - NumPy
-     - Simple, reliable
-     - No GPU needed
-   * - Variational algorithms
-     - PyTorch
-     - Automatic differentiation
-     - GPU beneficial
-   * - Large simulations (>25 qubits)
-     - CuPy
-     - Maximum GPU performance
-     - Requires NVIDIA GPU
-   * - Debugging
-     - NumPy
-     - Easy inspection
-     - Slower but clearer
+   * - Backend
+     - Best for
+     - Constraint
+   * - ``numpy``
+     - Validation, small circuits, deterministic results
+     - CPU only
+   * - ``pytorch``
+     - Autograd, parameterized circuits, batching
+     - Use explicit device setup outside ``set_backend``
+   * - ``cupy``
+     - NVIDIA GPU array workloads
+     - Requires CUDA and CuPy
+   * - ``metal``
+     - Native MLX/Metal kernels on Apple Silicon
+     - Precision and single-device limits apply
 
-Performance Tips
-----------------
+.. code-block:: python
 
-1. **Use GPU for large circuits**:
+   from tyxonq.numerics import get_backend, set_backend
 
-   .. code-block:: python
+   set_backend("numpy")
+   backend = get_backend()
+   psi = backend.zeros(4, dtype=backend.complex128)
 
-      # For circuits with >15 qubits
-      if circuit.num_qubits > 15:
-          set_backend('pytorch', device='cuda')
+``set_backend`` selects a backend name or instance. Device placement belongs to
+the backend's own API; do not pass a ``device=`` keyword to ``set_backend``.
 
-2. **Batch computations**:
+Automatic device resolution
+===========================
 
-   Use explicit loops or backend-native batching; the removed vectorization
-   helpers are no longer part of the public API.
+``tyxonq.numerics.accelerator`` resolves local CUDA, Metal and MPS accelerators
+and provides synchronization and memory helpers. General automatic array
+selection follows CuPy CUDA, then MLX Metal, then PyTorch CPU.
 
-3. **Memory management**:
+SQD is different: its automatic path follows CUDA SBD, then Metal SBD, then
+PyTorch CPU. It does not use PyTorch MPS automatically and does not treat a
+native numerical failure as a reason to switch backend.
 
-   .. code-block:: python
+Policy
+======
 
-      import torch
-      
-      # Clear GPU cache periodically
-      if torch.cuda.is_available():
-          torch.cuda.empty_cache()
+Simulator engines, general tensor kernels and new numerical kernels must use
+``ArrayBackend``. Direct NumPy/SciPy use is allowed in compiler dialects, PySCF
+interfaces, dynamics integrators, serialization and scalar postprocessing.
+
+The former ``vectorize_or_fallback``, ``VectorizationPolicy`` and
+``vectorization_checks`` APIs were removed. See :doc:`backend_policy` for the
+full audit result and :doc:`../../technical_references/numerics_acceleration_audit`
+for evidence.
 
 .. toctree::
    :maxdepth: 1
 
    backend_policy
-
-Related Resources
-=================
-
-- :doc:`/api/numerics/index` - Numerics API Reference
-- :doc:`../devices/index` - Device Execution Guide
-- :doc:`/examples/hybrid_gpu_pipeline` - GPU Acceleration Examples
-- :doc:`backend_policy` - 后端审计与使用边界

@@ -108,7 +108,7 @@ html_context = {
     "github_user": "QureGenAI-Biotech",
     "github_repo": "TyxonQ",
     "github_version": "main",
-    "doc_path": "doc-tyxonq/source",
+    "doc_path": "docs/source",
 }
 
 # Add any paths that contain custom static files (such as style sheets) here,

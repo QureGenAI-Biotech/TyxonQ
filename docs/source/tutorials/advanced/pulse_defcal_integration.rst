@@ -677,8 +677,8 @@ Here's the **complete production workflow** using the chain API with shots>0 sam
 See Also
 --------
 
-- :doc:`../user_guide/pulse/defcal_library` - API reference
-- :doc:`../user_guide/pulse/index` - Pulse programming overview
+- :doc:`../../user_guide/pulse/defcal_library` - API reference
+- :doc:`../../user_guide/pulse/index` - Pulse programming overview
 - Example files:
   
   - ``examples/defcal_hardware_calibration.py``

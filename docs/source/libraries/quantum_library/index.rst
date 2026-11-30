@@ -625,7 +625,7 @@ See Also
 - :doc:`../../user_guide/devices/index` - Device simulators using these kernels
 - :doc:`../../user_guide/numerics/index` - Backend system details
 - :doc:`../circuits_library/index` - Circuit templates
-- :doc:`../../api/libs/quantum_library` - Complete API reference
+- :doc:`../../api/libs/index` - Complete API reference
 
 Further Reading
 ===============
